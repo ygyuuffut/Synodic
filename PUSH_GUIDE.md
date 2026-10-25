@@ -1,0 +1,254 @@
+# SYNODIC 推送目錄指南
+
+生效：2026-10-24。本指南是往後同步／合併到 ygyuuffut/Synodic 的公開檔案範圍與操作規則。
+
+## 推送頻率：永不自動推送
+
+- 只有使用者明確提出本次「推送」或「合併到GitHub」的要求，才執行對應遠端寫入。
+- 一般開發、修正、測試通過、版本調整、目錄整理或發行準備，均不自動push、merge、寫main、建立遠端commit或建立／更新tag。
+- 一次推送的授權只適用該次核准內容，不是往後持續推送的授權。不得建立自動push排程、hook或workflow代替明確要求。
+- 使用者本次允許直接寫main；日後推送仍先取得當次明確要求，並依當次指定的分支／合併方式執行。
+- 不把推送源碼解讀為發布Release、替換已發布檔案、上傳SYNODIC-RELEASE或公開私人模組的授權。
+
+## 維護中的公開結構
+
+```text
+Synodic/
+├── Readme.md                 GitHub固定資產，保留原內容及大小寫
+├── Images/                   GitHub固定資產，保留原內容及大小寫
+├── .github/FUNDING.yml       保留既有設定
+├── LICENSE                  保留既有授權
+├── .gitignore               公開同步排除規則
+├── PUSH_GUIDE.md             本指南
+└── SYNODIC/
+    ├── inject_mobile.py
+    ├── bootstrap.loading.cjs
+    ├── modules.json
+    ├── display-config.js
+    ├── synodic.build.toml
+    ├── COPYING
+    ├── THIRD-PARTY-NOTICES.txt
+    ├── lunar/               僅必要的公開API／bridge／adapter／buffer／設定
+    ├── moonshine/           僅必要的UI組件／view／樣式／設定
+    └── assets/fonts/        注入器實際使用的WOFF2及授權
+```
+
+正式Core的同步位置是SYNODIC/。舊根目錄的既有檔案未在這次推送中清除；它們是先前上傳的存量，不能當作目前的Core同步入口。沒有明確整理授權，不順帶刪除未列入的遠端檔案。不要保留第二套作為現行實作的源碼來維護。
+
+本地工程的SYNODIC/<相對路徑>對應GitHub同名路徑。本地PUSH_GUIDE.md在工程根目錄管理，推送到GitHub根目錄PUSH_GUIDE.md；它與root .gitignore是Core清單以外的推送規則檔。
+
+## 允許推送的內容
+
+- modules.json列出的公開Core模組、樣式、核心組件metadata、必要bootstrap與configuration。
+- 公開注入器inject_mobile.py直接讀取的圖片變體登記、字體、授權及上述配置。
+- COPYING、THIRD-PARTY-NOTICES.txt與明確核准的推送規則文件。
+- 現行Core清單為180檔，完整路徑在本指南末尾。目錄名稱或萬用字元不是無差別上傳的許可。
+- 未來新增／移除組件時，先依實際Core依賴核對並同步這份清單；清單更新本身不觸發推送。超出核准結構的檔案另向使用者確認。
+
+Logger／Recovery程式屬必要組件，保留；排除的是它們產生的日誌與事故紀錄，不是移除診斷／恢復功能。
+
+## 不進入SYNODIC公開同步的內容
+
+- HECATE/、舊SYNODIC/hecate/及lunar/lunar.api.hecate.cjs等私人模組專用實作。
+- 整個SYNODIC-RELEASE/，包括ZIP、manifest、校驗、發行文件、鏡像與catalog。
+- builds/、tests/、diagnostics/、design/、測試報告／截圖／紀錄、Dev_log、crash log、快取及臨時編碼檔。
+- 不在最小Core依賴內的開發文檔、資產重建、文字處理與發行工具。開發規則、指南、測試與其他工作資料完整保留本地；不上傳不代表刪除。
+- 原版STG、已注入／工坊HTML、備份、外部圖像素材及獨立THEIA工程。
+
+HECATE是獨立模組，只透過SYNODIC/LUNAR完成相應操作；其實體拆分和外部安裝入口另行驗證，不因本次Core推送視為已完成。公開Core沒有私人模組實作仍須能正常注入。不要因配置中提到optional模組而把私人檔案加入，也不要按HECATE關鍵字亂刪通用MOD支援。
+
+## 每次收到明確推送要求時
+
+1. 重新讀取目前遠端分支與完整tree，不拿舊snapshot覆蓋GitHub的新內容。
+2. 使用下面的Core白名單與明確核准的規則文件；核對依賴、內容差異與私人檔排除。不以git add .或整個工作區上傳代替選檔。
+3. 保留當時Readme.md、Images/、FUNDING及root LICENSE的原始Git blob。其他未授權路徑不改動、不刪除。
+4. 完成適用檢查，確認最小選檔可供注入器使用；源碼有功能改動時另依開發規範執行測試，不能以目錄檢查冒充遊戲回歸。
+5. 以讀取到的head作parent，使用expected head與非force的快轉更新；遠端有新commit先重新核對，不強推覆寫。
+6. 推送後重讀main與tree，確認Core blob、固定資產及排除範圍，回報實際commit。保留本地操作紀錄，但不把紀錄再上傳。
+
+## 現行180檔Core白名單
+
+以下是相對GitHub存儲庫根目錄的完整路徑，不包含私人API、測試、紀錄或Release。
+
+```text
+SYNODIC/COPYING
+SYNODIC/THIRD-PARTY-NOTICES.txt
+SYNODIC/assets/fonts/JetBrains-Mono-LICENSE.txt
+SYNODIC/assets/fonts/Material-Symbols-LICENSE.txt
+SYNODIC/assets/fonts/Noto-Emoji-LICENSE.txt
+SYNODIC/assets/fonts/Noto-Sans-LICENSE.txt
+SYNODIC/assets/fonts/Noto-Symbols-LICENSE.txt
+SYNODIC/assets/fonts/Noto-Symbols2-LICENSE.txt
+SYNODIC/assets/fonts/emoji.woff2
+SYNODIC/assets/fonts/loading-mono.woff2
+SYNODIC/assets/fonts/loading-moons.woff2
+SYNODIC/assets/fonts/mono.woff2
+SYNODIC/assets/fonts/symbol.woff2
+SYNODIC/assets/fonts/symbol2.woff2
+SYNODIC/assets/fonts/ui.woff2
+SYNODIC/bootstrap.loading.cjs
+SYNODIC/display-config.js
+SYNODIC/inject_mobile.py
+SYNODIC/lunar/lunar.adapter.actions.cjs
+SYNODIC/lunar/lunar.adapter.cards.cjs
+SYNODIC/lunar/lunar.adapter.chrome.cjs
+SYNODIC/lunar/lunar.adapter.collected_data.cjs
+SYNODIC/lunar/lunar.adapter.combat.cjs
+SYNODIC/lunar/lunar.adapter.data.cjs
+SYNODIC/lunar/lunar.adapter.game.cjs
+SYNODIC/lunar/lunar.adapter.images.cjs
+SYNODIC/lunar/lunar.adapter.lab_notice.cjs
+SYNODIC/lunar/lunar.adapter.location.cjs
+SYNODIC/lunar/lunar.adapter.map.cjs
+SYNODIC/lunar/lunar.adapter.menu.cjs
+SYNODIC/lunar/lunar.adapter.mods.cjs
+SYNODIC/lunar/lunar.adapter.run_report.cjs
+SYNODIC/lunar/lunar.adapter.saves.cjs
+SYNODIC/lunar/lunar.adapter.scan.cjs
+SYNODIC/lunar/lunar.adapter.shop.cjs
+SYNODIC/lunar/lunar.adapter.story_actions.cjs
+SYNODIC/lunar/lunar.adapter.story_choices.cjs
+SYNODIC/lunar/lunar.api.moonshine.cjs
+SYNODIC/lunar/lunar.assets.core.cjs
+SYNODIC/lunar/lunar.assets.manifest.json
+SYNODIC/lunar/lunar.assets.quality.cjs
+SYNODIC/lunar/lunar.assets.variants.json
+SYNODIC/lunar/lunar.bridge.actions.cjs
+SYNODIC/lunar/lunar.bridge.card_panel.cjs
+SYNODIC/lunar/lunar.bridge.cards.cjs
+SYNODIC/lunar/lunar.bridge.chrome.cjs
+SYNODIC/lunar/lunar.bridge.collected_data.cjs
+SYNODIC/lunar/lunar.bridge.combat.cjs
+SYNODIC/lunar/lunar.bridge.compendium.cjs
+SYNODIC/lunar/lunar.bridge.effects.cjs
+SYNODIC/lunar/lunar.bridge.game.cjs
+SYNODIC/lunar/lunar.bridge.interfaces.cjs
+SYNODIC/lunar/lunar.bridge.lab_notice.cjs
+SYNODIC/lunar/lunar.bridge.location.cjs
+SYNODIC/lunar/lunar.bridge.main_menu.cjs
+SYNODIC/lunar/lunar.bridge.map.cjs
+SYNODIC/lunar/lunar.bridge.mods.cjs
+SYNODIC/lunar/lunar.bridge.native.cjs
+SYNODIC/lunar/lunar.bridge.pause.cjs
+SYNODIC/lunar/lunar.bridge.port.cjs
+SYNODIC/lunar/lunar.bridge.resources.cjs
+SYNODIC/lunar/lunar.bridge.run_report.cjs
+SYNODIC/lunar/lunar.bridge.saves.cjs
+SYNODIC/lunar/lunar.bridge.scan.cjs
+SYNODIC/lunar/lunar.bridge.shop.cjs
+SYNODIC/lunar/lunar.bridge.story.cjs
+SYNODIC/lunar/lunar.bridge.story_choices.cjs
+SYNODIC/lunar/lunar.bridge.updates.cjs
+SYNODIC/lunar/lunar.buffer.actions.cjs
+SYNODIC/lunar/lunar.buffer.exchange.cjs
+SYNODIC/lunar/lunar.buffer.game.cjs
+SYNODIC/lunar/lunar.buffer.shop.cjs
+SYNODIC/lunar/lunar.buffer.store.cjs
+SYNODIC/lunar/lunar.buffer.story.cjs
+SYNODIC/lunar/lunar.fonts.core.cjs
+SYNODIC/lunar/lunar.fonts.manifest.json
+SYNODIC/lunar/lunar.graphics_quality.toml
+SYNODIC/lunar/lunar.logger.api.cjs
+SYNODIC/lunar/lunar.logger.core.cjs
+SYNODIC/lunar/lunar.logger.quotes.toml
+SYNODIC/lunar/lunar.logger.storage.cjs
+SYNODIC/lunar/lunar.manifest.toml
+SYNODIC/lunar/lunar.recovery.core.cjs
+SYNODIC/lunar/lunar.transitions.core.cjs
+SYNODIC/lunar/lunar.transitions.toml
+SYNODIC/modules.json
+SYNODIC/moonshine/moonshine.animation.accordion.cjs
+SYNODIC/moonshine/moonshine.animation.card_hand.cjs
+SYNODIC/moonshine/moonshine.animation.components.cjs
+SYNODIC/moonshine/moonshine.animation.effects.cjs
+SYNODIC/moonshine/moonshine.animation.prose.cjs
+SYNODIC/moonshine/moonshine.component.actions.cjs
+SYNODIC/moonshine/moonshine.component.card_panel.cjs
+SYNODIC/moonshine/moonshine.component.card_panel.css
+SYNODIC/moonshine/moonshine.component.card_thumbnail.cjs
+SYNODIC/moonshine/moonshine.component.card_thumbnail.css
+SYNODIC/moonshine/moonshine.component.catalog.cjs
+SYNODIC/moonshine/moonshine.component.catalog.css
+SYNODIC/moonshine/moonshine.component.chrome.cjs
+SYNODIC/moonshine/moonshine.component.collected_data.cjs
+SYNODIC/moonshine/moonshine.component.combat.cjs
+SYNODIC/moonshine/moonshine.component.combat.css
+SYNODIC/moonshine/moonshine.component.combat_symbols.cjs
+SYNODIC/moonshine/moonshine.component.fonts.cjs
+SYNODIC/moonshine/moonshine.component.graphics_quality.cjs
+SYNODIC/moonshine/moonshine.component.graphics_quality.css
+SYNODIC/moonshine/moonshine.component.inspection.cjs
+SYNODIC/moonshine/moonshine.component.inspection.css
+SYNODIC/moonshine/moonshine.component.location.cjs
+SYNODIC/moonshine/moonshine.component.map.cjs
+SYNODIC/moonshine/moonshine.component.map.css
+SYNODIC/moonshine/moonshine.component.map_visuals.cjs
+SYNODIC/moonshine/moonshine.component.mods.cjs
+SYNODIC/moonshine/moonshine.component.prose.cjs
+SYNODIC/moonshine/moonshine.component.result.cjs
+SYNODIC/moonshine/moonshine.component.result.css
+SYNODIC/moonshine/moonshine.component.run_report.cjs
+SYNODIC/moonshine/moonshine.component.run_report.css
+SYNODIC/moonshine/moonshine.component.scan.cjs
+SYNODIC/moonshine/moonshine.component.symbols.cjs
+SYNODIC/moonshine/moonshine.component.text_prompt.cjs
+SYNODIC/moonshine/moonshine.component.theme.cjs
+SYNODIC/moonshine/moonshine.component.upgrades.cjs
+SYNODIC/moonshine/moonshine.input.actions.cjs
+SYNODIC/moonshine/moonshine.input.card_panel.cjs
+SYNODIC/moonshine/moonshine.input.combat.cjs
+SYNODIC/moonshine/moonshine.input.map.cjs
+SYNODIC/moonshine/moonshine.input.mods.cjs
+SYNODIC/moonshine/moonshine.input.result.cjs
+SYNODIC/moonshine/moonshine.input.scan.cjs
+SYNODIC/moonshine/moonshine.input.story_actions.cjs
+SYNODIC/moonshine/moonshine.main_menu_watermark.toml
+SYNODIC/moonshine/moonshine.manifest.toml
+SYNODIC/moonshine/moonshine.view.actions.cjs
+SYNODIC/moonshine/moonshine.view.actions.css
+SYNODIC/moonshine/moonshine.view.background.cjs
+SYNODIC/moonshine/moonshine.view.card_detail.cjs
+SYNODIC/moonshine/moonshine.view.card_panel.cjs
+SYNODIC/moonshine/moonshine.view.collected_data.cjs
+SYNODIC/moonshine/moonshine.view.collected_data.css
+SYNODIC/moonshine/moonshine.view.combat.cjs
+SYNODIC/moonshine/moonshine.view.compendium.cjs
+SYNODIC/moonshine/moonshine.view.deck.cjs
+SYNODIC/moonshine/moonshine.view.dialogs.cjs
+SYNODIC/moonshine/moonshine.view.display.cjs
+SYNODIC/moonshine/moonshine.view.encounter_assets.cjs
+SYNODIC/moonshine/moonshine.view.game_chrome.cjs
+SYNODIC/moonshine/moonshine.view.geometry.cjs
+SYNODIC/moonshine/moonshine.view.graphics_quality.cjs
+SYNODIC/moonshine/moonshine.view.lab_notice.cjs
+SYNODIC/moonshine/moonshine.view.lab_notice.css
+SYNODIC/moonshine/moonshine.view.layout.cjs
+SYNODIC/moonshine/moonshine.view.loading.cjs
+SYNODIC/moonshine/moonshine.view.loading.css
+SYNODIC/moonshine/moonshine.view.location.cjs
+SYNODIC/moonshine/moonshine.view.main_menu.cjs
+SYNODIC/moonshine/moonshine.view.main_menu_watermark.cjs
+SYNODIC/moonshine/moonshine.view.map.cjs
+SYNODIC/moonshine/moonshine.view.mods.cjs
+SYNODIC/moonshine/moonshine.view.presentation.cjs
+SYNODIC/moonshine/moonshine.view.recovery.cjs
+SYNODIC/moonshine/moonshine.view.recovery.css
+SYNODIC/moonshine/moonshine.view.report_export.cjs
+SYNODIC/moonshine/moonshine.view.result.cjs
+SYNODIC/moonshine/moonshine.view.root_guard.cjs
+SYNODIC/moonshine/moonshine.view.run_report.cjs
+SYNODIC/moonshine/moonshine.view.runtime.cjs
+SYNODIC/moonshine/moonshine.view.runtime.css
+SYNODIC/moonshine/moonshine.view.saves.cjs
+SYNODIC/moonshine/moonshine.view.scan.cjs
+SYNODIC/moonshine/moonshine.view.scan.css
+SYNODIC/moonshine/moonshine.view.scene_transition.cjs
+SYNODIC/moonshine/moonshine.view.settings.cjs
+SYNODIC/moonshine/moonshine.view.source_styles.css
+SYNODIC/moonshine/moonshine.view.story.cjs
+SYNODIC/moonshine/moonshine.view.story_phase.cjs
+SYNODIC/moonshine/moonshine.view.style_adapter.cjs
+SYNODIC/moonshine/moonshine.view.updates.cjs
+SYNODIC/moonshine/moonshine.view.workspace.cjs
+SYNODIC/synodic.build.toml
+```

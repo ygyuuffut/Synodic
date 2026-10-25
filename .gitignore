@@ -1,0 +1,36 @@
+# Approved minimal Core upload policy (2026-10-24).
+.DS_Store
+__pycache__/
+*.py[cod]
+node_modules/
+.pytest_cache/
+playwright-report/
+test-results/
+*.log
+*.log.*
+*~lock~
+
+# Independent modules / separate projects: not part of this Core repository.
+/HECATE/
+/SYNODIC/hecate/
+/SYNODIC/lunar/lunar.api.hecate.cjs
+/THEIA/
+
+# No release folder or static mirror in the requested upload.
+/SYNODIC-RELEASE/
+
+# Keep local development, tests, records and media outside this minimal sync.
+/SYNODIC/builds/
+/SYNODIC/tests/
+/SYNODIC/diagnostics/
+/SYNODIC/design/
+/SYNODIC/ffmpeg2pass-*
+
+# External game exports and workshop material.
+/*.html
+/STG Homebrew/
+/STG-Alternative Build Backup/
+/Image Assets/
+
+# Preserve GitHub's existing Readme.md and Images/; no global image ignore.
+# PUSH_GUIDE.md defines the allowlist. Push only on an explicit human request.
