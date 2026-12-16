@@ -1,0 +1,118 @@
+/* MSD 019. The portrait viewport sets the layout; the character card uses
+   the 216×310 master, with a bounded description and native media. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-charsel-root.MOONSHINE-source-stg-mobile-charsel {
+  position:fixed !important;inset:0 !important;top:var(--ms-visual-top,0px) !important;
+  width:var(--stg-character-visual-width,100%) !important;height:var(--stg-mobile-vh) !important;
+  min-height:0 !important;overflow:hidden !important;background:#000 !important;touch-action:pan-y;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-charsel :is(.MOONSHINE-source-charsel-bg,.MOONSHINE-source-charsel-bg-video,.MOONSHINE-source-charsel-gradient) {
+  position:absolute;inset:0;width:100%;height:100%;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-charsel .MOONSHINE-source-charsel-gradient {background:rgb(0 0 0 / 75%) !important;opacity:1 !important;}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-charsel.MOONSHINE-source-stg-mobile-character-locked :is(.MOONSHINE-source-charsel-bg,.MOONSHINE-source-charsel-bg-video,.MOONSHINE-source-charsel-gradient) {visibility:hidden;}
+/* Native screen shake locally suppressed so the player keeps a stable target. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-shake:has(#MOONSHINE-source-stg-charsel-root.MOONSHINE-source-stg-mobile-charsel) {animation:none !important;transform:none !important;}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-charsel .MOONSHINE-source-charsel-content {
+  --ms-character-card-height:min(310px,calc(var(--stg-mobile-vh,100dvh) * .48));
+  --ms-character-side:17px;
+  position:relative;
+  display:grid !important;grid-template-rows:minmax(max-content,1fr) var(--ms-character-card-height) minmax(56px,1fr);
+  justify-items:center;box-sizing:border-box;
+  width:100%;max-width:none;height:100%;min-height:0;
+  padding:max(17px,env(safe-area-inset-top)) max(var(--ms-character-side),env(safe-area-inset-right))
+    max(17px,env(safe-area-inset-bottom)) max(var(--ms-character-side),env(safe-area-inset-left)) !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-charsel .MOONSHINE-source-charsel-title {
+  grid-row:1;align-self:end;
+  color:#dfd6f5 !important;
+  font:500 calc(clamp(26px,8.9vw,32px) * var(--stg-prose-scale,1))/1.15 var(--SYNODIC-font-menu,var(--SYNODIC-font-ui)) !important;
+  letter-spacing:0;text-align:center;overflow-wrap:anywhere;margin:0 0 clamp(20px,8.5vh,72px) !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-charsel .MOONSHINE-source-charsel-subtitle {display:none !important;}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-character-stage {
+  display:grid;grid-row:2;grid-template-columns:32px minmax(0,1fr) 32px;grid-template-rows:minmax(0,1fr);
+  gap:8px;width:100%;height:var(--ms-character-card-height);min-width:0;min-height:0;align-items:center;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-character-card {
+  grid-column:2;grid-row:1;justify-self:center;
+  width:min(100%,216px);height:var(--ms-character-card-height);min-height:0;
+}
+@keyframes stg-mobile-character-arrive {from {opacity:0;} to {opacity:1;}}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-charsel .MOONSHINE-source-charsel-tiles {
+  display:flex !important;align-items:stretch;justify-content:center !important;
+  width:100%;height:100%;min-height:0;margin:0 !important;padding:0 !important;gap:0 !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-charsel .MOONSHINE-source-charsel-tile {
+  box-sizing:border-box;overflow:hidden;cursor:default;
+  width:100% !important;max-width:none;height:100%;min-height:0;margin:0 !important;padding:0 !important;
+  display:grid !important;grid-template-rows:30px minmax(0,min(192px,calc(var(--ms-character-card-height) * .62))) auto minmax(0,1fr);
+  align-items:stretch;transform:none !important;opacity:1 !important;
+  border:2px solid #7e57db !important;border-radius:14px;background:#171320 !important;box-shadow:none !important;
+  animation:stg-mobile-character-arrive 140ms ease-out;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-charsel .MOONSHINE-source-charsel-tile:not(.MOONSHINE-source-stg-mobile-character-current) {display:none !important;}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-character-card-head {
+  display:flex;align-items:center;padding:0 6px;color:#c0adeb;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-character-card-head svg {width:18px;height:18px;}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-charsel .MOONSHINE-source-charsel-tile-img {
+  position:relative;width:100%;min-height:0;height:100% !important;max-height:none !important;
+  margin:0 !important;border:0 !important;border-radius:0;background:#262626;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-charsel .MOONSHINE-source-charsel-tile-img img {
+  width:100%;height:100%;object-fit:cover !important;object-position:center !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-charsel .MOONSHINE-source-charsel-tile-ph {display:none !important;}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-charsel .MOONSHINE-source-charsel-lock {
+  position:absolute;inset:0;display:grid;place-items:center;background:transparent;color:#737373;opacity:1;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-charsel .MOONSHINE-source-charsel-lock svg {width:min(108px,75%);height:auto;}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-charsel .MOONSHINE-source-charsel-tile-name {
+  box-sizing:border-box;display:grid;place-items:center;min-width:0;
+  margin:0 !important;padding:1px 6px 0;color:#dfd6f5 !important;
+  font:400 calc(16px * var(--stg-prose-scale,1))/1.2 var(--SYNODIC-font-ui) !important;
+  overflow-wrap:anywhere;text-align:center;letter-spacing:0;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-charsel .MOONSHINE-source-charsel-tile-tag {
+  box-sizing:border-box;min-height:0;width:100%;margin:0 !important;padding:8px 7px;
+  overflow:hidden auto;overscroll-behavior:contain;touch-action:pan-y;
+  color:#9f81e4 !important;text-align:start;
+  font:400 calc(10.667px * var(--stg-prose-scale,1))/1.2 var(--SYNODIC-font-ui) !important;
+  overflow-wrap:anywhere;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-charsel .MOONSHINE-source-charsel-tile.MOONSHINE-source-locked {background:#141414 !important;border-color:#737373 !important;}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-charsel .MOONSHINE-source-charsel-tile.MOONSHINE-source-locked .MOONSHINE-source-stg-mobile-character-card-head {color:#737373;}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-charsel .MOONSHINE-source-charsel-tile.MOONSHINE-source-locked .MOONSHINE-source-charsel-tile-name {color:#a6a6a6 !important;}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-charsel .MOONSHINE-source-charsel-tile.MOONSHINE-source-locked .MOONSHINE-source-charsel-tile-tag {color:#595959 !important;}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-character-arrow {
+  grid-row:1;align-self:center;display:grid;place-items:center;
+  width:32px;height:88px;min-width:0;padding:0;box-sizing:border-box;
+  border:2px solid #573894;border-radius:999px;background:rgb(87 56 148 / 20%);color:#c0adeb;
+  cursor:pointer;touch-action:manipulation;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-character-arrow svg {width:32px;height:32px;}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-character-next {grid-column:1;}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-character-prev {grid-column:3;}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-character-arrow:focus-visible {outline:2px solid #dfd6f5;outline-offset:2px;}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-character-arrow:disabled {opacity:.3;cursor:default;}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-character-count {
+  grid-row:3;grid-column:1;align-self:start;margin-top:clamp(12px,4.25vh,34px);
+  color:#dfd6f5;font:500 calc(14px * var(--stg-prose-scale,1))/1.2 var(--SYNODIC-font-menu,var(--SYNODIC-font-ui));
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-charsel .MOONSHINE-source-charsel-actions {
+  grid-row:3;grid-column:1;align-self:end;display:flex;justify-content:space-between;gap:12px;
+  width:100%;padding:0;margin:0 !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-charsel .MOONSHINE-source-charsel-confirm[data-ms-button] {
+  --ms-button-accent:#e4c42c;--ms-button-line-default:#806c20;--ms-button-text-default:#f0de9c;
+  --ms-button-text-hover:#f7e9bd;--ms-button-text-pressed:#f7e9bd;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-mobile-landscape .MOONSHINE-source-stg-mobile-charsel .MOONSHINE-source-charsel-content {
+  visibility:hidden !important;pointer-events:none !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-character-orientation:not([hidden]) {
+  position:absolute;inset:0;z-index:20;display:grid;place-items:center;
+  padding:32px;text-align:center;background:rgb(20 14 29 / 70%);color:#dfd6f5;font-size:22px;line-height:1.5;
+}

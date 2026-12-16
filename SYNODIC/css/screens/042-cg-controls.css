@@ -1,0 +1,14 @@
+/* Story and map mount the Guide 021 viewer above the existing scene. */
+#MOONSHINE-root #MOONSHINE-stg-mobile-cg-viewer {
+  position: fixed;
+  top: var(--ms-visual-top, 0px);
+  left: 0;
+  width: 100vw;
+  height: var(--stg-mobile-vh, 100dvh);
+  z-index: 22000;
+}
+#MOONSHINE-root:is([data-presentation-mode="SCENE_TRANSITION"], [data-presentation-mode="SYSTEM_LOADING"])
+  #MOONSHINE-stg-mobile-cg-viewer { visibility: hidden; }
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-view-art-mode
+  #MOONSHINE-source-stg-view-art-btn { display: none !important; }

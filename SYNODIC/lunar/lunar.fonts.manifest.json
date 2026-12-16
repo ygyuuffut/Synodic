@@ -15,6 +15,13 @@
       ],
       "classification": "critical"
     },
+    "menu": {
+      "family": "\"SYNODIC Menu\",var(--SYNODIC-font-ui)",
+      "resources": [
+        "font.menu"
+      ],
+      "classification": "deferred"
+    },
     "mono": {
       "family": "\"SYNODIC Mono\",\"MOONSHINE Loading Mono\",ui-monospace,monospace",
       "resources": [
@@ -96,6 +103,23 @@
       ],
       "sample": "Aa09",
       "license": "assets/fonts/JetBrains-Mono-LICENSE.txt"
+    },
+    {
+      "id": "font.menu",
+      "family": "SYNODIC Menu",
+      "aliases": [
+        "Google Sans Flex"
+      ],
+      "role": "menu",
+      "kind": "embedded",
+      "file": "assets/fonts/menu.woff2",
+      "weight": "400 700",
+      "critical": false,
+      "profiles": [
+        "common"
+      ],
+      "sample": "Aa09",
+      "license": "assets/fonts/Google-Sans-Flex-LICENSE.txt"
     },
     {
       "id": "font.emoji",

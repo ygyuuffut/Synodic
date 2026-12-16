@@ -1,0 +1,13 @@
+/* Slay the Giantess mobile compatibility layer.
+   Kept separate from Twine's story stylesheet so it can be re-injected into
+   future exports without touching story content. */
+
+.MOONSHINE-document-html {
+  --stg-mobile-vh: 100vh;
+  --stg-mobile-pad-x: max(14px, env(safe-area-inset-left));
+  --stg-mobile-pad-r: max(14px, env(safe-area-inset-right));
+  --stg-mobile-pad-top: max(10px, env(safe-area-inset-top));
+  --stg-mobile-pad-bottom: max(12px, env(safe-area-inset-bottom));
+  --stg-mobile-font: Roboto, var(--SYNODIC-font-ui);
+}
+

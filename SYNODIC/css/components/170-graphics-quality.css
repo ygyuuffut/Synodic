@@ -1,0 +1,11 @@
+.MOONSHINE-graphics-quality { display: grid; gap: .24em; color: #ab92d0; font: inherit; min-width: 0; margin: 0 0 .36em; }
+.MOONSHINE-graphics-row { display: flex; align-items: center; justify-content: space-between; gap: .5em; font-size: inherit; }
+.MOONSHINE-graphics-row output { white-space: nowrap; text-align: right; }
+
+/* The Display guide places the six choices below a compact label row. */
+#MOONSHINE-root [data-ms-class~="stg-mobile-settings-ui"] .MOONSHINE-graphics-quality {
+  color: #9f81e4;
+  margin: 0;
+  gap: 0;
+}
+#MOONSHINE-root [data-ms-class~="stg-mobile-settings-ui"] .MOONSHINE-graphics-row span { font-weight: 600; }

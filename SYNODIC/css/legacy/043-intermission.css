@@ -1,0 +1,3 @@
+/* Intermission retains native colours and art; text uses the common UI role. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-atk-overlay :is(.MOONSHINE-source-stg-ov-name,.MOONSHINE-source-stg-ov-desc,.MOONSHINE-source-stg-ov-resolve,.MOONSHINE-source-stg-ov-badge) { font-family:var(--SYNODIC-font-ui) !important; }
+

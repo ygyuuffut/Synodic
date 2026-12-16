@@ -1,0 +1,48 @@
+/* Guide 024 shares the portrait Settings control styles and keeps its own shell. */
+#MOONSHINE-root #MOONSHINE-source-stg-mobile-ingame-options[data-ig-page] {
+  --ms-settings-ink: #9f81e4;
+  --ms-settings-label: #c0adeb;
+  --ms-settings-line: #7e57db;
+  --ms-settings-surface: #171320;
+  --ms-settings-strip: #422e6b;
+  --ms-settings-text: calc(11px * var(--stg-prose-scale,1));
+  position: fixed; inset: 0; width: 100vw; height: var(--stg-mobile-vh);
+  display: grid; place-items: center; z-index: 10005; box-sizing: border-box;
+  background: rgb(0 0 0 / 75%); font-family: var(--SYNODIC-font-ui);
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
+  padding: max(8px,var(--ms-safe-top)) max(13px,var(--ms-safe-right)) max(8px,var(--ms-safe-bottom)) max(13px,var(--ms-safe-left));
+}
+
+#MOONSHINE-root [data-ig-page] .MOONSHINE-source-stg-ig-panel {
+  box-sizing: border-box;
+  width: min(100%,334px); height: min(100%,608px); padding: 0;
+  border: 2px solid var(--ms-settings-line); border-radius: 10px;
+  background: var(--ms-settings-surface); color: var(--ms-settings-ink);
+}
+#MOONSHINE-root [data-ig-page] .MOONSHINE-source-stg-ig-content {
+  min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding: 10px 14px; border: 0; border-radius: 0; background: transparent;
+  font: 400 var(--ms-settings-text)/1.35 var(--SYNODIC-font-ui);
+}
+#MOONSHINE-root [data-ig-page] [data-ms-slider] {
+  --ms-slider-rail-height: 16px; --ms-slider-thumb-size: 10px; --ms-slider-hit-height: 20px;
+}
+#MOONSHINE-root [data-ig-page] .MOONSHINE-source-stg-ig-tools { display: flex; }
+#MOONSHINE-root [data-ig-page] .MOONSHINE-source-stg-ig-tools button { min-width: 24px; width: 24px; flex-basis: 24px; }
+#MOONSHINE-root [data-ig-page] .MOONSHINE-source-stg-ig-tools .MOONSHINE-source-stg-ms-icon { width: 16px; height: 16px; }
+#MOONSHINE-root [data-ig-page] button:focus-visible { box-shadow: inset 0 0 0 1px #dfbaf7; }
+#MOONSHINE-root [data-ig-page] .MOONSHINE-source-stg-ms-footer { justify-content: space-between; }
+
+#MOONSHINE-root #MOONSHINE-source-stg-slot-picker[data-ig-saves] {
+  padding-block: max(8px,var(--ms-safe-top)) max(8px,var(--ms-safe-bottom)) !important;
+  z-index: 10015 !important;
+}
+#MOONSHINE-root [data-ig-saves] .MOONSHINE-source-stg-msave-panel { width: min(100%,334px); height: min(100%,656px); }
+
+
+/* Keep the options panel behind its warning; dim it from the first frame. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-confirm-modal.MOONSHINE-source-stg-ig-confirm {
+  z-index: 100040 !important;
+  animation: none !important;
+  opacity: 1 !important;
+}

@@ -1,0 +1,68 @@
+/* Guide 021 uses the entire available area and floats the controls over it. */
+.MOONSHINE-inspection {
+  position: relative;
+  grid-area: 1 / 1;
+  z-index: 1;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  overflow: hidden;
+  background: #000;
+  pointer-events: auto;
+}
+.MOONSHINE-inspection[data-ms-art-pending] { background: transparent; opacity: 0; }
+.MOONSHINE-inspection-viewport {
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: none;
+  scrollbar-width: none;
+}
+.MOONSHINE-inspection-stage {
+  display: grid;
+  place-items: center;
+  min-width: 100%;
+  min-height: 100%;
+}
+.MOONSHINE-inspection-image {
+  display: block;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  user-select: none;
+}
+.MOONSHINE-inspection [hidden] { display: none !important; }
+.MOONSHINE-inspection-fallback {
+  max-width: 32ch;
+  margin: 16px;
+  color: #c0adeb;
+  text-align: center;
+  font: 400 16px/1.4 var(--SYNODIC-font-ui);
+}
+.MOONSHINE-inspection-footer {
+  position: absolute;
+  inset: auto env(safe-area-inset-right) max(12px, env(safe-area-inset-bottom)) env(safe-area-inset-left);
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  filter: drop-shadow(0 0 7.5px #000b);
+  pointer-events: none;
+}
+:is(#MOONSHINE-root, #MOONSHINE-scan-root) .MOONSHINE-inspection .MOONSHINE-inspection-footer > button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #c0adeb;
+  box-shadow: none;
+  pointer-events: auto;
+}
+.MOONSHINE-inspection-footer > button:disabled { opacity: .5; }
+.MOONSHINE-inspection-footer > button:focus-visible { outline: 2px solid currentColor; }
+.MOONSHINE-inspection-footer .stg-ms-icon { width: 36px; height: 36px; }

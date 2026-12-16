@@ -1,0 +1,8 @@
+/* Original presentation disabled by the MOONSHINE owner. LUNAR only tags source identities. */
+body:has(#MOONSHINE-root),body:has(#MOONSHINE-root) [data-MOONSHINE-owned] {touch-action:manipulation;}
+#MOONSHINE-root [data-lunar-control-role="story.skipIntro"] {display:none !important;}
+/* Suppress stale prose immediately throughout textless beats/reveal gaps.
+   visibility also wins over a copied opacity animation without replacing it. */
+#MOONSHINE-root [data-ms-story-held] {visibility:hidden !important;opacity:0 !important;pointer-events:none !important;}
+body:has(#MOONSHINE-root) [data-lunar-source] {visibility:hidden !important;pointer-events:none !important;}
+

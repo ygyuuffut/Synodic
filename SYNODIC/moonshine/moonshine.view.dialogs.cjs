@@ -35,6 +35,21 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     }
   }
 
+  function readingPanel(parts, active) {
+    Object.keys(parts).forEach(function (role) {
+      parts[role].classList.toggle("stg-mobile-reading-" + role, active);
+    });
+  }
+
+  function promptButtons(actions, danger, primary) {
+    actions.querySelectorAll("button").forEach(function (button) {
+      MOONSHINE_COMPONENTS.button(button, {
+        style: button.matches(primary) ? "solid" : "translucent",
+        size: "regular", tone: danger ? "danger" : "lavender", appearance: "panel"
+      });
+    });
+  }
+
   function fullscreen() {
     var overlay = viewDocument.getElementById("stg-fs-prompt");
     if (!overlay || !mobile()) return;
@@ -43,27 +58,102 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     setText(overlay.querySelector(".stg-fs-title"), "Enter Full Screen?");
     setText(overlay.querySelector(".stg-fs-yes"), "Yes, Fullscreen");
     setText(overlay.querySelector(".stg-fs-no"), "No, Thanks");
+    var card = overlay.querySelector(".stg-fs-card");
+    var actions = overlay.querySelector(".stg-fs-btns");
+    if (!card || !actions) return;
+    overlay.setAttribute("aria-label", "Enter Full Screen?");
+    promptButtons(actions, false, ".stg-fs-yes");
+    bindPromptFade(overlay);
   }
+
+  function fadePrompt(overlay, target, event) {
+    if (!target || overlay._stgPromptForwarding || target.matches(".stg-fs-yes")) return;
+    var visible = document.getElementById("MOONSHINE-" + overlay.id);
+    if (!visible) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (overlay._stgPromptFade) return;
+    function forward() {
+      if (overlay !== viewDocument.getElementById(overlay.id) || !overlay.contains(target)) return;
+      overlay._stgPromptForwarding = true;
+      try { target.click(); } finally { delete overlay._stgPromptForwarding; }
+      return MOONSHINE_RUNTIME.refresh({ domains: [] });
+    }
+    if (surface.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      forward();
+      return;
+    }
+    var motion = MOONSHINE_ANIMATION.fade([visible], null, 0, MOONSHINE_ACCORDION.fadeMs);
+    overlay._stgPromptFade = motion;
+    motion.finished.then(forward).finally(function () {
+      motion.cancel();
+      delete overlay._stgPromptFade;
+    });
+  }
+
+  function bindPromptFade(overlay) {
+    if (overlay._stgPromptBound) return;
+    overlay._stgPromptBound = true;
+    overlay.addEventListener("click", function (event) {
+      if (!mobile()) return;
+      var target = event.target === overlay ? overlay : event.target.closest("button");
+      if (target !== overlay || overlay.id !== "stg-fs-prompt") fadePrompt(overlay, target, event);
+    }, true);
+  }
+
+  // Escape targets the top prompt, including when a save picker is underneath.
+  // Fullscreen acceptance is dispatched by the native button's user gesture.
+  window.addEventListener("keydown", function (event) {
+    if ((event.key !== "Escape" && event.key !== "Enter") || event.isComposing || event.defaultPrevented) return;
+    var overlay = viewDocument.querySelector(".stg-mobile-confirm-dialog")
+      || viewDocument.querySelector(".stg-mobile-fs-dialog");
+    if (!overlay || !mobile() || event.target.closest && event.target.closest("#MOONSHINE-text-prompt")) return;
+    var focused = event.target.closest && event.target.closest("button[data-ms-id]");
+    var button = focused && event.key === "Enter" && overlay.querySelector("#" + CSS.escape(focused.dataset.msId));
+    if (!button) button = overlay.querySelector(event.key === "Escape"
+      ? "#stg-confirm-cancel, #stg-alert-ok, #stg-prompt-cancel, .stg-fs-no"
+      : "#stg-confirm-ok, #stg-alert-ok, #stg-prompt-ok, .stg-fs-yes");
+    fadePrompt(overlay, button, event);
+  }, true);
 
   function confirm(options) {
     var overlay = viewDocument.getElementById("stg-confirm-modal");
     if (!overlay || !mobile()) return;
-    if (overlay.classList.contains("stg-msave-rename")) return;
-    if (options) overlay._stgMobileDialogTitleOnly = !!options.title && !options.body;
+    if (options) {
+      overlay._stgMobileDialogTitleOnly = !!options.title && !options.body;
+      overlay._stgMobileWarning = !!options.danger || options.okLabel === "Delete"
+        || options.okLabel === "Overwrite" || !!overlay.querySelector("#stg-alert-ok");
+    }
     var card = overlay.firstElementChild;
     if (!card) return;
+    var input = card.querySelector("#stg-prompt-input");
+    var saves = viewDocument.getElementById("stg-slot-picker");
+    if (input && !saves) return;
     var children = Array.from(card.children);
     var actions = children.find(function (child) { return child.querySelector("button"); });
-    var content = children.filter(function (child) { return child !== actions; });
+    var content = children.filter(function (child) { return child !== actions && child !== input; });
     syncOverlay(overlay);
     overlay.classList.add("stg-mobile-confirm-dialog");
+    var danger = !!overlay._stgMobileWarning;
+    overlay.classList.toggle("stg-ms-warning", danger);
+    bindPromptFade(overlay);
     card.classList.add("stg-mobile-confirm-card");
-    var title = content.length > 1 || overlay._stgMobileDialogTitleOnly
-      ? content[0] : null;
+    overlay.setAttribute("role", danger ? "alertdialog" : "dialog");
+    var title = content.length > 1 || overlay._stgMobileDialogTitleOnly ? content[0] : null;
     var body = content.length > 1 ? content[1] : title ? null : content[0];
-    if (title) title.classList.add("stg-mobile-confirm-title");
+    if (title) {
+      if (input) setText(title, "Renaming Current Save");
+      if (options && options.okLabel === "Delete" && saves) setText(title, "Deleting Save");
+      title.id = "stg-mobile-confirm-title";
+      title.classList.add("stg-mobile-confirm-title");
+      overlay.setAttribute("aria-labelledby", title.id);
+    } else {
+      overlay.setAttribute("aria-label", danger ? "Warning" : "Confirmation");
+    }
     if (body) {
       body.classList.add("stg-mobile-confirm-body");
+      body.id = "stg-mobile-confirm-copy";
+      overlay.setAttribute("aria-describedby", body.id);
       if (!body.querySelector(":scope > .stg-mobile-confirm-copy")) {
         var copy = viewDocument.createElement("div");
         copy.className = "stg-mobile-confirm-copy";
@@ -71,13 +161,14 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
         body.appendChild(copy);
       }
     }
-    if (actions) actions.classList.add("stg-mobile-confirm-actions");
-    if (title && title.textContent.trim().length > 29) {
-      title.classList.add("stg-mobile-confirm-long-title");
+    if (actions) {
+      actions.classList.add("stg-mobile-confirm-actions");
+      promptButtons(actions, danger, "#stg-confirm-ok, #stg-alert-ok, #stg-prompt-ok");
     }
-    if (body) {
-      body.classList.toggle("stg-mobile-confirm-overflow",
-        body.scrollHeight > body.clientHeight + 1);
+    if (input) {
+      card.classList.add("stg-mobile-confirm-with-input");
+      input.setAttribute("aria-label", "Save name");
+      input.setAttribute("data-ms-select-on-entry", "");
     }
   }
 
@@ -88,33 +179,53 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     var inner = modal && modal.querySelector(".stg-consent-modal-inner");
     if (!inner) return;
     syncOverlay(overlay);
-    overlay.classList.add("stg-mobile-age-dialog");
-    if (inner._stgMobileAgeOriginalNodes) return;
-    inner._stgMobileAgeOriginalNodes = Array.from(inner.childNodes);
+    if (inner._stgMobileAge) return;
     var header = inner.querySelector(".stg-consent-header");
     var heading = inner.querySelector(".stg-consent-heading");
     var remember = inner.querySelector(".stg-consent-remember");
     var actions = inner.querySelector(".stg-consent-actions");
+    if (!header || !heading || !actions) return;
+    var accept = actions.querySelector(".stg-consent-btn-accept");
+    var decline = actions.querySelector(".stg-consent-btn-decline");
+    if (!accept || !decline) return;
+    var checkbox = remember && remember.querySelector("input[type=checkbox]");
+    var acceptLabel = accept.querySelector(".stg-consent-btn-label");
+    var declineLabel = decline.querySelector(".stg-consent-btn-label");
     var copy = viewDocument.createElement("div");
     copy.className = "stg-mobile-age-copy";
+    copy.tabIndex = 0;
+    var parts = { overlay: overlay, panel: modal, layout: inner, header: header,
+      title: heading, copy: copy, actions: actions };
+    var state = { parts: parts, nodes: Array.from(inner.childNodes),
+      actionNodes: Array.from(actions.childNodes), accept: accept, decline: decline,
+      acceptLabel: acceptLabel, declineLabel: declineLabel, remember: remember,
+      wasHidden: remember && remember.hidden };
+    inner._stgMobileAge = state;
+    overlay.classList.add("stg-mobile-age-dialog");
+    readingPanel(parts, true);
     inner.querySelectorAll(":scope > .stg-consent-section").forEach(function (section) {
       copy.appendChild(section);
     });
     inner.insertBefore(copy, remember || actions);
-    setText(heading, "18+ Age Consent");
-    if (remember) {
-      setText(remember.querySelector("span"), "Remember My Choice");
-      var checkbox = remember.querySelector("input[type=checkbox]");
-      if (checkbox && !overlay._stgMobileAgeRememberInitialized) {
-        checkbox.checked = false;
-        overlay._stgMobileAgeRememberInitialized = true;
-      }
+    setText(heading, "Age Consent");
+    setText(declineLabel, "Decline");
+    accept.classList.add("stg-mobile-age-action");
+    decline.classList.add("stg-mobile-age-action");
+    actions.insertBefore(decline, accept);
+    if (checkbox && checkbox._lunarActionKey && acceptLabel) {
+      setText(acceptLabel, "Remember My Consent");
+      remember.hidden = true;
+      // The same deliberate activation first sets the native checkbox through
+      // its existing control port, then bubbles to the original Accept action.
+      state.onRemember = function (event) {
+        var forwarded = LUNAR.api.moonshine.dispatch(checkbox._lunarActionKey, "change", { checked: true });
+        if (forwarded === false) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      };
+      accept.addEventListener("click", state.onRemember);
     }
-    if (actions) {
-      setText(actions.querySelector(".stg-consent-btn-accept .stg-consent-btn-label"), "Consent");
-      setText(actions.querySelector(".stg-consent-btn-decline .stg-consent-btn-label"), "Decline");
-    }
-    if (header) header.classList.add("stg-mobile-age-heading");
   }
 
   // Credits and developer shortcuts share a tall shell, but retain their
@@ -137,6 +248,8 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
   function tallPanel(id, dev) {
     var overlay = viewDocument.getElementById(id);
     if (!overlay || !mobile()) return;
+    if (dev && surface.STG_MOBILE_SETTINGS && surface.STG_MOBILE_SETTINGS.mountDeveloperMenu(overlay)) return;
+    if (overlay.classList.contains("stg-ms-dev-inline")) return;
     syncOverlay(overlay);
     if (!overlay._stgMobileTallPanel) {
       var card = overlay.firstElementChild;
@@ -148,16 +261,14 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
       var state = { card: card, header: header, body: body, close: close, title: title,
         buttons: [], sections: [], defaults: [] };
       overlay._stgMobileTallPanel = state;
-      overlay.classList.add("stg-mobile-tall-panel", dev ? "stg-mobile-dev-panel" : "stg-mobile-credits-panel");
-      card.classList.add("stg-mobile-tall-card");
-      header.classList.add("stg-mobile-tall-header");
-      title.classList.add("stg-mobile-tall-title");
-      body.classList.add("stg-mobile-tall-body");
-      close.classList.add("stg-mobile-tall-close");
       setText(title, dev ? "Dev Features" : "Credits");
       setText(close, "Close");
-      card.appendChild(close);
       if (dev) {
+        overlay.classList.add("stg-mobile-tall-panel", "stg-mobile-dev-panel");
+        ["card", "header", "title", "body", "close"].forEach(function (part) {
+          state[part].classList.add("stg-mobile-tall-" + part);
+        });
+        card.appendChild(close);
         var accents = { "Logic Route": "#f4d975", "Gilly": "#628063",
           "Avery": "#508ab5", "Avery’s Stomach": "#d55eb9" };
         var accent = "hsl(260, 45%, 69%)";
@@ -186,13 +297,25 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
           node.style.setProperty("--stg-dev-accent", accent);
         });
       } else {
-        // Only the native default name color changes; colored nested spans,
-        // section titles and the italic final thank-you keep their formatting.
+        var footer = viewDocument.createElement("footer");
+        state.reading = { overlay: overlay, panel: card, layout: card, header: header,
+          title: title, copy: body, actions: footer };
+        state.copyTabIndex = body.getAttribute("tabindex");
+        body.tabIndex = 0;
+        overlay.classList.add("stg-mobile-credits-panel");
+        close.classList.add("stg-mobile-credits-close");
+        readingPanel(state.reading, true);
+        footer.appendChild(close);
+        card.appendChild(footer);
+        // Keep native names, individual accents and the final thank-you.
+        // The default heading and name colors follow the reading-panel palette.
         body.querySelectorAll("[style]").forEach(function (node) {
-          if (node.style.color === "rgb(232, 214, 238)") {
-            node.classList.add("stg-mobile-credit-default");
-            state.defaults.push(node);
-          }
+          var color = node.style.color;
+          var role = color === "rgb(255, 158, 208)" ? "heading" : color === "rgb(232, 214, 238)" ? "default" : null;
+          if (!role) return;
+          var className = "stg-mobile-credit-" + role;
+          node.classList.add(className);
+          state.defaults.push({ node: node, className: className });
         });
       }
     }
@@ -215,7 +338,14 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
       node.classList.remove("stg-mobile-dev-section");
       node.style.removeProperty("--stg-dev-accent");
     });
-    state.defaults.forEach(function (node) { node.classList.remove("stg-mobile-credit-default"); });
+    state.defaults.forEach(function (item) { item.node.classList.remove(item.className); });
+    if (state.reading) {
+      readingPanel(state.reading, false);
+      state.reading.actions.remove();
+      state.close.classList.remove("stg-mobile-credits-close");
+      if (state.copyTabIndex === null) state.body.removeAttribute("tabindex");
+      else state.body.setAttribute("tabindex", state.copyTabIndex);
+    }
     ["card", "header", "title", "body", "close"].forEach(function (part) {
       state[part].classList.remove("stg-mobile-tall-" + part);
     });
@@ -238,14 +368,14 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     }
     var dialog = viewDocument.getElementById("stg-confirm-modal");
     if (dialog) {
-      dialog.classList.remove("stg-mobile-confirm-dialog");
+      dialog.classList.remove("stg-mobile-confirm-dialog", "stg-ms-warning");
       dialog.querySelectorAll(".stg-mobile-confirm-copy").forEach(function (copy) {
         copy.replaceWith.apply(copy, Array.from(copy.childNodes));
       });
-      dialog.querySelectorAll(".stg-mobile-confirm-card, .stg-mobile-confirm-title, .stg-mobile-confirm-body, .stg-mobile-confirm-actions, .stg-mobile-confirm-long-title, .stg-mobile-confirm-overflow").forEach(function (node) {
+      dialog.querySelectorAll(".stg-mobile-confirm-card, .stg-mobile-confirm-title, .stg-mobile-confirm-body, .stg-mobile-confirm-actions").forEach(function (node) {
+        restoreText(node);
         node.classList.remove("stg-mobile-confirm-card", "stg-mobile-confirm-title",
-          "stg-mobile-confirm-body", "stg-mobile-confirm-actions", "stg-mobile-confirm-long-title",
-          "stg-mobile-confirm-overflow");
+          "stg-mobile-confirm-body", "stg-mobile-confirm-actions", "stg-mobile-confirm-with-input");
       });
       restoreOverlay(dialog);
     }
@@ -253,15 +383,21 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     if (consent) {
       consent.classList.remove("stg-mobile-age-dialog");
       var inner = consent.querySelector(".stg-consent-modal-inner");
-      if (inner && inner._stgMobileAgeOriginalNodes) {
-        inner.replaceChildren.apply(inner, inner._stgMobileAgeOriginalNodes);
-        delete inner._stgMobileAgeOriginalNodes;
-        restoreText(inner.querySelector(".stg-consent-heading"));
-        restoreText(inner.querySelector(".stg-consent-remember span"));
-        restoreText(inner.querySelector(".stg-consent-btn-accept .stg-consent-btn-label"));
-        restoreText(inner.querySelector(".stg-consent-btn-decline .stg-consent-btn-label"));
-        var header = inner.querySelector(".stg-consent-header");
-        if (header) header.classList.remove("stg-mobile-age-heading");
+      var ageState = inner && inner._stgMobileAge;
+      if (ageState) {
+        if (ageState.onRemember) {
+          ageState.accept.removeEventListener("click", ageState.onRemember);
+          ageState.remember.hidden = ageState.wasHidden;
+        }
+        readingPanel(ageState.parts, false);
+        ageState.accept.classList.remove("stg-mobile-age-action");
+        ageState.decline.classList.remove("stg-mobile-age-action");
+        restoreText(ageState.parts.title);
+        restoreText(ageState.acceptLabel);
+        restoreText(ageState.declineLabel);
+        ageState.parts.actions.replaceChildren.apply(ageState.parts.actions, ageState.actionNodes);
+        inner.replaceChildren.apply(inner, ageState.nodes);
+        delete inner._stgMobileAge;
       }
       restoreOverlay(consent);
     }
@@ -282,6 +418,7 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     wrap("stgMaybeShowFullscreenPrompt", fullscreen);
     wrap("stgShowConfirmModal", confirm);
     wrap("stgShowAlertModal", confirm);
+    wrap("stgShowPromptModal", confirm);
     wrap("stgShowConsentOverlay", age);
     wrap("stgOpenCredits", function () { tallPanel("stg-credits", false); });
     wrap("stgShowDevMenu", function () { tallPanel("stg-dev-menu", true); });

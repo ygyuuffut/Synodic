@@ -1,0 +1,145 @@
+/* 014 Prompt: a shared Lavender or critical shell around native callbacks. */
+#MOONSHINE-root :is(.MOONSHINE-source-stg-mobile-fs-dialog,.MOONSHINE-source-stg-mobile-confirm-dialog),
+.MOONSHINE-prompt-host {
+  --ms-prompt-line: #7e57db;
+  --ms-prompt-strip: #42306a;
+  --ms-prompt-surface: #171320;
+  --ms-prompt-title: #c0adeb;
+  --ms-prompt-text: #ad92ea;
+  box-sizing: border-box;
+  display: grid !important;
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
+  place-content: stretch !important;
+  place-items: center;
+  padding: max(clamp(12px,5.5dvh,44px),var(--ms-safe-top,env(safe-area-inset-top)))
+    max(12px,var(--ms-safe-right,env(safe-area-inset-right)))
+    max(12px,var(--ms-safe-bottom,env(safe-area-inset-bottom)))
+    max(12px,var(--ms-safe-left,env(safe-area-inset-left))) !important;
+  backdrop-filter: none !important;
+}
+#MOONSHINE-root :is(.MOONSHINE-source-stg-mobile-fs-dialog,.MOONSHINE-source-stg-mobile-confirm-dialog) {
+  position: fixed !important;
+  inset: var(--ms-visual-top,0px) 0 auto !important;
+  width: 100vw !important;
+  height: var(--stg-mobile-vh,100dvh) !important;
+  max-width: none !important;
+  max-height: none !important;
+  background: rgb(0 0 0 / 75%) !important;
+  animation: stg-settings-fade-in .14s ease both !important;
+}
+#MOONSHINE-root .MOONSHINE-source-stg-mobile-confirm-dialog.MOONSHINE-source-stg-ms-warning {
+  --ms-prompt-line: #cc3333;
+  --ms-prompt-strip: #461b1b;
+  --ms-prompt-surface: #151515;
+  --ms-prompt-title: #f2b9b9;
+  --ms-prompt-text: #f69b9b;
+}
+#MOONSHINE-root :is(.MOONSHINE-source-stg-mobile-fs-dialog > .MOONSHINE-source-stg-fs-card,.MOONSHINE-source-stg-mobile-confirm-card),
+.MOONSHINE-prompt-host .MOONSHINE-prompt-panel {
+  display: grid;
+  grid-template: auto minmax(0,1fr) auto / minmax(0,1fr);
+  box-sizing: border-box;
+  width: min(100%,256px) !important;
+  min-height: min(100%,160px);
+  max-height: 100% !important;
+  height: auto;
+  padding: 0 !important;
+  overflow: hidden;
+  border: 2px solid var(--ms-prompt-line) !important;
+  border-radius: 8px !important;
+  background: var(--ms-prompt-surface) !important;
+  box-shadow: none !important;
+  transform: none !important;
+  animation: none !important;
+  color: var(--ms-prompt-text);
+  text-align: center;
+}
+#MOONSHINE-root .MOONSHINE-source-stg-mobile-confirm-card:not(:has(> .MOONSHINE-source-stg-mobile-confirm-title)) {
+  grid-template-rows: minmax(0,1fr) auto;
+}
+#MOONSHINE-root :is(.MOONSHINE-source-stg-mobile-fs-dialog .MOONSHINE-source-stg-fs-title,.MOONSHINE-source-stg-mobile-confirm-title),
+.MOONSHINE-prompt-host .MOONSHINE-prompt-title {
+  min-height: 22px;
+  margin: 0 !important;
+  padding: 3px 7px;
+  background: var(--ms-prompt-strip);
+  color: var(--ms-prompt-title) !important;
+  font: 400 calc(11px * var(--stg-prose-scale,1))/1.3 var(--SYNODIC-font-ui) !important;
+  letter-spacing: 0 !important;
+  text-shadow: none !important;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+#MOONSHINE-root :is(.MOONSHINE-source-stg-mobile-fs-dialog .MOONSHINE-source-stg-fs-body,.MOONSHINE-source-stg-mobile-confirm-body),
+.MOONSHINE-prompt-host .MOONSHINE-prompt-body {
+  display: block;
+  align-content: safe center;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  margin: 0 !important;
+  padding: 8px 12px !important;
+  color: var(--ms-prompt-text) !important;
+  font: 400 calc(11px * var(--stg-prose-scale,1))/1.35 var(--SYNODIC-font-ui) !important;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+#MOONSHINE-root :is(.MOONSHINE-source-stg-mobile-fs-dialog .MOONSHINE-source-stg-fs-btns,.MOONSHINE-source-stg-mobile-confirm-actions),
+.MOONSHINE-prompt-host .MOONSHINE-prompt-actions {
+  grid-row: -2;
+  display: flex !important;
+  justify-content: flex-end !important;
+  flex-wrap: wrap;
+  gap: 10px !important;
+  margin: 0 !important;
+  padding: 3px;
+  border-top: 1px solid var(--ms-prompt-strip);
+}
+#MOONSHINE-root :is(.MOONSHINE-source-stg-fs-btns,.MOONSHINE-source-stg-mobile-confirm-actions) [data-ms-button],
+.MOONSHINE-prompt-host .MOONSHINE-prompt-actions [data-ms-button] {
+  --ms-button-width: 80px;
+}
+#MOONSHINE-root :is(.MOONSHINE-source-stg-fs-no,#MOONSHINE-source-stg-confirm-cancel,#MOONSHINE-source-stg-prompt-cancel) {
+  order: -1;
+}
+#MOONSHINE-root .MOONSHINE-source-stg-mobile-confirm-actions .MOONSHINE-source-stg-consent-btn-label {
+  font: inherit !important;
+  letter-spacing: 0 !important;
+}
+#MOONSHINE-root .MOONSHINE-source-stg-mobile-confirm-with-input .MOONSHINE-source-stg-mobile-confirm-body {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0 !important;
+  clip-path: inset(50%);
+}
+#MOONSHINE-root .MOONSHINE-source-stg-mobile-confirm-with-input #MOONSHINE-source-stg-prompt-input {
+  align-self: center;
+  justify-self: center;
+  width: min(192px,85%) !important;
+  min-width: 0 !important;
+  min-height: 44px;
+  margin: 0 !important;
+  padding: 0 0 .9em !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  /* Paint the rule beside the text within the native input's touch area. */
+  background: linear-gradient(#6839c6,#6839c6) left calc(50% + .28em) / 100% 2px no-repeat transparent !important;
+  color: var(--ms-prompt-title) !important;
+  font: 400 calc(11px * var(--stg-prose-scale,1))/1.3 var(--SYNODIC-font-ui) !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-mobile-portrait #MOONSHINE-source-stg-consent-overlay.MOONSHINE-source-stg-mobile-age-dialog {
+  position: fixed !important;
+  inset: 0 !important;
+  box-sizing: border-box;
+  width: 100vw !important;
+  height: var(--stg-mobile-vh) !important;
+  max-width: none !important;
+  max-height: none !important;
+  overflow: hidden !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #MOONSHINE-root :is(.MOONSHINE-source-stg-mobile-fs-dialog,.MOONSHINE-source-stg-mobile-confirm-dialog) {
+    animation: none !important;
+  }
+}

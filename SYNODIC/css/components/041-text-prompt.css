@@ -1,0 +1,134 @@
+/* Owned password prompt shares save-rename geometry; no mask or workspace clone. */
+.MOONSHINE-text-prompt-scrim {
+  --ms-prompt-border:#9b7bc8; --ms-prompt-panel:#342b3f; --ms-prompt-field:#231d2c;
+  --ms-prompt-accent:#9270c9; --ms-prompt-ink:#cfb9ed; --ms-prompt-title:#ad91d2;
+  position:fixed; left:0; top:0; z-index:2147483647; display:grid; place-items:center;
+  box-sizing:border-box; overflow:auto; touch-action:manipulation; background:rgba(0,0,0,.84);
+  padding:max(8px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));
+  font-family:var(--SYNODIC-font-ui);
+}
+.MOONSHINE-text-prompt-scrim[data-theme="danger"] {
+  --ms-prompt-border:#b64044; --ms-prompt-panel:#3d2b30; --ms-prompt-field:#29272e;
+  --ms-prompt-accent:#b64044; --ms-prompt-ink:#f0ced3; --ms-prompt-title:#ecc2c2;
+}
+.MOONSHINE-text-prompt-box {
+  box-sizing:border-box; width:min(100%,520px); max-width:100%; min-width:0; max-height:100%; overflow:auto;
+  padding:5px 5px 8px; border:1px solid var(--ms-prompt-border); border-radius:18px;
+  background:var(--ms-prompt-panel); color:var(--ms-prompt-ink); display:flex; flex-direction:column;
+}
+.MOONSHINE-text-prompt-title {
+  margin:0 0 4px; padding-left:12px; text-align:left; color:var(--ms-prompt-title);
+  font:500 clamp(16px,4.3vw,20px)/1.1 var(--SYNODIC-font-ui); overflow-wrap:anywhere;
+}
+.MOONSHINE-text-prompt-entry {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
+  min-width:0; margin:0; padding:2px; border:1px solid var(--ms-prompt-border); border-radius:999px;
+  background:var(--ms-prompt-field); overflow:hidden;
+}
+.MOONSHINE-text-prompt-entry:focus-within {border-color:var(--ms-prompt-ink);}
+.MOONSHINE-text-prompt-entry .MOONSHINE-text-prompt-input {
+  position:static; box-sizing:border-box; width:100%; min-width:0; height:100%; min-height:0;
+  margin:0; padding:3px 10px; border:0; border-radius:0; background:transparent;
+  color:var(--ms-prompt-ink); -webkit-text-fill-color:var(--ms-prompt-ink); caret-color:var(--ms-prompt-ink);
+  font:400 16px/1.2 var(--SYNODIC-font-ui); outline:none; box-shadow:none;
+}
+.MOONSHINE-text-prompt-entry .MOONSHINE-text-prompt-confirm {
+  position:static; transform:none; display:grid; place-items:center; box-sizing:border-box;
+  width:clamp(32px,8vw,36px); aspect-ratio:1; height:auto; min-height:0; min-width:0;
+  margin:0; padding:0; border:0; border-radius:50%; background:var(--ms-prompt-accent); color:var(--ms-prompt-ink);
+}
+.MOONSHINE-text-prompt-box .MOONSHINE-text-prompt-cancel {
+  align-self:center; width:auto; min-width:min(28vw,118px); max-width:100%; display:grid; place-items:center;
+  box-sizing:border-box; min-height:clamp(32px,8vw,36px); height:auto; padding:5px 16px; margin:6px 0 0;
+  border:1px solid var(--ms-prompt-border); border-radius:999px; background:transparent; color:var(--ms-prompt-title);
+  font:500 clamp(16px,4.5vw,18px)/1.2 var(--SYNODIC-font-ui); text-align:center; white-space:normal; overflow-wrap:anywhere;
+}
+.MOONSHINE-text-prompt-confirm svg {display:block;width:clamp(19px,5.75vw,23px);height:auto;pointer-events:none;}
+
+/* Bounded confirmation variant used by Guides 010 and 017. */
+.MOONSHINE-text-prompt-scrim[data-layout="confirmation"] {
+  background: rgb(0 0 0 / 75%);
+  animation: stg-settings-fade-in .14s ease both;
+}
+.MOONSHINE-text-prompt-scrim[data-layout="confirmation"][data-theme="normal"] {
+  --ms-prompt-border: #7e57db;
+  --ms-prompt-panel: #171320;
+  --ms-prompt-title: #c0adeb;
+  --ms-prompt-strip: #42306a;
+  --ms-prompt-ink: #c0adeb;
+}
+.MOONSHINE-text-prompt-scrim[data-layout="confirmation"][data-theme="danger"] {
+  --ms-prompt-border: #cc3333;
+  --ms-prompt-panel: #141414;
+  --ms-prompt-title: #f7b3b4;
+  --ms-prompt-strip: #461b1b;
+  --ms-prompt-ink: #f7b3b4;
+}
+.MOONSHINE-text-prompt-scrim[data-layout="confirmation"] .MOONSHINE-text-prompt-box {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  width: min(256px, 100%);
+  height: min(160px, 100%);
+  padding: 0;
+  border-width: 2px;
+  border-radius: 8px;
+}
+.MOONSHINE-text-prompt-scrim[data-layout="confirmation"] .MOONSHINE-text-prompt-title {
+  min-height: 22px;
+  margin: 0;
+  padding: 3px 6px;
+  background: var(--ms-prompt-strip, var(--ms-prompt-field));
+  font: 400 calc(11px * var(--stg-prose-scale, 1))/1.25 var(--SYNODIC-font-ui);
+}
+.MOONSHINE-text-prompt-scrim[data-layout="confirmation"] .MOONSHINE-text-prompt-entry {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.MOONSHINE-text-prompt-field {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 4px 22px;
+  gap: 4px;
+  color: var(--ms-prompt-border);
+}
+.MOONSHINE-text-prompt-field > svg { flex: 0 0 16px; width: 16px; height: 16px; }
+.MOONSHINE-text-prompt-scrim[data-layout="confirmation"] .MOONSHINE-text-prompt-input {
+  height: auto;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--ms-prompt-border);
+  background: transparent !important;
+  font: 400 calc(13px * var(--stg-prose-scale, 1))/1.25 var(--SYNODIC-font-ui);
+}
+.MOONSHINE-text-prompt-scrim[data-layout="confirmation"] .MOONSHINE-text-prompt-input::placeholder {
+  color: var(--ms-prompt-title);
+  opacity: .85;
+}
+.MOONSHINE-text-prompt-scrim[data-layout="confirmation"] .MOONSHINE-text-prompt-input::placeholder {
+  font-style: italic;
+}
+.MOONSHINE-text-prompt-footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 3px;
+  border-top: 1px solid var(--ms-prompt-strip, var(--ms-prompt-border));
+}
+.MOONSHINE-text-prompt-scrim[data-layout="confirmation"] .MOONSHINE-text-prompt-footer button {
+  --ms-button-width: 80px;
+  aspect-ratio: auto;
+  margin: 0;
+}
+.MOONSHINE-text-prompt-scrim[data-layout="confirmation"][data-theme="danger"] .MOONSHINE-text-prompt-footer button {
+  --ms-button-accent: #cc3333;
+  --ms-button-text-default: #f7b3b4;
+  --ms-button-solid-text: #fff0f0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .MOONSHINE-text-prompt-scrim[data-layout="confirmation"] { animation: none; }
+}

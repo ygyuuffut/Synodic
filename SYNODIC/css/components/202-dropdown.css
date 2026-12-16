@@ -1,0 +1,112 @@
+/* MSD Lavender Dropdown. Layouts may set width and the available list height. */
+:is(#MOONSHINE-root,#MOONSHINE-mods-root) [data-ms-dropdown] {
+  --ms-dropdown-width: 64px;
+  --ms-dropdown-step: 16px;
+  --ms-dropdown-radius: 8px;
+  --ms-dropdown-padding: 5px;
+  --ms-dropdown-font: 8px;
+  --ms-dropdown-icon: 14px;
+  --ms-dropdown-surface: #171320;
+  --ms-dropdown-accent: #7e57db;
+  --ms-dropdown-open-surface: #2e2442;
+  --ms-dropdown-open-accent: #9f81e4;
+  --ms-dropdown-selected: #c0adeb;
+  position: relative;
+  inline-size: var(--ms-dropdown-layout-width, var(--ms-dropdown-width));
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+:is(#MOONSHINE-root,#MOONSHINE-mods-root) [data-ms-dropdown="regular"] {
+  --ms-dropdown-width: 96px;
+  --ms-dropdown-step: 24px;
+  --ms-dropdown-radius: 12px;
+  --ms-dropdown-padding: 8px;
+  --ms-dropdown-icon: 21px;
+}
+:is(#MOONSHINE-root,#MOONSHINE-mods-root) [data-ms-dropdown]:has(> [data-ms-dropdown-options]:not([hidden])) { z-index: 2; }
+:is(#MOONSHINE-root,#MOONSHINE-mods-root) [data-ms-dropdown] :is([data-ms-dropdown-trigger], [data-ms-dropdown-option]) {
+  appearance: none;
+  box-sizing: border-box;
+  inline-size: 100%;
+  margin: 0;
+  color: var(--ms-dropdown-accent) !important;
+  font: 400 calc(var(--ms-dropdown-font) * var(--stg-prose-scale, 1))/1.2 var(--SYNODIC-font-ui) !important;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-shadow: none;
+  cursor: pointer;
+}
+:is(#MOONSHINE-root,#MOONSHINE-mods-root) [data-ms-dropdown] [data-ms-dropdown-trigger] {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-block-size: var(--ms-dropdown-step) !important;
+  padding: 0 var(--ms-dropdown-padding) !important;
+  border: 2px solid var(--ms-dropdown-accent) !important;
+  border-radius: 999px;
+  background: var(--ms-dropdown-surface) !important;
+}
+:is(#MOONSHINE-root,#MOONSHINE-mods-root) [data-ms-dropdown-trigger] svg {
+  display: block;
+  flex: none;
+  inline-size: var(--ms-dropdown-icon);
+  block-size: var(--ms-dropdown-icon);
+  /* Keep the glyph centered without contributing to the capsule's height. */
+  margin-block: calc(var(--ms-dropdown-icon) / -2);
+}
+:is(#MOONSHINE-root,#MOONSHINE-mods-root) [data-ms-dropdown] [data-ms-dropdown-trigger][aria-expanded="true"] {
+  color: var(--ms-dropdown-selected) !important;
+  border-color: var(--ms-dropdown-open-accent) !important;
+  background: var(--ms-dropdown-open-surface) !important;
+}
+:is(#MOONSHINE-root,#MOONSHINE-mods-root) [data-ms-dropdown-trigger][aria-expanded="true"] svg {
+  color: var(--ms-dropdown-open-accent);
+  transform: rotate(180deg);
+}
+:is(#MOONSHINE-root,#MOONSHINE-mods-root) [data-ms-dropdown-options] {
+  position: absolute;
+  inset: calc(100% - var(--ms-dropdown-radius)) 0 auto;
+  box-sizing: border-box;
+  padding-block-start: var(--ms-dropdown-radius);
+  border: 2px solid var(--ms-dropdown-open-accent);
+  border-block-start: 0;
+  border-radius: 0 0 var(--ms-dropdown-radius) var(--ms-dropdown-radius);
+  overflow: hidden;
+  background: var(--ms-dropdown-surface);
+  animation: ms-dropdown-in .14s ease both;
+}
+:is(#MOONSHINE-root,#MOONSHINE-mods-root) [data-ms-dropdown-options][hidden] { display: none !important; }
+:is(#MOONSHINE-root,#MOONSHINE-mods-root) [data-ms-dropdown-list] {
+  max-block-size: var(--ms-dropdown-list-limit, min(192px, calc(var(--stg-mobile-vh, 100dvh) * .38)));
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+:is(#MOONSHINE-root,#MOONSHINE-mods-root) [data-ms-dropdown] [data-ms-dropdown-option] {
+  display: block;
+  min-block-size: var(--ms-dropdown-row-height, var(--ms-dropdown-step)) !important;
+  padding: 2px var(--ms-dropdown-padding) !important;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+}
+:is(#MOONSHINE-root,#MOONSHINE-mods-root) [data-ms-dropdown] [data-ms-dropdown-option][aria-pressed="true"] {
+  color: var(--ms-dropdown-selected) !important;
+}
+:is(#MOONSHINE-root,#MOONSHINE-mods-root) [data-ms-dropdown] [data-ms-dropdown-option]:focus-visible { outline-offset: -2px; }
+@keyframes ms-dropdown-in { from { opacity: 0; } to { opacity: 1; } }
+@media (pointer: coarse) {
+  :is(#MOONSHINE-root,#MOONSHINE-mods-root) [data-ms-dropdown-trigger]::after {
+    content: "";
+    position: absolute;
+    inset: -5px 0;
+  }
+  :is(#MOONSHINE-root,#MOONSHINE-mods-root) [data-ms-dropdown-trigger][aria-expanded="true"]::after { inset-block-end: 0; }
+  :is(#MOONSHINE-root,#MOONSHINE-mods-root) [data-ms-dropdown-list] { --ms-dropdown-row-height: max(24px, var(--ms-dropdown-step)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(#MOONSHINE-root,#MOONSHINE-mods-root) [data-ms-dropdown-options] { animation: none; }
+}

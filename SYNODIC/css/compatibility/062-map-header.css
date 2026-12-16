@@ -1,0 +1,30 @@
+/* b6.6 map round one: relocate information, preserve the existing node map. */
+#MOONSHINE-root.MOONSHINE-mode-stg-mobile-ui :is([data-ms-id="stg-mapscreen-root"],[data-ms-id="stg-stomach-root"],[data-ms-id="stg-lab-root"]) :is([data-ms-class~="mapscreen-title"],[data-ms-class~="map-legend-inline"],[data-ms-class~="stg-nearby-panel"]),
+#MOONSHINE-root.MOONSHINE-mode-stg-mobile-ui [data-ms-id="stg-root"] [data-ms-class~="header-floor-main"] {display:none !important;}
+#MOONSHINE-root#MOONSHINE-root :is([data-ms-id="stg-mapscreen-root"],[data-ms-id="stg-stomach-root"],[data-ms-id="stg-lab-root"]) [data-ms-class~="mapscreen-fixedtop"] {background:transparent !important;border:0 !important;box-shadow:none !important;backdrop-filter:none !important;pointer-events:none;padding:0 !important;}
+#MOONSHINE-root#MOONSHINE-root :is([data-ms-id="stg-mapscreen-root"],[data-ms-id="stg-stomach-root"],[data-ms-id="stg-lab-root"]) [data-ms-class~="mapscreen-header"] {padding:0 !important;min-height:0 !important;}
+#MOONSHINE-root#MOONSHINE-root :is([data-ms-id="stg-mapscreen-root"],[data-ms-id="stg-stomach-root"],[data-ms-id="stg-lab-root"]) [data-ms-class~="stg-mobile-top-hud"] {pointer-events:auto;}
+#MOONSHINE-root#MOONSHINE-root#MOONSHINE-root[data-presentation-mode="MAP"] :is([data-ms-id="stg-mapscreen-root"],[data-ms-id="stg-stomach-root"],[data-ms-id="stg-lab-root"]) {
+  position:fixed !important;inset:calc((var(--ms-visual-top,0px) + var(--ms-safe-top)) / var(--ms-native-scale,1)) 0 auto;
+  width:100% !important;margin:0 !important;
+  --ms-map-space:calc((100dvh - var(--ms-visual-top,0px) - var(--ms-safe-top) - var(--ms-visual-bottom,0px) - var(--ms-safe-bottom) - 64px) / var(--ms-native-scale,1));
+  max-height:var(--ms-map-space) !important;
+  box-sizing:border-box;
+}
+#MOONSHINE-root#MOONSHINE-root :is([data-ms-id="stg-mapscreen-root"],[data-ms-id="stg-stomach-root"],[data-ms-id="stg-lab-root"]) [data-ms-class~="mapscreen-body"] {
+  padding-top:calc(8px / var(--ms-native-scale,1)) !important;
+  padding-bottom:calc(16px / var(--ms-native-scale,1)) !important;
+}
+/* The Lab message stays above the graph; reserve only its original text row. */
+#MOONSHINE-root#MOONSHINE-root [data-ms-id="stg-lab-root"] [data-ms-class~="lab-subtitle"] {
+  position:absolute;top:calc((var(--ms-visual-top,0px) + var(--ms-safe-top) + 12px) / var(--ms-native-scale,1));left:0;right:0;margin:0;padding:0 16px;font:italic 14px/1.35 var(--SYNODIC-font-ui);
+}
+#MOONSHINE-root#MOONSHINE-root [data-ms-id="stg-lab-root"] [data-ms-class~="mapscreen-body"] { padding-top:calc(46px / var(--ms-native-scale,1)) !important; }
+
+/* Center short routes within the reachable band. Tall routes grow in the
+   original scroller and retain both endpoints above the fixed HUD. */
+#MOONSHINE-root#MOONSHINE-root[data-presentation-mode="MAP"] :is([data-ms-id="stg-lab-root"],[data-ms-id="stg-stomach-root"]) [data-ms-class~="mapscreen-body"] {
+  min-height:var(--ms-map-space);
+  box-sizing:border-box;
+  justify-content:safe center;
+}

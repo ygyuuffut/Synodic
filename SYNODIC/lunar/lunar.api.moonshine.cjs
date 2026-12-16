@@ -12,7 +12,9 @@
     var cycle=L.bridge.port.revision(),scope=L.buffer.getScope();
     if(sourceSnapshot&&sourceCycle===cycle&&sourceScope===scope&&sourceProfile===(L.assets&&L.assets.status().profile))return sourceSnapshot;
     install();var views=L.bridge.native.capture();
-    sourceSnapshot=immutable({views:views,body:L.adapter.data.snapshot(Object.fromEntries(Array.from(document.body.attributes).map(function(a){return [a.name,a.value];}))),html:L.adapter.data.snapshot(Object.fromEntries(Array.from(document.documentElement.attributes).map(function(a){return [a.name,a.value];})))});
+    var body=Object.fromEntries(Array.from(document.body.attributes).map(function(a){return [a.name,a.value];}));
+    if(body.class&&STG_DISPLAY_CONFIG.detectMode()==='mobile')body.class=L.bridge.effects.classes(document.body,body.class);
+    sourceSnapshot=immutable({views:views,body:L.adapter.data.snapshot(body),html:L.adapter.data.snapshot(Object.fromEntries(Array.from(document.documentElement.attributes).map(function(a){return [a.name,a.value];})))});
     sourceCycle=L.bridge.port.revision();sourceScope=L.buffer.getScope();sourceProfile=L.assets&&L.assets.status().profile;return sourceSnapshot;
   }
   L.api.moonshine=Object.freeze({
@@ -27,24 +29,24 @@
     assets:Object.freeze(Object.fromEntries(['readiness','presentationFallback','presentation','status','resolve','source','allow','request','cancelOwner','start','presented','scene','subscribe','keep','accept','onRestore','locked'].map(function(name){return [name,L.assets[name]];}))),
     transitions:Object.freeze({timing:L.transitions.timing,onCover:L.transitions.onCover,status:L.transitions.status,subscribe:L.transitions.subscribe,onPresent:L.transitions.onPresent}),
     scan:Object.freeze({read:function(){return immutable(L.bridge.scan.read());},inspection:function(id){return L.assets.locked()?null:immutable(L.bridge.scan.inspection(id));},token:command(L.bridge.scan.token),release:L.bridge.scan.release,hit:command(function(id,token){return immutable(L.bridge.scan.hit(id,token));}),freeze:command(L.bridge.scan.freeze),suspend:L.bridge.scan.suspend}),
-    collectedData:Object.freeze({read:function(character,id){return L.assets.locked()?null:immutable(L.bridge.collectedData.read(character,id));},detail:function(id,key){return L.assets.locked()?null:immutable(L.bridge.collectedData.detail(id,key));},inspection:function(id,key){return L.assets.locked()?null:immutable(L.bridge.collectedData.inspection(id,key));},valid:L.bridge.collectedData.valid,release:L.bridge.collectedData.release}),
+    collectedData:Object.freeze({read:function(character,id,origin){return L.assets.locked()?null:immutable(L.bridge.collectedData.read(character,id,origin));},detail:function(id,key){return L.assets.locked()?null:immutable(L.bridge.collectedData.detail(id,key));},inspection:function(id,key){return L.assets.locked()?null:immutable(L.bridge.collectedData.inspection(id,key));},valid:L.bridge.collectedData.valid,release:L.bridge.collectedData.release}),
     effects:Object.freeze({subscribe:L.bridge.effects.subscribe}),
     logger:L.logger,
     diagnostics:L.api.diagnostics,
     display:Object.freeze({viewport:L.bridge.main_menu.viewport,resetRecommended:function(){return L.bridge.native.call('stgResetToRecommended');}}),
     cardPanel:Object.freeze({read:function(){return immutable(L.bridge.cardPanel.read());},inspect:command(L.bridge.cardPanel.inspect),submit:command(L.bridge.cardPanel.submit),cancel:command(L.bridge.cardPanel.cancel)}),
-    cards:Object.freeze({previewOpen:L.bridge.cards.previewOpen,deck:function(){return immutable(L.bridge.cards.deck());},art:L.bridge.cards.art,dismissPopup:command(L.bridge.native.dismissCardPopup)}),
+    cards:Object.freeze({previewOpen:L.bridge.cards.previewOpen,deck:function(){return immutable(L.bridge.cards.deck());},inspect:command(L.bridge.cards.inspect),art:L.bridge.cards.art,dismissPopup:command(L.bridge.native.dismissCardPopup)}),
     compendium:Object.freeze({catalog:function(){return immutable(L.bridge.cards.catalog());},cardsUnlocked:L.bridge.compendium.unlocked,unlockCards:command(L.bridge.compendium.unlockCards)}),
     saves:Object.freeze({subscribeAutosave:L.bridge.saves.subscribeAutosave,loadAutosave:command(L.bridge.saves.loadAutosave)}),
     map:Object.freeze({read:L.bridge.map.read,enter:command(L.bridge.map.enter)}),
-    location:Object.freeze({context:L.bridge.location.context,read:L.bridge.location.read}),
+    location:Object.freeze({context:L.bridge.location.context,read:L.bridge.location.read,storyProfile:function(kind){return immutable(L.bridge.location.storyProfile(kind));},storyUpgrades:function(){return immutable(L.bridge.location.storyUpgrades());}}),
     mainMenu:Object.freeze({read:L.bridge.main_menu.read,watermark:L.bridge.main_menu.watermark}),
   mods:Object.freeze({context:L.bridge.mods.context,read:L.bridge.mods.read,setEnabled:L.bridge.mods.setEnabled}),
     mode:function(){return STG_DISPLAY_CONFIG.detectMode();},
     profile:function(){return L.adapter.data.snapshot(STG_DISPLAY_CONFIG.mobile);},
     setMode:function(mode){STG_DISPLAY_CONFIG.mode=mode;window.dispatchEvent(new Event('stg-display-config-change'));},
     sources:sources,
-    updates:Object.freeze({domains:L.bridge.updates.domains,scalars:L.bridge.updates.scalars,partial:L.bridge.native.partial}),
+    updates:Object.freeze({domains:L.bridge.updates.domains,scalars:L.bridge.updates.scalars,partial:L.bridge.native.partial,subscribeStatistics:L.bridge.updates.subscribeStatistics}),
     stylesRevision:L.bridge.native.stylesRevision,
     styles:function(){return L.bridge.native.styles();},
     subscribe:function(fn){return L.bridge.port.subscribe(function(){fn(L.bridge.port.change());});},

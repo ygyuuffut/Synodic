@@ -1,0 +1,94 @@
+#MOONSHINE-card-overlay{position:absolute;inset:0;z-index:2;display:grid;place-items:center;box-sizing:border-box;padding:12px 3vw;background:rgba(0,0,0,.78);pointer-events:auto;overscroll-behavior:contain;}
+#MOONSHINE-card-overlay #MOONSHINE-card-panel{width:100%;max-height:calc(var(--card-panel-vh,100dvh) - 24px);display:grid;grid-template-rows:minmax(0,1fr) auto;box-sizing:border-box;overflow:hidden;border:1px solid #aa92cf;border-radius:12px;background:rgba(36,31,46,.96);color:#aa92cf;font:400 clamp(15px,4.4vw,24px)/1.1 var(--SYNODIC-font-ui);pointer-events:auto;}
+#MOONSHINE-card-overlay #MOONSHINE-card-panel *{box-sizing:border-box;}
+#MOONSHINE-card-panel>.MOONSHINE-combat-hand-scroll{margin:0 10px;padding:0 0 4px;min-height:0;}
+#MOONSHINE-card-overlay #MOONSHINE-card-panel>footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);gap:6px;align-items:center;border-top:1px solid #aa92cf;padding:5px 8px;min-height:34px;}
+#MOONSHINE-card-panel>footer>span{font-family:var(--SYNODIC-font-mono);text-align:center;min-width:0;overflow-wrap:normal;}
+#MOONSHINE-card-overlay #MOONSHINE-card-panel>footer>button{margin:0;min-height:0;min-width:0;padding:2px 6px;border:1px solid #aa92cf;border-radius:999px;color:#aa92cf;background:transparent;font:600 1em/1.05 var(--SYNODIC-font-ui);}
+#MOONSHINE-card-overlay #MOONSHINE-card-panel>footer>button[data-card-panel-action="confirm"]{background:#aa92cf;color:#292230;}
+#MOONSHINE-card-overlay #MOONSHINE-card-panel>footer>button:disabled{border-color:#39363c;background:#29272b;color:#535057;}
+#MOONSHINE-card-panel [hidden]{display:none!important;}
+
+#MOONSHINE-card-overlay:is([data-ms-alignment-overlay],[data-ms-reward-overlay]) {
+  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right))
+    max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  background:rgb(5 4 6 / 75%);
+}
+#MOONSHINE-card-overlay #MOONSHINE-card-panel[data-ms-alignment] {
+  width:min(334px,100%);height:min(608px,100%);min-height:0;
+  grid-template-rows:auto minmax(0,1fr) auto;background:#141414;
+  border:2px solid #7e6e1b;border-radius:10px;color:#f5e7a3;
+}
+#MOONSHINE-card-overlay #MOONSHINE-card-panel[data-ms-alignment="receipt"] {height:min(300px,100%);}
+#MOONSHINE-card-panel[data-ms-alignment]>header {
+  display:flex;align-items:center;gap:5px;min-height:22px;
+  padding:2px 6px;background:#3d360f;color:#f5e7a3;
+}
+#MOONSHINE-card-panel:is([data-ms-alignment],[data-ms-reward])>header h2 {
+  margin:0;
+  font:400 calc(10.667px * var(--stg-prose-scale,1))/1.2 var(--SYNODIC-font-ui);
+}
+#MOONSHINE-card-panel[data-ms-alignment]>header .MOONSHINE-action-completion {color:#d9bb26;}
+#MOONSHINE-card-panel[data-ms-alignment] .MOONSHINE-story-profile-tools {display:flex;gap:2px;margin-inline-start:auto;}
+#MOONSHINE-card-panel[data-ms-alignment] .MOONSHINE-story-profile-icon-button {
+  display:grid;place-items:center;width:23px;min-height:20px;
+  margin:0;padding:0;border:0;background:transparent;color:#d9bb26;
+}
+#MOONSHINE-card-panel[data-ms-alignment] .MOONSHINE-story-profile-icon-button:disabled {color:#737373;}
+#MOONSHINE-card-panel[data-ms-alignment] .MOONSHINE-story-profile-icon-button svg {width:16px;height:16px;}
+#MOONSHINE-card-panel[data-ms-alignment]>.MOONSHINE-combat-hand-scroll {
+  margin:0;padding:25px 12px 12px;min-height:0;overflow:hidden auto;overscroll-behavior:contain;touch-action:pan-y;
+}
+#MOONSHINE-card-panel[data-ms-alignment="receipt"]>.MOONSHINE-combat-hand-scroll {
+  display:grid;align-content:safe center;padding-block:8px 16px;
+}
+#MOONSHINE-card-panel[data-ms-alignment="receipt"]>.MOONSHINE-combat-hand-scroll>:is(.MOONSHINE-combat-hand-track,.MOONSHINE-alignment-arrow) {
+  grid-area:1/1;
+}
+#MOONSHINE-card-panel[data-ms-alignment] .MOONSHINE-alignment-arrow {
+  place-self:center;width:20px;height:20px;color:#d9bb26;pointer-events:none;
+}
+#MOONSHINE-card-panel:is([data-ms-alignment],[data-ms-reward]) .MOONSHINE-combat-hand-track {
+  display:grid;height:auto;width:100%;grid-template-columns:repeat(2,minmax(0,108px));
+  justify-content:center;gap:16px clamp(12px,9vw,32px);overflow:visible;
+}
+#MOONSHINE-card-panel:is([data-ms-alignment],[data-ms-reward]) .MOONSHINE-combat-card-slot {
+  position:relative;min-height:0;min-width:0;transform:none;
+}
+#MOONSHINE-card-panel:is([data-ms-alignment],[data-ms-reward]) .MOONSHINE-combat-card-slot.MOONSHINE-combat-selected {
+  transform:none;filter:none;
+}
+#MOONSHINE-card-panel:is([data-ms-alignment],[data-ms-reward]) .MOONSHINE-combat-card-slot.MOONSHINE-combat-selected .MOONSHINE-card-thumbnail {
+  box-shadow:0 0 7px 1px var(--ms-card-color);
+}
+#MOONSHINE-card-overlay #MOONSHINE-card-panel[data-ms-alignment]>footer {
+  display:flex;justify-content:flex-end;gap:10px;min-height:39px;
+  padding:3px;border-top:1px solid #3d360f;
+}
+
+/* 033 shares the card grid and input behaviour with 029. */
+#MOONSHINE-card-overlay #MOONSHINE-card-panel[data-ms-reward] {
+  width:min(256px,100%);height:min(384px,100%);min-height:0;
+  grid-template-rows:auto minmax(0,1fr) auto;background:#171320;
+  border:2px solid #7e57db;border-radius:10px;color:#9f81e4;
+}
+#MOONSHINE-card-panel[data-ms-reward]>header {
+  display:flex;align-items:center;min-height:22px;padding:2px 6px;background:#422e6b;
+}
+#MOONSHINE-card-panel[data-ms-reward]>.MOONSHINE-combat-hand-scroll {
+  margin:0;padding:12px 10px;overflow:hidden auto;overscroll-behavior:contain;touch-action:pan-y;
+}
+#MOONSHINE-card-panel[data-ms-reward] .MOONSHINE-combat-hand-track {gap:16px;}
+/* Equalize header and footer space to centre the receipt on the panel itself. */
+#MOONSHINE-card-panel[data-ms-reward="finished"]>.MOONSHINE-combat-hand-scroll {
+  display:grid;align-content:safe center;padding-block:29px 12px;
+}
+#MOONSHINE-card-panel[data-ms-reward="finished"] .MOONSHINE-combat-hand-track {grid-template-columns:minmax(0,108px);}
+#MOONSHINE-card-panel[data-ms-reward] .MOONSHINE-upgrade-art {
+  position:absolute;inset:0 0 0 29%;width:71%;height:100%;padding:5%;color:#737373;
+}
+#MOONSHINE-card-panel[data-ms-reward] .MOONSHINE-card-thumbnail-cost svg {width:14px;height:14px;}
+#MOONSHINE-card-overlay #MOONSHINE-card-panel[data-ms-reward]>footer {
+  display:flex;justify-content:flex-end;min-height:39px;padding:3px;border-top:1px solid #422e6b;
+  --ms-button-width:80px;
+}

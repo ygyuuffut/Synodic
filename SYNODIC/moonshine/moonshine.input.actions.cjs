@@ -3,8 +3,8 @@
   // Intercept before the legacy typewriter/global shortcuts see the new target.
   ['click','submit','input','change','keydown','pointerdown','pointermove','pointerup','mousedown','mouseup'].forEach(function(type){
     window.addEventListener(type,function(event){
-      // Direct map controls are owned by their semantic input/API path.
-      if(event.target instanceof Element&&event.target.closest('.MOONSHINE-map-canvas'))return;
+      // Direct map and CG controls dispatch through their owners.
+      if(event.target instanceof Element&&event.target.closest('.MOONSHINE-map-canvas,.MOONSHINE-inspection'))return;
       if(event.target instanceof Element&&event.target.closest('.MOONSHINE-graphics-quality')&&!(type==='keydown'&&['Tab','Escape'].includes(event.key)))return;
       var el=event.target instanceof Element && event.target.closest('#MOONSHINE-root :is([data-ms-key],[data-ms-action-key],[data-ms-pure])');
       if(!el)return;
@@ -20,13 +20,13 @@
       MOONSHINE_RUNTIME.root().querySelectorAll('[data-ms-class~="hand"][data-ms-key]').forEach(function(hand){workspace.dispatch(hand.dataset.msKey,'scroll',{top:hand.scrollTop,left:hand.scrollLeft});});
       // Owned focus/scroll stay in the presentation tree; only actions cross.
       if(type==='keydown' && event.key==='Tab'){
-        var dialogs=Array.from(MOONSHINE_RUNTIME.root().querySelectorAll('[role="dialog"]')).filter(function(d){return d.getBoundingClientRect().width && !d.closest('[inert]');});
+        var dialogs=Array.from(MOONSHINE_RUNTIME.root().querySelectorAll('[role="dialog"],[role="alertdialog"]')).filter(function(d){return d.getBoundingClientRect().width && !d.closest('[inert]');});
         var modal=dialogs[dialogs.length-1];if(modal){var controls=Array.from(modal.querySelectorAll('button:not(:disabled),input:not(:disabled),[tabindex="0"]')).filter(function(c){return c.getBoundingClientRect().width && getComputedStyle(c).visibility!=='hidden';});if(!controls.length&&modal.matches('[data-lunar-control-role="cards.detailBackdrop"]'))controls=[modal];if(controls.length){event.preventDefault();event.stopImmediatePropagation();var index=controls.indexOf(document.activeElement);controls[(index+(event.shiftKey?controls.length-1:1))%controls.length].focus({preventScroll:true});}}return;
       }
       if(type==='keydown' && event.key==='Escape'){
         var backdrop=event.target.closest('[data-lunar-control-role="cards.detailBackdrop"]');if(backdrop){event.preventDefault();event.stopImmediatePropagation();api.cards.dismissPopup(backdrop.getAttribute('data-lunar-source-key'));return;}
-        var dialogs=Array.from(MOONSHINE_RUNTIME.root().querySelectorAll('[role="dialog"]')).filter(function(d){return d.getBoundingClientRect().width&&!d.closest('[inert]');});
-        var modal=dialogs[dialogs.length-1],close=modal&&modal.querySelector('[data-ms-id="stg-confirm-cancel"],[data-ms-id="stg-prompt-cancel"],[data-msave-action="close"],[data-ig="close"],[data-ms-class~="stg-mobile-tiny-close"],[data-ms-class~="stg-mobile-cg-return"]');
+        var dialogs=Array.from(MOONSHINE_RUNTIME.root().querySelectorAll('[role="dialog"],[role="alertdialog"]')).filter(function(d){return d.getBoundingClientRect().width&&!d.closest('[inert]');});
+        var modal=dialogs[dialogs.length-1],close=modal&&modal.querySelector('[data-ms-id="stg-confirm-cancel"],[data-ms-id="stg-prompt-cancel"],[data-msave-action="close"],[data-ig="close"],[data-ms-class~="stg-mobile-tiny-close"]');
         if(close){event.preventDefault();event.stopImmediatePropagation();close.click();MOONSHINE_RUNTIME.refresh();return;}
       }
       if(type==='pointermove' && !event.buttons)return;
@@ -43,5 +43,5 @@
       if(type==='click'&&/^(checkbox|radio)$/.test(el.type)){MOONSHINE_RUNTIME.invalidate();}
     },true);
   });
-  window.addEventListener('scroll',function(event){var el=event.target instanceof Element && event.target.closest('#MOONSHINE-root [data-ms-key]');if(el)workspace.dispatch(el.dataset.msKey,'scroll',{top:el.scrollTop,left:el.scrollLeft});},true);
+  window.addEventListener('scroll',function(event){var el=event.target instanceof Element && event.target.closest('#MOONSHINE-root [data-ms-key]');if(el&&!event.target.closest('.MOONSHINE-inspection'))workspace.dispatch(el.dataset.msKey,'scroll',{top:el.scrollTop,left:el.scrollLeft});},true);
 })();

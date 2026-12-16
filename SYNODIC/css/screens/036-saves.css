@@ -1,0 +1,269 @@
+/* 016–017 use the same narrow header, independently scrolling list and footer. */
+[data-ms-library-panel] {
+  --ms-library-bg: #171320;
+  --ms-library-line: #7e57db;
+  --ms-library-header: #42306a;
+  --ms-library-ink: #9f81e4;
+  --ms-library-selected: #c0adeb;
+  --ms-library-text: calc(13px * var(--stg-prose-scale,1));
+  box-sizing: border-box;
+  display: grid;
+  grid-template: auto minmax(0,1fr) auto / minmax(0,1fr);
+  width: min(100%,520px);
+  height: min(100%,calc(var(--stg-mobile-vh,100dvh) * .8225),780px);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 2px solid var(--ms-library-line);
+  border-radius: 9px;
+  background: var(--ms-library-bg);
+  color: var(--ms-library-ink);
+  font: 400 var(--ms-library-text)/1.25 var(--SYNODIC-font-ui);
+}
+[data-ms-library-header] {
+  box-sizing: border-box;
+  min-height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  gap: 4px;
+  margin: 0;
+  padding-inline: 6px 3px;
+  background: var(--ms-library-header);
+  color: var(--ms-library-ink);
+  font: 400 calc(11px * var(--stg-prose-scale,1))/1.25 var(--SYNODIC-font-ui) !important;
+  overflow-wrap: anywhere;
+}
+[data-ms-library-list] {
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 8px;
+  padding: 14px 8px;
+}
+[data-ms-library-footer] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 4px;
+  border-top: 1px solid var(--ms-library-header);
+}
+[data-ms-library-footer] [data-ms-button] { --ms-button-width: 74px; }
+[data-ms-library-row] {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%,286px);
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 2px solid var(--ms-library-line);
+  border-radius: 8px;
+  background: var(--ms-library-bg);
+  color: var(--ms-library-line);
+  transition: border-color .28s ease,color .28s ease;
+}
+[data-ms-library-row].MOONSHINE-action-selected { border-color: var(--ms-library-selected); color: var(--ms-library-selected); }
+[data-ms-library-row] > button {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 28px;
+  gap: 7px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+  transition: opacity .14s linear;
+}
+[data-ms-library-row] > button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-ms-library-row] > button svg { width: 16px; height: 16px; flex: 0 0 16px; }
+[data-ms-library-row].MOONSHINE-action-open > button {
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 5px 34px 2px;
+  text-align: center;
+}
+[data-ms-library-row].MOONSHINE-action-open > button span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+[data-ms-library-row].MOONSHINE-action-preparing > button,
+[data-ms-library-row].MOONSHINE-action-open:not(.MOONSHINE-action-revealed) > button { opacity: 0; }
+[data-ms-library-row] > :is(.MOONSHINE-source-stg-msave-detail,.MOONSHINE-mod-detail) {
+  display: none;
+  opacity: 0;
+  transition: opacity .14s linear;
+}
+[data-ms-library-row].MOONSHINE-action-open > :is(.MOONSHINE-source-stg-msave-detail,.MOONSHINE-mod-detail) { display: block; }
+[data-ms-library-row].MOONSHINE-action-revealed > :is(.MOONSHINE-source-stg-msave-detail,.MOONSHINE-mod-detail) { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  [data-ms-library-row],
+  [data-ms-library-row] > :is(button,.MOONSHINE-source-stg-msave-detail,.MOONSHINE-mod-detail) { transition: none; }
+}
+
+#MOONSHINE-root #MOONSHINE-source-stg-slot-picker.MOONSHINE-source-stg-mobile-slot-picker {
+  position: fixed !important;
+  inset: var(--ms-visual-top,0px) 0 auto !important;
+  box-sizing: border-box;
+  width: 100vw !important;
+  height: var(--stg-mobile-vh,100dvh) !important;
+  display: grid !important;
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
+  place-content: stretch !important;
+  place-items: center;
+  z-index: 11000 !important;
+  padding: max(clamp(12px,7dvh,56px),var(--ms-safe-top,env(safe-area-inset-top)))
+    max(13px,var(--ms-safe-right,env(safe-area-inset-right)))
+    max(12px,var(--ms-safe-bottom,env(safe-area-inset-bottom)))
+    max(13px,var(--ms-safe-left,env(safe-area-inset-left))) !important;
+  background: rgb(0 0 0 / 75%) !important;
+  backdrop-filter: none !important;
+}
+#MOONSHINE-root #MOONSHINE-source-stg-slot-picker.MOONSHINE-source-stg-mobile-slot-picker > .MOONSHINE-source-stg-slot-modal {
+  display: none !important;
+}
+#MOONSHINE-root .MOONSHINE-source-stg-mobile-slot-picker > .MOONSHINE-source-stg-slot-scrim {
+  position: absolute;
+  inset: 0;
+  background: transparent !important;
+  backdrop-filter: none !important;
+}
+#MOONSHINE-root .MOONSHINE-source-stg-msave-panel {
+  position: relative;
+  z-index: 1;
+}
+#MOONSHINE-root [data-ms-library-row] .MOONSHINE-source-stg-msave-toggle:not([data-ms-button]) {
+  min-height: 28px !important;
+  font: inherit !important;
+}
+.MOONSHINE-source-stg-msave-detail { padding: 10px 6px 5px; }
+.MOONSHINE-source-stg-msave-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding-bottom: 4px;
+  font-size: calc(8px * var(--stg-prose-scale,1));
+}
+.MOONSHINE-source-stg-msave-floor { text-align: end; overflow-wrap: anywhere; margin-inline-start: auto; }
+.MOONSHINE-source-stg-msave-metrics {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,108px));
+  justify-content: space-between;
+  gap: 8px;
+  margin-inline: 4px;
+}
+.MOONSHINE-source-stg-msave-fetishes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 3px;
+  margin-block: 4px 6px;
+  margin-inline: 4px;
+}
+.MOONSHINE-source-stg-msave-stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  min-height: 32px;
+  padding-inline: 4px 8px;
+  border: 2px solid var(--ms-library-line);
+  border-radius: 999px;
+  color: var(--ms-library-ink);
+  font-size: calc(18px * var(--stg-prose-scale,1));
+}
+.MOONSHINE-source-stg-msave-stat svg { width: 22px; height: 22px; flex: 0 1 22px; }
+.MOONSHINE-source-stg-msave-value { min-width: 0; overflow-wrap: anywhere; }
+.MOONSHINE-source-stg-msave-fetishes .MOONSHINE-source-stg-msave-stat {
+  box-sizing: border-box;
+  min-width: 48px;
+  min-height: 24px;
+  padding-inline: 3.666667px 6px;
+  font-size: calc(14px * var(--stg-prose-scale,1));
+}
+.MOONSHINE-source-stg-msave-fetishes svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  margin-block-start: 1.2px;
+}
+.MOONSHINE-source-stg-msave-fetishes .MOONSHINE-source-stg-msave-value {
+  min-inline-size: 2ch;
+  margin-block-end: .06em;
+  text-align: end;
+  line-height: 1;
+}
+.MOONSHINE-source-stg-msave-stat[data-ms-save-tone="data"] span { color:#d9bb26; }
+.MOONSHINE-source-stg-msave-stat[data-ms-save-tone="chaos"] span { color:#ff8878; }
+.MOONSHINE-source-stg-msave-stat[data-ms-save-tone="grace"] span { color:#a0c0e8; }
+.MOONSHINE-source-stg-msave-stat[data-ms-save-tone="neutral"] span { color:#aaa; }
+/* 016 Amendment. Equal outside tracks keep the save glyph at the centre. */
+.MOONSHINE-source-stg-msave-actions {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 40px minmax(0,1fr);
+  gap: 3px;
+  align-items: center;
+}
+.MOONSHINE-source-stg-msave-actions [data-ms-button] { --ms-button-width: min(80px,100%); }
+.MOONSHINE-source-stg-msave-actions [data-msave-action="load"] { grid-area: 1 / 1; justify-self: start; }
+.MOONSHINE-source-stg-msave-actions :is([data-msave-action="export"],[data-msave-action="importTo"]) { grid-area: 1 / 3; justify-self: end; }
+#MOONSHINE-root [data-ms-library-row] .MOONSHINE-source-stg-msave-overwrite {
+  display: grid;
+  grid-area: 1 / 2;
+  place-items: center;
+  width: 40px;
+  height: 32px;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ms-library-selected);
+  cursor: pointer;
+}
+#MOONSHINE-root [data-ms-library-row] :is(.MOONSHINE-source-stg-msave-delete,.MOONSHINE-source-stg-msave-rename) {
+  position: absolute;
+  inset-block-start: 0;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ms-library-ink);
+}
+#MOONSHINE-root [data-ms-library-row] .MOONSHINE-source-stg-msave-delete { inset-inline-start: 0; color:#cc3333; }
+#MOONSHINE-root [data-ms-library-row] .MOONSHINE-source-stg-msave-rename { inset-inline-end: 0; }
+#MOONSHINE-root [data-ms-library-row] :is(.MOONSHINE-source-stg-msave-delete,.MOONSHINE-source-stg-msave-rename,.MOONSHINE-source-stg-msave-overwrite):disabled {
+  color: #4d4d4d;
+  opacity: 1;
+  cursor: default;
+}
+:is(.MOONSHINE-source-stg-msave-delete,.MOONSHINE-source-stg-msave-rename,.MOONSHINE-source-stg-msave-overwrite) svg { width: 16px; height: 16px; }
+.MOONSHINE-source-stg-msave-empty-detail { padding-block: 2px 8px; }
+
+#MOONSHINE-root:is(:has(.MOONSHINE-source-stg-mobile-slot-picker),[data-ms-mod-library-open])
+  :is(.MOONSHINE-source-stg-mobile-main-menu,.MOONSHINE-source-menu-version) {
+  visibility: hidden !important;
+}

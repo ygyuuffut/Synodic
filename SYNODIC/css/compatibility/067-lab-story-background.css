@@ -1,0 +1,28 @@
+/* The bounded Lab map must not paint over its fixed full-viewport background. */
+#MOONSHINE-root#MOONSHINE-root[data-presentation-mode="MAP"] [data-ms-id="stg-lab-root"] {background:transparent !important;}
+
+#MOONSHINE-root #MOONSHINE-story-choice-background {position:absolute;inset:0;z-index:900;pointer-events:none;background-size:cover;background-position:center;}
+#MOONSHINE-story-choice-background[data-ms-vignette]::after {content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 36%,rgba(0,0,0,.80) 100%);pointer-events:none;}
+/* Resolve the original scale on the parent before composing it on story
+   plates. This also covers projected Shop/Blessing and exploration gradients. */
+#MOONSHINE-root {
+  --ms-story-gradient: calc(var(--stg-bgi-gradient-scale,1) * var(--ms-story-gradient-factor,1));
+}
+#MOONSHINE-root:has(#MOONSHINE-story-box[data-ms-story-veil]) :is(
+  [data-ms-class~="ev-gradient"], [data-ms-class~="blessing-bg"], [data-ms-native-scrim]
+) { --stg-bgi-gradient-scale: var(--ms-story-gradient); }
+.MOONSHINE-story-background-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to bottom,rgba(14,10,20,.45) 0%,rgba(14,10,20,.75) 60%,#0e0a14 100%);opacity:var(--stg-bgi-gradient-scale,1) !important;animation:none !important;transition:none !important;}
+#MOONSHINE-root [data-ms-native-scrim]::before {content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--ms-native-scrim);opacity:var(--stg-bgi-gradient-scale,1);}
+#MOONSHINE-root:has(#MOONSHINE-story-choice-background[data-ms-vignette]) #MOONSHINE-scene > #MOONSHINE-story {visibility:hidden;pointer-events:none;}
+#MOONSHINE-root [data-ms-story-choice] {white-space:pre-line;overflow-wrap:anywhere;}
+
+#MOONSHINE-root #MOONSHINE-story-box:has([data-ms-story-choice]) [data-ms-class~="arc-dlg-name"] {text-transform:none !important;}
+
+/* The tunnel scrim arrives after STG has set its target. Supply only the
+   missing first frame and inherit the source transition in both directions. */
+@starting-style {
+  #MOONSHINE-root #MOONSHINE-stg-void-black {opacity:0 !important;}
+}
+@media (prefers-reduced-motion:reduce) {
+  #MOONSHINE-root #MOONSHINE-stg-void-black {transition:none !important;}
+}

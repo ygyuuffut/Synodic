@@ -31,5 +31,10 @@
   if(game){L.bridge.native.call('stgShowConfirmModal',{title:'Load Autosave?',body:'Your current in-memory run will be replaced.',okLabel:'Load',cancelLabel:'Cancel',onConfirm:load,onCancel:function(){used=true;}});return true;}
   return load();
  }
- L.bridge.saves={confirmOptions:confirmOptions,install:install,loadAutosave:loadAutosave,subscribeAutosave:function(fn){install();listeners.add(fn);return function(){listeners.delete(fn);};}};
+ // Only the compatibility reader receives the enriched copy. STG still
+ // serializes and exports its original metadata.
+ function summary(snapshot){
+  return L.adapter.saves.location(snapshot,window.stgBuildSaveMeta(snapshot));
+ }
+ L.bridge.saves={summary:summary,confirmOptions:confirmOptions,install:install,loadAutosave:loadAutosave,subscribeAutosave:function(fn){install();listeners.add(fn);return function(){listeners.delete(fn);};}};
 })();

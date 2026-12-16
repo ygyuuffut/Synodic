@@ -1,0 +1,41 @@
+/* Empty topic hubs have no prose; do not reserve the desktop text height. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-story-scroll .MOONSHINE-source-arc-dlg-text:empty {
+  display:none !important;
+  min-height:0 !important;
+  margin:0 !important;
+}
+
+/* Topic options: center the whole label and shrink only when necessary. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-story-scroll .MOONSHINE-source-arc-dlg-opt {
+  justify-content:center !important;
+  align-items:center !important;
+  text-align:center !important;
+  white-space:nowrap !important;
+  flex-wrap:nowrap !important;
+}
+
+/* The measured glyph moves independently of its circular frame. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-story-loading .MOONSHINE-source-stg-story-status-glyph {
+  display:block;
+}
+
+/* HUD grid tracks may not grow to the emoji font's platform-specific line box. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-top-hud-stats > :is(.MOONSHINE-source-stg-mobile-top-hud-hp,.MOONSHINE-source-stg-mobile-top-hud-data,.MOONSHINE-source-stg-mobile-top-hud-alignment) {
+  grid-template-rows:minmax(0,1fr);
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-top-hud-glyph {
+  grid-template-rows:minmax(0,1fr);
+  min-height:0;
+  overflow:visible;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-top-hud-glyph > span {
+  min-width:0;
+  min-height:0;
+  line-height:1;
+}
+
+/* Center the status glyph inside a bounded grid track, independent of font metrics. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-story-status { grid-template-rows:minmax(0,1fr); }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-story-status-glyph { min-height:0; min-width:0; line-height:1; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-tiny-fetish-icon { font-variant-emoji:text; }
+

@@ -1,0 +1,39 @@
+/* Many original widgets assign Crimson/Cinzel directly on descendants, so
+   inheritance alone cannot replace them.  Limit the stronger override to
+   text-bearing elements and leave SVG/icon rendering untouched. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui :where(
+  #MOONSHINE-source-stg-root, #MOONSHINE-source-stg-menu-root, #MOONSHINE-source-stg-charsel-root, #MOONSHINE-source-stg-mapscreen-root,
+  #MOONSHINE-source-stg-stomach-root, #MOONSHINE-source-stg-body-root, #MOONSHINE-source-stg-lab-root, #MOONSHINE-source-stg-rest-root,
+  #MOONSHINE-source-stg-blessing-root, .MOONSHINE-source-stg-consent-overlay, .MOONSHINE-source-stg-slot-picker,
+  .MOONSHINE-source-compendium-overlay, .MOONSHINE-source-stg-panel-overlay, .MOONSHINE-source-stg-fs-prompt
+) :where(
+  p, div, span, li, label, button, input, select, textarea,
+  h1, h2, h3, h4, h5, h6
+) {
+  font-family: var(--stg-mobile-font) !important;
+}
+
+/* Decorative serif type is attractive on desktop but dense at phone sizes. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui :where(
+  button, input, select, textarea, .MOONSHINE-source-menu-title, .MOONSHINE-source-menu-btn, .MOONSHINE-source-charsel-title,
+  .MOONSHINE-source-charsel-tile-name, .MOONSHINE-source-mapscreen-title, .MOONSHINE-source-stg-panel-title,
+  .MOONSHINE-source-compendium-title, .MOONSHINE-source-stg-consent-heading, .MOONSHINE-source-stg-slot-modal-title,
+  #MOONSHINE-source-stg-root .MOONSHINE-source-title, #MOONSHINE-source-stg-root .MOONSHINE-source-card-name, #MOONSHINE-source-stg-root .MOONSHINE-source-enemy-name,
+  #MOONSHINE-source-stg-root .MOONSHINE-source-player-name, #MOONSHINE-source-stg-body-root .MOONSHINE-source-enc-title, .MOONSHINE-source-arc-dlg-title
+) {
+  font-family: var(--stg-mobile-font) !important;
+}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui :where(button, [role="button"], input, select, textarea) {
+  min-height: 44px;
+  font-size: max(16px, 1em);
+}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui :where(button, [role="button"], a, input, select, textarea) {
+  -webkit-tap-highlight-color: rgba(255, 136, 204, 0.22);
+}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui :where(img, video, canvas, svg) {
+  max-width: 100%;
+}
+

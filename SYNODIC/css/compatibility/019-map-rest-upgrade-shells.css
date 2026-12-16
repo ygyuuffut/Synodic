@@ -1,0 +1,52 @@
+/* Maps, lab, rest, blessing and card pickers. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui :where(.MOONSHINE-source-mapscreen-content, .MOONSHINE-source-lab-content, .MOONSHINE-source-rest-content, .MOONSHINE-source-blessing-content) {
+  width: 100% !important;
+  max-width: 100% !important;
+  padding-left: var(--stg-mobile-pad-x) !important;
+  padding-right: var(--stg-mobile-pad-r) !important;
+}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui :where(.MOONSHINE-source-mapscreen-header, .MOONSHINE-source-lab-header) {
+  gap: 8px !important;
+  padding-left: var(--stg-mobile-pad-x) !important;
+  padding-right: var(--stg-mobile-pad-r) !important;
+  flex-wrap: wrap !important;
+}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-mapscreen-title { font-size: 19px !important; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-mapscreen-player { gap: 7px !important; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-mapscreen-root .MOONSHINE-source-stg-map-wrap {
+  width: 100% !important;
+  max-width: 100% !important;
+  padding-inline: 4px !important;
+  transform-origin: top center;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-map-row { gap: clamp(8px, 6vw, 28px) !important; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui :where(.MOONSHINE-source-stg-map-node, #MOONSHINE-source-stg-mapscreen-root .MOONSHINE-source-stg-map-node) {
+  width: 68px !important;
+  height: 68px !important;
+  font-size: 10px !important;
+}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-blessing-content {
+  min-height: var(--stg-mobile-vh) !important;
+  justify-content: flex-start !important;
+  padding-top: calc(var(--stg-mobile-pad-top) + 28px) !important;
+  padding-bottom: calc(var(--stg-mobile-pad-bottom) + 28px) !important;
+  overflow-y: auto;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-blessing-cards,
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-meditate-cards,
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-picker-cards {
+  width: 100%;
+  flex-wrap: nowrap !important;
+  justify-content: flex-start !important;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 12px;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui :where(.MOONSHINE-source-blessing-card, .MOONSHINE-source-meditate-card, .MOONSHINE-source-stg-picker-card) {
+  width: min(78vw, 280px) !important;
+  scroll-snap-align: center;
+}
+

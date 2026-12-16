@@ -21,27 +21,8 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
       harmony: "Harmony", instinct: "Instinct", balance: "Balance",
       logic: "Logic" }[id] || "Alpha";
   }
-  function fitTitle(name) {
-    if (!name.isConnected) return;
-    name.style.removeProperty("font-size");
-    var size = parseFloat(getComputedStyle(name).fontSize);
-    for (var pass = 0; pass < 5 && name.scrollWidth > name.clientWidth - 4; pass++) {
-      size = Math.max(6, size * (name.clientWidth - 6) / name.scrollWidth * 0.97);
-      name.style.setProperty("font-size", size.toFixed(2) + "px", "important");
-      if (size === 6) break;
-    }
-  }
-  function hasExhaustOnPlay(name) {
-    return Object.values(surface.STG_CARD_TEMPLATES || {}).some(function (template) {
-      return template && template.name === name && template.exhaustsOnPlay === true;
-    });
-  }
-  function needsLightning(card, name, desc, tag) {
-    return card.classList.contains("card-power") || /\bpower\b/i.test(tag.textContent) ||
-      /\b(?:consume|exhaust)\b/i.test(desc.textContent) || hasExhaustOnPlay(name);
-  }
-  function fitVisibleArtwork(image, art) {
-    if (!image.isConnected || !image.naturalWidth || !art.clientWidth || !art.clientHeight) return;
+  function fitVisibleArtwork(image) {
+    if (!image.isConnected || !image.naturalWidth) return;
     try {
       var canvas = viewDocument.createElement("canvas");
       canvas.width = Math.min(192, image.naturalWidth);
@@ -59,15 +40,15 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
       }
       if (right < left || bottom < top) return;
       if (left === 0 && top === 0 && right === canvas.width - 1 && bottom === canvas.height - 1) return;
-      var l = left * image.naturalWidth / canvas.width;
-      var t = top * image.naturalHeight / canvas.height;
-      var r = (right + 1) * image.naturalWidth / canvas.width;
-      var b = (bottom + 1) * image.naturalHeight / canvas.height;
-      var scale = Math.max(art.clientWidth / (r - l), art.clientHeight / (b - t)) * 1.01;
-      image.style.setProperty("--stg-md-art-image-width", (image.naturalWidth * scale) + "px");
-      image.style.setProperty("--stg-md-art-image-height", (image.naturalHeight * scale) + "px");
-      image.style.setProperty("--stg-md-art-image-left", (art.clientWidth / 2 - (l + r) * scale / 2) + "px");
-      image.style.setProperty("--stg-md-art-image-top", (art.clientHeight / 2 - (t + b) * scale / 2) + "px");
+      // The alpha bounds describe the source, so a viewport resize can reuse
+      // them while CSS recalculates the cover crop against the new art slot.
+      var width = (right - left + 1) / canvas.width;
+      var height = (bottom - top + 1) / canvas.height;
+      image.style.setProperty("--stg-md-visible-width", 0.99 * width);
+      image.style.setProperty("--stg-md-visible-height", 0.99 * height);
+      image.style.setProperty("--stg-md-image-ratio", image.naturalWidth / image.naturalHeight);
+      image.style.setProperty("--stg-md-art-image-left", -(left + right + 1) / (2 * canvas.width) * 100 + "%");
+      image.style.setProperty("--stg-md-art-image-top", -(top + bottom + 1) / (2 * canvas.height) * 100 + "%");
       image.classList.add("stg-md-art-trimmed");
     } catch (_error) {
       // A non-CORS image still uses the normal centered cover treatment.
@@ -77,14 +58,14 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     if (!image || !image.isConnected) return;
     var original = image.src;
     var optimized = surface.STG_DISPLAY_CONFIG.wixCardDetailImageUrl(original, art.clientWidth, art.clientHeight);
-    image.addEventListener("load", function () { fitVisibleArtwork(image, art); });
-    image.addEventListener("error", function () { image.remove(); });
+    image.addEventListener("load", function () { fitVisibleArtwork(image); }, { once: true });
+    image.addEventListener("error", function () { image.remove(); }, { once: true });
     image.decoding = "async";
     image.fetchPriority = "high";
     if (optimized !== original) {
       image.crossOrigin = "anonymous";
       image.src = optimized;
-    } else if (image.complete && image.naturalWidth) fitVisibleArtwork(image, art);
+    } else if (image.complete && image.naturalWidth) fitVisibleArtwork(image);
   }
   // The run-report/owned-upgrade preview has a different native shell.
   // Preserve that node and the scrim's original close handler for desktop restore.
@@ -133,7 +114,7 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     card.style.removeProperty("box-shadow");
     scrim._stgMdOriginalZoom = scrim.style.zoom;
     surface.STG_MOBILE_UI.syncZoom(scrim);
-    var accent = upgrade ? "#f4d975" : (surface.STG_MOBILE_CARD_FAMILY_COLORS || {})[family(card)] || "#c9c9d4";
+    var accent = upgrade ? "#f0db75" : MOONSHINE_CARD_THUMBNAIL.color(family(card));
     card.style.setProperty("--stg-md-accent", accent);
     var art = card.querySelector(".card-art");
     if (!art) {
@@ -142,67 +123,39 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     }
     if (upgrade) {
       art.className = "card-art stg-md-upgrade-art";
-      art.replaceChildren(surface.STG_MOBILE_UPGRADES.createSymbol(
-        surface.STG_MOBILE_UPGRADES.symbolForTitle(name.textContent)));
+      art.replaceChildren(surface.STG_MOBILE_UPGRADES.cardSymbolForTitle(name.textContent));
     }
     var image = art.querySelector("img");
     var header = viewDocument.createElement("div");
     header.className = "stg-md-header";
     if (upgrade) {
-      var label = viewDocument.createElement("span");
-      label.className = "stg-md-upgrade-label";
-      label.textContent = "UPGRADE";
-      var badge = surface.STG_MOBILE_UPGRADES.createSymbol(surface.STG_MOBILE_UPGRADES.badge);
+      var badge = MOONSHINE_SYMBOLS.outlined("build_circle");
       badge.classList.add("stg-md-upgrade-badge");
-      header.append(label, badge);
+      header.appendChild(badge);
     } else {
-      var cost = card.querySelector(".card-cost");
-      if (cost) {
-        var value = Number(cost.textContent.trim());
-        if (Number.isFinite(value)) {
-          cost.dataset.signedCost = String(value);
-          cost.textContent = String(Math.abs(value));
-          cost.classList.add(value < 0 ? "stg-md-cost--negative"
-            : value === 0 ? "stg-md-cost--zero" : "stg-md-cost--positive");
-          var length = cost.textContent.length;
-          if (length > 1) cost.style.setProperty("--stg-md-cost-size",
-            Math.max(10, 22 / (length * 0.76)).toFixed(2) + "px");
-        } else {
-          cost.remove();
-          cost = null;
-        }
-      }
-      var uses = card.querySelector(".stg-card-uses-badge");
-      var worshipUses = uses && uses.classList.contains("stg-card-curse-badge");
-      var curseUses = worshipUses ? uses : null;
-      if (worshipUses) uses = null;
+      var cost = card.querySelector(".card-cost") || viewDocument.createElement("span");
+      var value = Number(cost.textContent.trim());
+      if (!Number.isFinite(value)) value = 0;
+      cost.dataset.signedCost = String(value);
+      cost.setAttribute("aria-label", "Cost " + value);
+      cost.setAttribute("translate", "no");
+      cost.textContent = String(Math.abs(value));
+      cost.className = "stg-md-cost";
+      cost.classList.add(value < 0 ? "stg-md-cost--negative"
+        : value === 0 ? "stg-md-cost--zero" : "stg-md-cost--positive");
+      var uses = card.querySelector(".stg-card-uses-badge:not(.stg-card-curse-badge)");
       if (!uses) {
         uses = viewDocument.createElement("div");
         uses.className = "stg-md-uses stg-md-uses--unlimited";
-        uses.textContent = "∞";
+        uses.textContent = "Inf.";
         uses.setAttribute("aria-label", "Unlimited uses");
       } else {
-        uses.classList.add("stg-md-uses");
+        uses.className = "stg-md-uses";
         uses.textContent = uses.textContent.replace(/\s+/g, "");
       }
+      uses.setAttribute("translate", "no");
+      header.appendChild(cost);
       header.appendChild(uses);
-      if (curseUses) {
-        curseUses.classList.add("stg-md-worship-count");
-        curseUses.setAttribute("aria-label", "Worship uses: " + curseUses.textContent.trim());
-        header.appendChild(curseUses);
-      }
-      if (needsLightning(card, name.textContent.trim(), desc, tag)) {
-        surface.STG_MOBILE_UI.loadNotoEmoji();
-        var bolt = viewDocument.createElement("span");
-        bolt.className = "stg-md-once-symbol";
-        var glyph = viewDocument.createElement("span");
-        glyph.className = "stg-md-once-glyph";
-        glyph.textContent = "⚡︎";
-        bolt.appendChild(glyph);
-        bolt.setAttribute("aria-label", "Consume, Exhaust, or Power");
-        header.appendChild(bolt);
-      }
-      if (cost) header.appendChild(cost);
     }
 
     var title = viewDocument.createElement("div");
@@ -219,6 +172,7 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
 
     var details = viewDocument.createElement("div");
     details.className = "stg-md-details";
+    details.tabIndex = 0;
     details.appendChild(desc);
     var flavor = card.querySelector(".stg-card-popup-flavor");
     if (flavor) details.appendChild(flavor);
@@ -245,11 +199,7 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     // retains continuation ownership. Card text taps never close the popup.
     card._stgMdStopClick = function (event) { event.stopPropagation(); };
     card.addEventListener("click", card._stgMdStopClick);
-    requestAnimationFrame(function () { fitTitle(name); });
     if (image) requestAnimationFrame(function () { loadArtwork(image, art); });
-    if (LUNAR.api.moonshine.fonts) {
-      LUNAR.api.moonshine.fonts.load('ui').then(function () { fitTitle(name); });
-    }
   }
   function restore(scrim) {
     var card = scrim.querySelector(".stg-md-card");

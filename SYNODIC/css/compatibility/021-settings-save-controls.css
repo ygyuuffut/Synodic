@@ -1,0 +1,21 @@
+/* Save is always the first actionable item in a mobile HUD row. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui :where(.MOONSHINE-source-header-right, .MOONSHINE-source-ev-player-bar) .MOONSHINE-source-stg-mobile-save-priority,
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui :where(.MOONSHINE-source-header-right, .MOONSHINE-source-ev-player-bar) .MOONSHINE-source-stg-mobile-save-btn {
+  order: -100 !important;
+  flex: 0 0 auto !important;
+  min-width: 54px !important;
+  min-height: 42px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #caffdf !important;
+  border-color: #6fbe91 !important;
+  background: rgba(23, 54, 41, 0.92) !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-save-btn .MOONSHINE-source-stg-icon-save {
+  width: 17px;
+  height: 17px;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-save-label { font-size: 10px; }
+

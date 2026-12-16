@@ -1,0 +1,27 @@
+/* Owned HUD geometry: one compact proportion across passage/phone profiles.
+   Safe areas belong to the viewport, not the old native header's padding. */
+#MOONSHINE-root#MOONSHINE-root #MOONSHINE-top-hud {
+  --ms-chrome-hud-size:clamp(36px,10vw,58px);
+  top:calc(var(--ms-visual-top,0px) + max(10px,env(safe-area-inset-top,0px))) !important;
+  left:max(2vw,env(safe-area-inset-left,0px)) !important;
+  right:max(2vw,env(safe-area-inset-right,0px)) !important;
+  height:var(--ms-chrome-hud-size) !important;
+  grid-template-columns:calc(var(--ms-chrome-hud-size) * .74) minmax(0,1fr) calc(var(--ms-chrome-hud-size) * .74);
+  gap:calc(var(--ms-chrome-hud-size) * .12) !important;
+  padding:calc(var(--ms-chrome-hud-size) * .08) calc(var(--ms-chrome-hud-size) * .12) !important;
+}
+#MOONSHINE-root#MOONSHINE-root #MOONSHINE-top-hud :is([data-ms-chrome-control="info"],[data-ms-chrome-control="menu"]) {
+  width:calc(var(--ms-chrome-hud-size) * .74) !important;
+  height:calc(var(--ms-chrome-hud-size) * .74) !important;
+  border-width:calc(var(--ms-chrome-hud-size) * .03) !important;
+  font-size:calc(var(--ms-chrome-hud-size) * .464) !important;
+}
+#MOONSHINE-root#MOONSHINE-root #MOONSHINE-top-hud [data-ms-chrome-control="menu"]::after {font-size:calc(var(--ms-chrome-hud-size) * .424) !important;}
+#MOONSHINE-root#MOONSHINE-root #MOONSHINE-top-hud [data-ms-class~="stg-mobile-top-hud-stats"] {gap:calc(var(--ms-chrome-hud-size) * .096);}
+#MOONSHINE-root#MOONSHINE-root #MOONSHINE-top-hud [data-ms-class~="stg-mobile-top-hud-stats"] > * {height:calc(var(--ms-chrome-hud-size) * .632);border-width:calc(var(--ms-chrome-hud-size) * .03);}
+#MOONSHINE-root#MOONSHINE-root #MOONSHINE-top-hud [data-ms-class~="stg-mobile-top-hud-hp-label"] {font-size:calc(var(--ms-chrome-hud-size) * .368) !important;}
+#MOONSHINE-root#MOONSHINE-root #MOONSHINE-top-hud [data-ms-class~="stg-mobile-top-hud-glyph"] {font-size:calc(var(--ms-chrome-hud-size) * .424) !important;}
+#MOONSHINE-root#MOONSHINE-root #MOONSHINE-top-hud [data-ms-class~="stg-mobile-top-hud-alignment"] [data-ms-class~="stg-mobile-top-hud-glyph"] {font-size:calc(var(--ms-chrome-hud-size) * .464) !important;}
+#MOONSHINE-root#MOONSHINE-root #MOONSHINE-top-hud :is([data-stg-hud-value="hp"],[data-stg-hud-value="data"]) {font-size:calc(var(--ms-chrome-hud-size) * .536) !important;padding-top:calc(var(--ms-chrome-hud-size) * .04);}
+#MOONSHINE-root#MOONSHINE-root #MOONSHINE-top-hud [data-ms-class~="stg-mobile-top-hud-align-values"] > span {font-size:calc(var(--ms-chrome-hud-size) * .328) !important;padding-bottom:calc(var(--ms-chrome-hud-size) * .032);}
+

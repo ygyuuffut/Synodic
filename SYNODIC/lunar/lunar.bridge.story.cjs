@@ -5,6 +5,13 @@
   // Native flow flags only. A removed interstitial flag does not make the
   // previous paragraph the next paragraph while a reveal/card receipt waits.
   function presentation(){
+    // The body-mounted finale holds a completed paragraph through timed
+    // cutaways. Clear that copy while STG changes plates, retaining the shell.
+    var cine=document.getElementById('stg-defeat-cine');
+    if(cine){
+      var line=cine.querySelector('#enc-text-panel'),menu=cine.querySelector('#cine-menu');
+      return {scene:L.bridge.native.key(cine),hidden:!!(line&&line.style.opacity==='0'&&(!menu||menu.style.opacity!=='1')),art:false};
+    }
     var root=document.querySelector('.passage:not(.passage-out) #stg-encounter-root'),panel=root&&root.querySelector('#enc-text-panel');
     if(!panel)return {scene:null,hidden:false,art:false};
     var scope=B.getScope(),text=panel.querySelector('#enc-text'),paragraph=text&&text.getAttribute('data-lunar-story-id'),choices=root.querySelector('#enc-choices');

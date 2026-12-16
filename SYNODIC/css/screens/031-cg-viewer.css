@@ -1,0 +1,54 @@
+/* Reserve the lower-left safe-area corner exclusively for the eye button.
+   All other persistent navigation lives on the right; secondary skip is
+   lifted one row so two controls cannot occupy the same pixels. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-view-art-btn {
+  position: fixed !important;
+  left: var(--stg-mobile-pad-x) !important;
+  right: auto !important;
+  bottom: var(--stg-mobile-pad-bottom) !important;
+  width: 52px !important;
+  height: 52px !important;
+  min-width: 52px !important;
+  min-height: 52px !important;
+  z-index: 22040 !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui :where(.MOONSHINE-source-body-exit-btn, .MOONSHINE-source-stomach-back-btn) {
+  left: auto !important;
+  right: var(--stg-mobile-pad-r) !important;
+  bottom: var(--stg-mobile-pad-bottom) !important;
+  max-width: calc(100vw - var(--stg-mobile-pad-x) - var(--stg-mobile-pad-r) - 76px) !important;
+  min-height: 48px;
+  white-space: nowrap !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-enc-skip-btn {
+  left: auto !important;
+  right: var(--stg-mobile-pad-r) !important;
+  bottom: calc(var(--stg-mobile-pad-bottom) + 60px) !important;
+  min-height: 44px;
+  max-width: calc(100vw - var(--stg-mobile-pad-x) - var(--stg-mobile-pad-r) - 76px) !important;
+  white-space: nowrap !important;
+}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-view-art-mode :where(
+  .MOONSHINE-source-body-exit-btn, .MOONSHINE-source-stomach-back-btn, .MOONSHINE-source-stg-enc-skip-btn,
+  .MOONSHINE-source-enc-page-continue, .MOONSHINE-source-enc-collapse-btn
+) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+@media (max-width: 360px) {
+  .MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-mobile-portrait .MOONSHINE-source-stg-mobile-fs-dialog .MOONSHINE-source-stg-fs-btns { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui *, .MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui *::before, .MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+

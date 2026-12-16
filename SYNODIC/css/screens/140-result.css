@@ -1,0 +1,40 @@
+/* Guide 031 result window. The battle stays visible behind a 75% scrim. */
+#MOONSHINE-root #MOONSHINE-result {
+  position: fixed; inset: var(--ms-visual-top,0px) 0 auto; z-index: 2147483646;
+  display: grid; place-items: center; box-sizing: border-box;
+  padding: max(12px,env(safe-area-inset-top)) max(15px,env(safe-area-inset-right))
+    max(12px,env(safe-area-inset-bottom)) max(15px,env(safe-area-inset-left));
+  background: rgb(0 0 0 / 75%); color: #9f81e4;
+  font: 400 calc(10.667px * var(--stg-prose-scale,1))/1.15 var(--SYNODIC-font-ui);
+}
+#MOONSHINE-result *,#MOONSHINE-result *::before { box-sizing: border-box; }
+#MOONSHINE-result [hidden] { display: none !important; }
+#MOONSHINE-result .MOONSHINE-result-panel {
+  display: grid; grid-template-rows: auto minmax(0,1fr) auto auto;
+  width: min(330px,100%); height: min(495px,100%); min-height: 0;
+  border: 2px solid #7e57db; border-radius: 8px;
+  background: #171320; overflow: clip;
+}
+#MOONSHINE-result .MOONSHINE-result-panel:has(.MOONSHINE-result-rewards[hidden]) { grid-template-rows: auto minmax(0,1fr) auto; }
+#MOONSHINE-result .MOONSHINE-result-header { display: grid; align-items: center; min-height: 22px; background: #422e6b; padding: 3px 6px; }
+#MOONSHINE-result .MOONSHINE-result-title { margin: 0; font: inherit; overflow-wrap: anywhere; }
+#MOONSHINE-result .MOONSHINE-result-quote {
+  min-height: 0; overflow: auto; overscroll-behavior: contain; overflow-wrap: anywhere;
+  padding: 10px 16px; text-align: center; color: #9f81e4;
+}
+#MOONSHINE-result .MOONSHINE-result-rewards { display: grid; gap: 6px; padding: 3px 11px 13px; }
+#MOONSHINE-result .MOONSHINE-result-rewards-label { margin: 0; font-size: 1.2em; text-align: center; color: #c0adeb; }
+#MOONSHINE-result .MOONSHINE-result-reward-row { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; justify-items: center; }
+#MOONSHINE-result .MOONSHINE-result-reward {
+  display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  min-width: 0; width: min(82px,100%); min-height: 24px; padding: 1px 5px;
+  border: 2px solid #7e57db; border-radius: 999px; color: #c0adeb;
+}
+#MOONSHINE-result .MOONSHINE-result-reward svg { flex: none; width: 17px; height: 17px; }
+#MOONSHINE-result [data-kind="data"] .MOONSHINE-result-value { color: #d9bb26; }
+#MOONSHINE-result [data-kind="grace"] .MOONSHINE-result-value { color: #91c8fc; }
+#MOONSHINE-result [data-kind="chaos"] .MOONSHINE-result-value { color: #e46b2c; }
+#MOONSHINE-result .MOONSHINE-result-value { font: 400 1.2em/1.1 var(--SYNODIC-font-ui); font-variant-numeric: tabular-nums; }
+#MOONSHINE-result .MOONSHINE-result-footer { display: flex; justify-content: end; gap: 12px; padding: 3px 4px; border-top: 1px solid #422e6b; }
+#MOONSHINE-root #MOONSHINE-result [data-ms-button] { --ms-button-width: 80px; }
+#MOONSHINE-result :is(button,[tabindex]):focus-visible { outline: 2px solid #dfd6f5; outline-offset: -2px; }

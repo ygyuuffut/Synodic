@@ -13,6 +13,7 @@ import math
 import base64
 import hashlib
 from pathlib import Path
+from build_css import assemble_css, compile_layout, LAYOUT_MODULE
 
 
 def module_metadata(asset_dir: Path, module_id: str, entry: dict, core: bool) -> dict:
@@ -245,6 +246,7 @@ def inject(source: Path, output: Path, asset_dir: Path, hecate: bool = False) ->
     native_fingerprint = hashlib.sha256(text.encode("utf-8")).hexdigest()
     declared = re.search(r"window\.STG_VERSION\s*=\s*(['\"])(.*?)\1", text)
     manifest = json.loads((asset_dir / "modules.json").read_text())
+    compiled_css = assemble_css(asset_dir, manifest)
     text = font_resources(text, asset_dir, manifest)
     modules, styles = list(manifest["modules"]), list(manifest["styles"])
     # Runtime is one installable core, with two separately owned layers.
@@ -292,7 +294,7 @@ def inject(source: Path, output: Path, asset_dir: Path, hecate: bool = False) ->
     text = replace_or_insert(text, "<!-- STG-LUNAR-ASSET-MANIFEST:START -->", "<!-- STG-LUNAR-ASSET-MANIFEST:END -->",
                             '<script type="application/json" id="LUNAR-asset-manifest">' + asset_data + '</script>', "</body>")
     bootstrap = manifest["bootstrap"]
-    shell_css = (asset_dir / bootstrap["style"]).read_text()
+    shell_css = compiled_css[bootstrap["style"]]
     for family, font in zip(("MOONSHINE Loading Mono", "MOONSHINE Loading Moons"), bootstrap["fonts"]):
         encoded = base64.b64encode((asset_dir / font).read_bytes()).decode("ascii")
         shell_css += '@font-face{font-family:"' + family + '";font-style:normal;font-weight:100 900;font-display:swap;src:url(data:font/woff2;base64,' + encoded + ') format("woff2");}\n'
@@ -307,13 +309,15 @@ def inject(source: Path, output: Path, asset_dir: Path, hecate: bool = False) ->
         raise ValueError("A charset declaration is required before the early shell")
     text = text[:early_anchor.end()] + shell_block + text[early_anchor.end():]
     for index, path in enumerate(styles):
-        code = (asset_dir / path).read_text(encoding="utf-8")
+        code = compiled_css[path] if path in compiled_css else (asset_dir / path).read_text(encoding="utf-8")
         marker = re.sub(r"[^A-Z]+", "-", path.upper()).strip("-")
         owner = "HECATE" if path.startswith("hecate/") else "MOONSHINE"
         css_id = owner + ("-source-css" if index == 0 else "-" + Path(path).stem)
         text = replace_or_insert(text, "<!-- STG-" + marker + ":START -->", "<!-- STG-" + marker + ":END -->", f'<style id="{css_id}">\n{code}</style>', "</head>")
     for path in modules:
         code = (asset_dir / path).read_text(encoding="utf-8")
+        if path == LAYOUT_MODULE:
+            code = compile_layout(code, compiled_css)
         if path in owners:
             code = 'if (window.LUNAR.bridge.mods.shouldLoad(' + json.dumps(owners[path]) + ')) {\n' + code + '\n}'
         marker = re.sub(r"[^A-Z]+", "-", path.upper()).strip("-")

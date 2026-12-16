@@ -1,0 +1,8 @@
+/* Source controls belong to the isolated compatibility boundary. Keep geometry
+   for native calculations, but never display or accept user interaction. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui [data-moonshine-source],
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui [data-moonshine-source] * {
+  visibility:hidden !important;
+  pointer-events:none !important;
+}
+

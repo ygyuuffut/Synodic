@@ -7,7 +7,7 @@
    // already normalized CRLF to LF; BR, paragraphs and inline markup survive.
    html:String(source.html||''),blocks:[],background:source.background,
    actionsAvailable:!source.consumed,viewArtAvailable:false,
-   items:source.items.map(function(item){var label=L.adapter.storyActions.label(item.text);return {id:item.id,label:label,summary:label,html:String(item.html||''),category:'dialogue',activation:item.role==='menu'?'direct':'accordion',disabled:!!(source.consumed||item.disabled)};})
+   items:source.items.map(function(item){var label=L.adapter.storyActions.label(item.text);return {id:item.id,label:label,summary:label,html:String(item.html||''),category:'dialogue',activation:item.role==='menu'?'direct':item.role.startsWith('vision-')?null:'accordion',disabled:!!(source.consumed||item.disabled)};})
   };}
  };
 })();

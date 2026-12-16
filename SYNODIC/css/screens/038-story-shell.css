@@ -1,0 +1,127 @@
+/* b6 story shell: height follows reference width, never prose length. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-story-active #MOONSHINE-source-story { margin:0 !important; padding:0 !important; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-story-active .MOONSHINE-source-passage { margin:0 !important; padding:0 !important; min-height:0 !important; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-story-root { min-height:0 !important; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-story-root :is(.MOONSHINE-source-blessing-content, .MOONSHINE-source-ev-content:not(.MOONSHINE-source-stg-story-panel)) {
+  padding:0 !important; margin:0 !important; min-height:0 !important; height:auto !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-story-root .MOONSHINE-source-stg-story-panel {
+  position:fixed !important; inset:auto 3vw 10px !important;
+  width:94vw !important; height:min(82vw, calc(var(--stg-mobile-vh) - 100px)) !important;
+  max-height:none !important; min-height:0 !important; max-width:none !important;
+  display:grid !important; grid-template-rows:auto minmax(0,1fr) 28px !important;
+  box-sizing:border-box; margin:0 !important; padding:0 !important; overflow:hidden !important;
+  border:1px solid #aa92cf !important; border-radius:15px !important;
+  background:rgba(36,31,46,var(--ms-story-backdrop-opacity, var(--stg-enc-panel-opacity, .94))) !important;
+  color:#aa92cf; font-family:var(--SYNODIC-font-ui) !important;
+  box-shadow:none !important; text-align:left !important; transform:none !important; z-index:100;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-story-head { background:#332c40; padding:4px 11px; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-story-head :is(.MOONSHINE-source-arc-dlg-name,.MOONSHINE-source-ev-title,.MOONSHINE-source-enc-title) {
+  margin:0 !important; padding:0 !important; font:400 clamp(16px,4.4vw,24px)/1.25 var(--SYNODIC-font-ui) !important;
+  color:#f1da7b !important; text-transform:uppercase; letter-spacing:0 !important; text-shadow:none !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-story-scroll {
+  min-height:0; overflow:auto; overscroll-behavior:contain; touch-action:pan-y;
+  padding:var(--ms-story-copy-padding,6px 12px 12px);
+  font-size:calc(var(--ms-story-copy-size,clamp(16px,4.4vw,22px)) * var(--stg-prose-scale,1));
+  line-height:var(--ms-story-copy-leading,1.2);
+  color:var(--ms-story-copy-ink,inherit);
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-story-scroll :is(
+  .MOONSHINE-source-arc-dlg-text,.MOONSHINE-source-arc-dlg-preamble,.MOONSHINE-source-ev-text,.MOONSHINE-source-arc-dlg-response,
+  .MOONSHINE-source-body-sense-host,.MOONSHINE-source-body-sense-text,.MOONSHINE-source-enc-sense-text,.MOONSHINE-source-enc-sense-flavor,
+  .MOONSHINE-source-rest-desc,.MOONSHINE-source-meditate-sub
+) {
+  font-family:var(--SYNODIC-font-ui) !important; font-size:inherit !important; line-height:inherit !important;
+  max-height:none !important; overflow:visible !important; color:inherit; text-shadow:none !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-story-scroll :is(.MOONSHINE-source-arc-dlg-preamble,.MOONSHINE-source-rest-desc,.MOONSHINE-source-meditate-sub) { margin:0 0 1em; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-story-scroll :is(.MOONSHINE-source-rest-desc,.MOONSHINE-source-meditate-sub) { font-style:normal; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-story-scroll :is(.MOONSHINE-source-arc-dlg-opts,.MOONSHINE-source-ev-choices,.MOONSHINE-source-blessing-actions,.MOONSHINE-source-body-senses-row) {
+  position:static !important; display:flex; flex-direction:column; gap:8px;
+  width:100% !important; padding:12px 6px 0 !important; margin:0 !important; box-sizing:border-box;
+  background:none !important; transform:none !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-story-scroll :is(.MOONSHINE-source-arc-dlg-opt,.MOONSHINE-source-enc-choice,.MOONSHINE-source-ev-choice,.MOONSHINE-source-enc-page-continue,.MOONSHINE-source-blessing-continue,.MOONSHINE-source-body-exit-btn,.MOONSHINE-source-body-sense-btn) {
+  position:static !important; box-sizing:border-box; width:100%; min-height:36px;
+  margin:0 !important; padding:7px 12px !important; border:1px solid #aa92cf !important;
+  border-radius:999px !important; background:transparent !important; color:#aa92cf;
+  font:400 clamp(16px,4.2vw,22px)/1.2 var(--SYNODIC-font-ui) !important;
+  text-align:center; transform:none !important; box-shadow:none !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-story-scroll button:disabled { opacity:.4; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-story-panel.MOONSHINE-source-stg-story-loading :is(.MOONSHINE-source-arc-dlg-opts,.MOONSHINE-source-ev-choices,.MOONSHINE-source-enc-page-continue,.MOONSHINE-source-blessing-actions,.MOONSHINE-source-body-senses-row,.MOONSHINE-source-body-exit-btn) { display:none !important; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-story-root .MOONSHINE-source-enc-collapse-btn { display:none !important; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-story-footer { position:relative; background:#332c40; display:flex; align-items:center; padding:2px 4px; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-story-view,
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-story-actions {
+  border:1px solid #aa92cf; border-radius:999px; padding:0 7px; min-height:22px; background:transparent;
+  color:#aa92cf; font:400 18px/1 var(--SYNODIC-font-mono);
+  /* Keep this label monospaced under the shared mobile text override. */
+  font-family:var(--SYNODIC-font-mono) !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-story-actions {justify-self:end;}
+/* Interaction sources stay available to LUNAR; prose alone is visible here. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-story-root :is(.MOONSHINE-source-arc-dlg-opts,.MOONSHINE-source-enc-choices,.MOONSHINE-source-ev-choices,.MOONSHINE-source-enc-page-continue,.MOONSHINE-source-enc-continue,.MOONSHINE-source-blessing-actions,.MOONSHINE-source-body-senses-row,.MOONSHINE-source-body-exit-btn,.MOONSHINE-source-blessing-choices,.MOONSHINE-source-blessing-title) {display:none !important;}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-story-loading .MOONSHINE-source-stg-story-actions {display:none !important;}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-story-status {
+  position:absolute; left:50%; transform:translateX(-50%); border:1px solid #aa92cf;
+  width:22px; height:22px; border-radius:50%; display:grid; place-items:center;
+  color:#aa92cf; font:20px/1 var(--SYNODIC-font-symbol2);
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-story-active:not(.MOONSHINE-source-stg-view-art-mode) .MOONSHINE-source-stg-view-art-btn { display:none !important; }
+/* Persistent Story Box visibility belongs to Presentation Mode. */
+
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-story-scroll .MOONSHINE-source-ev-top { padding:0 !important; margin:0 !important; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-story-scroll .MOONSHINE-source-ev-icon { display:none; }
+
+/* Loading hourglass uses the same monochrome emoji family as HUD icons. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-story-loading .MOONSHINE-source-stg-story-status {
+  font-family:var(--SYNODIC-font-emoji);
+  font-weight:400;
+  font-variant-emoji:text;
+  font-size:22px;
+}
+
+/* MSD 020: the veil is independent of the story window and the art's own scrim. */
+#MOONSHINE-root[data-presentation-mode="NORMAL"] #MOONSHINE-persistent-chrome:has(#MOONSHINE-story-box[data-ms-story-veil]:not([data-ms-suspended]))::before {
+  content:"";position:fixed;inset:0;z-index:901;pointer-events:none;background:rgb(0 0 0 / var(--ms-story-veil-alpha,.1));
+}
+#MOONSHINE-root#MOONSHINE-root #MOONSHINE-story-box[data-ms-story-guide] {
+  --ms-story-copy-size:10.667px;--ms-story-copy-leading:1.15;
+  --ms-story-copy-padding:6px 5px 8px;--ms-story-copy-ink:#9f81e4;
+  left:max(10px,var(--ms-safe-left,0px)) !important;right:max(9px,var(--ms-safe-right,0px)) !important;width:auto !important;
+  bottom:calc(9px + var(--ms-visual-bottom,0px) + var(--ms-safe-bottom,0px)) !important;
+  height:min(264px,calc(var(--stg-mobile-vh,100dvh) - var(--ms-safe-top,0px) - var(--ms-safe-bottom,0px) - 64px)) !important;
+  border:2px solid #7e57db !important;overflow:visible !important;
+  background:rgb(23 19 32 / var(--ms-story-backdrop-opacity,var(--stg-enc-panel-opacity,.94))) !important;
+  color:#9f81e4;
+  filter:drop-shadow(0 1px 5px #000) drop-shadow(0 2px 10px rgb(0 0 0 / 65%));
+}
+#MOONSHINE-root #MOONSHINE-story-box[data-ms-story-guide] :is([data-ms-class~="body-sense-text"],[data-ms-class~="enc-sense-flavor"]) {
+  /* Keep the appended prose legible at the Story Box's most transparent setting. */
+  background:rgb(20 12 28 / 94%);
+}
+#MOONSHINE-story-box [hidden] {display:none !important;}
+#MOONSHINE-root #MOONSHINE-story-box[data-ms-story-guide] .MOONSHINE-story-profile-launchers:not([hidden]) {
+  position:absolute;inset:auto 0 calc(100% + 9px);height:44px;
+}
+#MOONSHINE-root #MOONSHINE-story-box[data-ms-story-guide] :is(.MOONSHINE-story-hp,.MOONSHINE-story-love,[data-ms-class~="stg-story-status"]) {display:none !important;}
+#MOONSHINE-root #MOONSHINE-story-box[data-ms-story-guide] [data-ms-class~="stg-story-head"] {
+  display:flex;align-items:center;justify-content:space-between;
+  gap:4px;min-height:22px;padding:0 6px;background:#42316b;border-radius:13px 13px 0 0;
+}
+#MOONSHINE-root #MOONSHINE-story-box[data-ms-story-guide] [data-ms-chrome-control="story-enemy"]:not([hidden]) {flex:0 0 28px;height:22px;margin-inline-end:-5px;}
+#MOONSHINE-root #MOONSHINE-story-box[data-ms-story-guide] [data-ms-class~="arc-dlg-name"] {
+  color:#ab90e6 !important;font:400 calc(10.667px * var(--stg-prose-scale,1))/1.2 var(--SYNODIC-font-ui) !important;
+  text-transform:none;overflow-wrap:anywhere;
+}
+#MOONSHINE-root #MOONSHINE-story-box[data-ms-story-guide] [data-ms-class~="stg-story-footer"] {
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:transparent;border-top:1px solid #42316b;
+  gap:8px;padding:3px 3px 2px;border-radius:0 0 13px 13px;
+}
+#MOONSHINE-root #MOONSHINE-story-box[data-ms-story-guide] [data-ms-button] {--ms-button-width:80px;}
+#MOONSHINE-root #MOONSHINE-story-box[data-ms-story-guide] [data-ms-class~="stg-story-actions"] {grid-column:2;}
+#MOONSHINE-root#MOONSHINE-root #MOONSHINE-story-box[data-ms-story-guide] [data-ms-class~="stg-story-actions"]:not([hidden]) {display:inline-flex !important;}

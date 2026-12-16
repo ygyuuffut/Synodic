@@ -14,15 +14,8 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
   var desktopZoom = null;
   var originalViewport = null;
   var zoomGuardInstalled = false;
-  var viewArtGuardInstalled = false;
   var mobileLockApplied = false;
   var previousUiLock = null;
-  function viewportHeight() {
-    return surface.visualViewport && surface.visualViewport.height
-      ? surface.visualViewport.height
-      : surface.innerHeight;
-  }
-
   function isMobile() {
     return !!(viewDocument.body && viewDocument.body.classList.contains("stg-mobile-ui"));
   }
@@ -110,18 +103,11 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     }
   }
 
-  function closeMobileSettings(panel) {
-    if (!panel) return;
-    if (panel.parentNode) panel.parentNode.removeChild(panel);
-    if (typeof surface.stgCloseSettingsFlyoutOnce === "function") {
-      viewDocument.removeEventListener("click", surface.stgCloseSettingsFlyoutOnce, true);
-    }
-  }
-
   function openMobileSave() {
     if (typeof surface.stgOpenSlotPicker !== "function") return;
     if (typeof surface.stgCanSave === "function" && !surface.stgCanSave()) {
-      surface.alert("Saving is available on the Map, Rest Site, and Blessing screens. Finish the current combat or scene first.");
+      surface.stgShowAlertModal({ title: "Saving Unavailable",
+        body: "Saving is available on the Map, Rest Site, and Blessing screens. Finish the current combat or scene first.", danger: true });
       return;
     }
     surface.stgOpenSlotPicker("save");
@@ -295,46 +281,7 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     viewDocument.querySelectorAll(topHudSelector).forEach(function(bar){bar.classList.add('stg-mobile-top-hud');});
   }
   function cleanupMobileTopHud(){closeMobileTinyInformation();}
-  surface.STG_MOBILE_CHROME={openInfo:openMobileTinyInformation,openMenu:function(){surface.STG_MOBILE_INGAME_OPTIONS.open();}};
-
-  /* Desktop settings are a small flyout anchored under the gear.  On a
-     phone it becomes a viewport-bound scroll sheet with its own close row.
-     The game rebuilds flyout.innerHTML after every option change, so watch
-     that one panel and restore the mobile header after each rebuild. */
-  function optimizeMobileSettings(panel) {
-    if (!panel || !isMobile()) return;
-    panel.classList.add("stg-mobile-settings-sheet");
-    if (!panel.querySelector(".stg-mobile-settings-head")) {
-      var head = viewDocument.createElement("div");
-      head.className = "stg-mobile-settings-head";
-      var title = viewDocument.createElement("strong");
-      title.textContent = "Interface settings";
-      var actions = viewDocument.createElement("div");
-      actions.className = "stg-mobile-settings-actions";
-      actions.appendChild(makeMobileSaveButton("stg-mobile-settings-save"));
-      var close = viewDocument.createElement("button");
-      close.type = "button";
-      close.className = "stg-mobile-settings-close";
-      close.setAttribute("aria-label", "Close interface settings");
-      close.textContent = "CLOSE";
-      close.addEventListener("click", function (event) {
-        event.preventDefault();
-        event.stopPropagation();
-        closeMobileSettings(panel);
-      });
-      actions.appendChild(close);
-      head.appendChild(title);
-      head.appendChild(actions);
-      panel.insertBefore(head, panel.firstChild);
-    }
-
-    if (!panel._stgMobileSettingsObserver) {
-      panel._stgMobileSettingsObserver = new MutationObserver(function () {
-        if (panel.isConnected && isMobile()) optimizeMobileSettings(panel);
-      });
-      panel._stgMobileSettingsObserver.observe(panel, { childList: true });
-    }
-  }
+  surface.STG_MOBILE_CHROME={openArt:openMobileCg,openInfo:openMobileTinyInformation,openMenu:function(opener){surface.STG_MOBILE_INGAME_OPTIONS.open(opener);}};
 
   function updateMobileScanButton(overlay, button) {
     if (!overlay || !button) return;
@@ -432,6 +379,7 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
       ".stomach-bg-layer.is-active",
       ".ev-bg",
       ".blessing-bg",
+      "#upgrade-bg-el",
       ".rest-bg",
       ".mapscreen-bg",
       "#stg-root.stg-fullbg .stg-bg"
@@ -461,175 +409,91 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     if (overlay.style.zoom !== inverse) overlay.style.zoom = inverse;
   }
 
-  function fitMobileCg(viewer, preserveCenter) {
-    if (!viewer) return;
-    syncArtOverlayZoom(viewer);
-    if (!viewer._stgImage || !viewer._stgImage.naturalWidth) return;
-    var viewport = viewer._stgViewport;
-    var image = viewer._stgImage;
-    var oldWidth = image.offsetWidth || 1;
-    var oldHeight = image.offsetHeight || 1;
-    var centerX = viewport.scrollLeft + viewport.clientWidth / 2;
-    var centerY = viewport.scrollTop + viewport.clientHeight / 2;
-    var fit = Math.min(
-      viewport.clientWidth / image.naturalWidth,
-      viewport.clientHeight / image.naturalHeight
-    );
-    viewer._stgFitScale = fit;
-    if (!viewer._stgScale) viewer._stgScale = fit;
-    viewer._stgScale = Math.max(fit * 0.75, Math.min(fit * 4, viewer._stgScale));
-    var width = Math.max(1, Math.round(image.naturalWidth * viewer._stgScale));
-    var height = Math.max(1, Math.round(image.naturalHeight * viewer._stgScale));
-    image.style.width = width + "px";
-    image.style.height = height + "px";
-    viewer._stgStage.style.width = Math.max(viewport.clientWidth, width) + "px";
-    viewer._stgStage.style.height = Math.max(viewport.clientHeight, height) + "px";
-    var ratio = viewer._stgScale / fit;
-    viewer._stgReadout.textContent = Math.abs(ratio - 1) < 0.03
-      ? "FIT"
-      : Math.round(ratio * 100) + "%";
-    if (preserveCenter) {
-      viewport.scrollLeft = centerX * (width / oldWidth) - viewport.clientWidth / 2;
-      viewport.scrollTop = centerY * (height / oldHeight) - viewport.clientHeight / 2;
-    } else {
-      viewport.scrollLeft = Math.max(0, (width - viewport.clientWidth) / 2);
-      viewport.scrollTop = Math.max(0, (height - viewport.clientHeight) / 2);
+  var chromeApi = LUNAR.api.moonshine.chrome;
+  var mobileCg = null, cgOpener = null, cgSceneId = null, cgUnderlay = [];
+
+  function openMobileCg(opener) {
+    cgOpener = opener;
+    if (chromeApi.viewArt() === false) cgOpener = null;
+  }
+
+  function closeMobileCg(restoreFocus, immediate) {
+    if (!mobileCg) return;
+    var current = mobileCg;
+    MOONSHINE_PRESENTATION.exitCinematic("game-art");
+    function complete() {
+      if (mobileCg !== current) return;
+      current.destroy();
+      cgUnderlay.forEach(function (node) { node.inert = false; });
+      if (restoreFocus && cgOpener) restoreCgFocus(cgOpener);
+      mobileCg = cgOpener = cgSceneId = null;
+      cgUnderlay = [];
     }
+    if (immediate) complete();
+    else current.dismiss(complete);
   }
 
-  function changeMobileCgZoom(viewer, factor) {
-    if (!viewer || !viewer._stgFitScale) return;
-    viewer._stgScale *= factor;
-    fitMobileCg(viewer, true);
-  }
-
-  function makeMobileCgViewer(url) {
-    var viewer = viewDocument.createElement("div");
-    viewer.id = "stg-mobile-cg-viewer";
-    viewer.setAttribute("role", "region");
-    viewer.setAttribute("aria-label", "Scrollable CG viewer");
-
-    var viewport = viewDocument.createElement("div");
-    viewport.className = "stg-mobile-cg-viewport";
-    var stage = viewDocument.createElement("div");
-    stage.className = "stg-mobile-cg-stage";
-    var image = viewDocument.createElement("img");
-    image.className = "stg-mobile-cg-image";
-    image.alt = "CG artwork";
-    image.draggable = false;
-    image.dataset.msArtRole = "cg";
-    image.hidden = !url;
-    stage.appendChild(image);
-    var unavailable = viewDocument.createElement("p");
-    unavailable.className = "stg-mobile-cg-unavailable";
-    unavailable.setAttribute("role", "status");
-    unavailable.textContent = "Artwork unavailable. You can return to the scene.";
-    unavailable.hidden = !!url;
-    if (!url) LUNAR.api.moonshine.logger.scope('MOONSHINE.art').warn('CG_ART_UNAVAILABLE', {reason:'missing-source'});
-    stage.appendChild(unavailable);
-    viewport.appendChild(stage);
-
-    var controls = viewDocument.createElement("div");
-    controls.className = "stg-mobile-cg-controls";
-    var minus = viewDocument.createElement("button");
-    minus.type = "button";
-    minus.className = "stg-mobile-cg-zoom-out";
-    minus.setAttribute("aria-label", "Zoom out");
-    minus.textContent = "-";
-    var readout = viewDocument.createElement("button");
-    readout.type = "button";
-    readout.className = "stg-mobile-cg-fit";
-    readout.setAttribute("aria-label", "Fit artwork to screen");
-    readout.textContent = "FIT";
-    var plus = viewDocument.createElement("button");
-    plus.type = "button";
-    plus.className = "stg-mobile-cg-zoom-in";
-    plus.setAttribute("aria-label", "Zoom in");
-    plus.textContent = "+";
-    controls.appendChild(minus);
-    controls.appendChild(readout);
-    controls.appendChild(plus);
-    minus.disabled = readout.disabled = plus.disabled = true;
-    viewer.appendChild(viewport);
-    var toolbar = viewDocument.createElement("footer");
-    toolbar.className = "stg-mobile-cg-toolbar";
-    viewer.appendChild(toolbar);
-    toolbar.appendChild(controls);
-
-    viewer._stgViewport = viewport;
-    viewer._stgStage = stage;
-    viewer._stgImage = image;
-    viewer._stgReadout = readout;
-    viewer._stgSource = url;
-    var back = viewDocument.createElement("button");
-    back.type = "button";
-    back.className = "stg-mobile-cg-return";
-    back.textContent = "RETURN";
-    back.setAttribute("aria-label", "Return to scene");
-    back.addEventListener("click", function (event) {
-      event.preventDefault();event.stopPropagation();
-      if (typeof surface.stgToggleViewArt === "function") surface.stgToggleViewArt();
+  function restoreCgFocus(opener) {
+    var assets = LUNAR.api.moonshine.assets;
+    function restore() {
+      if (!mobileCg && opener.isConnected && !opener.closest('[inert]') &&
+          document.activeElement === document.body) opener.focus({ preventScroll: true });
+    }
+    if (!assets.locked()) {
+      requestAnimationFrame(restore);
+      return;
+    }
+    var unsubscribe = assets.subscribe(function (value) {
+      if (value.locked) return;
+      unsubscribe();
+      requestAnimationFrame(restore);
     });
-    toolbar.prepend(back);
-    minus.addEventListener("click", function (event) {
-      event.stopPropagation();
-      changeMobileCgZoom(viewer, 0.8);
-    });
-    plus.addEventListener("click", function (event) {
-      event.stopPropagation();
-      changeMobileCgZoom(viewer, 1.25);
-    });
-    readout.addEventListener("click", function (event) {
-      event.stopPropagation();
-      viewer._stgScale = viewer._stgFitScale;
-      fitMobileCg(viewer, false);
-    });
-    image.addEventListener("load", function () {
-      unavailable.hidden = true;
-      minus.disabled = readout.disabled = plus.disabled = false;
-      image.hidden = false;
-      viewer._stgScale = 0;
-      fitMobileCg(viewer, false);
-    });
-    image.addEventListener("error", function () {
-      image.hidden = true;
-      unavailable.hidden = false;
-      minus.disabled = readout.disabled = plus.disabled = true;
-      LUNAR.api.moonshine.logger.scope('MOONSHINE.art').warn('CG_ART_UNAVAILABLE', {reason:'image-error'});
-    });
-    syncArtOverlayZoom(viewer);
-    if (url) image.src = url;
-    return viewer;
   }
 
   function syncMobileCgViewer() {
-    var existing = viewDocument.getElementById("stg-mobile-cg-viewer");
-    var active = isMobile() && body && body.classList.contains("stg-view-art-mode");
-    if (!active) {
-      if (existing) existing.remove();
+    var parent = document.getElementById("MOONSHINE-root");
+    if (!parent || !isMobile()) {
+      closeMobileCg(false, true);
       return;
     }
-    var url = currentCgUrl();
-    // An absent or failed decorative image must never remove the exit route.
-    if (existing && existing._stgSource === url) {
-      fitMobileCg(existing, true);
+    if (window.MOONSHINE_ROOT_GUARD && MOONSHINE_ROOT_GUARD.holding()) return;
+    var presentation = chromeApi.presentation();
+    if (!presentation.cinematic) {
+      var replaced = mobileCg && cgSceneId !== presentation.sceneId;
+      closeMobileCg(!replaced, replaced);
       return;
     }
-    if (existing) existing.remove();
-    body.appendChild(makeMobileCgViewer(url));
+    if (mobileCg) {
+      syncArtOverlayZoom(mobileCg.root);
+      return;
+    }
+
+    if (!cgOpener) cgOpener = document.activeElement;
+    cgSceneId = presentation.sceneId;
+    cgUnderlay = Array.from(parent.querySelectorAll("#MOONSHINE-scene:not([inert]),#MOONSHINE-persistent-chrome:not([inert])"));
+    cgUnderlay.forEach(function (node) { node.inert = true; });
+    var current = MOONSHINE_INSPECTION.create({
+      image: currentCgUrl(),
+      label: "CG artwork",
+      returnLabel: "Return to scene",
+      unavailable: "Artwork unavailable. You can return to the scene.",
+      onPresented: function () {
+        if (mobileCg === current && chromeApi.presentation().cinematic) {
+          MOONSHINE_PRESENTATION.enterCinematic("game-art", { reason: "art-view", hud: false, story: false });
+        }
+      }
+    }, function () {
+      chromeApi.viewArt();
+    }, function (reason) {
+      LUNAR.api.moonshine.logger.scope('MOONSHINE.art').warn('CG_ART_UNAVAILABLE', { reason: reason });
+    });
+    mobileCg = current;
+    current.root.id = "MOONSHINE-stg-mobile-cg-viewer";
+    syncArtOverlayZoom(current.root);
+    current.mount(parent);
   }
 
-  function installViewArtGuard() {
-    if (viewArtGuardInstalled || typeof surface.stgToggleViewArt !== "function") return;
-    var original = surface.stgToggleViewArt;
-    surface.stgToggleViewArt = function () {
-      var result = original.apply(this, arguments);
-      surface.requestAnimationFrame(syncMobileCgViewer);
-      return result;
-    };
-    surface.stgToggleViewArt._stgMobileGuard = true;
-    viewArtGuardInstalled = true;
-  }
+  chromeApi.subscribe(syncMobileCgViewer);
 
   function cleanupMobileChrome() {
     var attackOverlay = viewDocument.getElementById("stg-atk-overlay");
@@ -645,10 +509,7 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     if (surface.STG_MOBILE_COMPENDIUM) surface.STG_MOBILE_COMPENDIUM.cleanup();
     if (surface.STG_MOBILE_SAVES) surface.STG_MOBILE_SAVES.cleanup();
     if (surface.STG_MOBILE_UPGRADES) surface.STG_MOBILE_UPGRADES.cleanup();
-    var cgViewer = viewDocument.getElementById("stg-mobile-cg-viewer");
-    if (cgViewer) cgViewer.remove();
-    var heads = viewDocument.querySelectorAll(".stg-mobile-settings-head");
-    for (var i = 0; i < heads.length; i += 1) heads[i].remove();
+    closeMobileCg(false, true);
     var scanButtons = viewDocument.querySelectorAll(".stg-mobile-scan-story-btn");
     for (var j = 0; j < scanButtons.length; j += 1) scanButtons[j].remove();
     var scans = viewDocument.querySelectorAll(".stg-mobile-scan-window");
@@ -659,8 +520,6 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
         delete scans[s]._stgOriginalMinimized;
       }
     }
-    var sheets = viewDocument.querySelectorAll(".stg-mobile-settings-sheet");
-    for (var h = 0; h < sheets.length; h += 1) sheets[h].classList.remove("stg-mobile-settings-sheet");
     var tutorialNotes = viewDocument.querySelectorAll(".stg-mobile-tutorial-note");
     for (var t = 0; t < tutorialNotes.length; t += 1) tutorialNotes[t].remove();
     var tutorialHints = viewDocument.querySelectorAll(".stg-mobile-desktop-hint");
@@ -679,11 +538,7 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
 
   /* Single-card character chooser. Native selection owns media, audio and
      deployment; only the mobile presentation and browsing index live here. */
-  var characterLockFontReady;
-  function loadCharacterLockFont() {
-    if (characterLockFontReady || !surface.STG_MOBILE_UI || !surface.STG_MOBILE_UI.loadNotoEmoji) return;
-    characterLockFontReady = LUNAR.api.moonshine.fonts.load('emoji');
-  }
+  var characterFontsReady;
   function ensureCharacterCarousel() {
     var screen = viewDocument.getElementById("stg-charsel-root");
     var characters = surface.STG_CHARACTERS;
@@ -716,6 +571,12 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     screen.style.setProperty("--stg-character-visual-width", surface.innerWidth + "px");
     for (var j = 0; j < tiles.length; j += 1) {
       tiles[j].classList.toggle("stg-mobile-character-current", j === state.index);
+      if (!tiles[j].querySelector(".stg-mobile-character-card-head")) {
+        var heading = viewDocument.createElement("div");
+        heading.className = "stg-mobile-character-card-head";
+        heading.append(MOONSHINE_SYMBOLS.outlined("portrait_outline"));
+        tiles[j].prepend(heading);
+      }
     }
     var list = screen.querySelector(".charsel-tiles");
     if (!list) return;
@@ -736,8 +597,9 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
         var button = viewDocument.createElement("button");
         button.type = "button";
         button.className = "stg-mobile-character-arrow stg-mobile-character-" + direction;
+        button.setAttribute("data-ms-guide-control","");
         button.setAttribute("aria-label", label);
-        button.textContent = symbol;
+        button.append(MOONSHINE_SYMBOLS.outlined(symbol));
         button.addEventListener("click", function (event) {
           event.preventDefault();
           event.stopPropagation();
@@ -756,8 +618,8 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
         });
         stage.appendChild(button);
       }
-      addArrow("prev", "Previous character", "◀");
-      addArrow("next", "Next character", "▶");
+      addArrow("next", "Next character", "character_arrow_left");
+      addArrow("prev", "Previous character", "character_arrow_right");
     }
     var count = screen.querySelector(".stg-mobile-character-count");
     if (!count) {
@@ -769,29 +631,42 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     count.textContent = (state.index + 1) + " of " + characters.length;
     var content = screen.querySelector(".charsel-content");
     if (content) {
+      var title = content.querySelector(".charsel-title");
       var back = content.querySelector(".charsel-back");
       var deploy = content.querySelector(".charsel-confirm");
+      if (title && title._stgMobileOriginalText === undefined) {
+        title._stgMobileOriginalText = title.textContent;
+        title.textContent = "Select Your Tiny";
+      }
       if (back) {
         if (back._stgMobileOriginalText === undefined) back._stgMobileOriginalText = back.textContent;
         back.textContent = "Return";
+        MOONSHINE_COMPONENTS.button(back,{size:"regular",style:"translucent",appearance:"panel"});
       }
       if (deploy) {
         if (deploy._stgMobileOriginalText === undefined) deploy._stgMobileOriginalText = deploy.textContent;
         deploy.textContent = "Deploy";
+        MOONSHINE_COMPONENTS.button(deploy,{size:"regular",style:"translucent",appearance:"panel",tone:"menu-primary"});
       }
       var lockedTags = content.querySelectorAll(".charsel-tile.locked .charsel-tile-tag");
       for (var lt = 0; lt < lockedTags.length; lt += 1) {
         if (lockedTags[lt]._stgMobileOriginalText === undefined) lockedTags[lt]._stgMobileOriginalText = lockedTags[lt].textContent;
         lockedTags[lt].textContent = "Coming Soon";
       }
+      var lockedNames = content.querySelectorAll(".charsel-tile.locked .charsel-tile-name");
+      for (var ln = 0; ln < lockedNames.length; ln += 1) {
+        if (lockedNames[ln]._stgMobileOriginalText === undefined) lockedNames[ln]._stgMobileOriginalText = lockedNames[ln].textContent;
+        lockedNames[ln].textContent = "Locked";
+      }
       var locks = content.querySelectorAll(".charsel-lock");
       for (var li = 0; li < locks.length; li += 1) {
-        if (locks[li]._stgMobileOriginalText === undefined) locks[li]._stgMobileOriginalText = locks[li].textContent;
-        locks[li].textContent = "🔒︎";
+        if (locks[li]._stgMobileOriginalText !== undefined) continue;
+        locks[li]._stgMobileOriginalText = locks[li].textContent;
+        locks[li].replaceChildren(MOONSHINE_SYMBOLS.outlined("portrait_lock"));
       }
     }
     if (surface.STG_MOBILE_UI && surface.STG_MOBILE_UI.loadNotoSans) surface.STG_MOBILE_UI.loadNotoSans();
-    loadCharacterLockFont();
+    if (!characterFontsReady) characterFontsReady = LUNAR.api.moonshine.fonts.load("menu");
     var landscape = viewDocument.body.classList.contains("stg-mobile-landscape");
     if (content) {
       if (content._stgOriginalInert === undefined) content._stgOriginalInert = content.inert;
@@ -827,12 +702,16 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     if (note) note.remove();
     var count = screen.querySelector(".stg-mobile-character-count");
     if (count) count.remove();
-    var changedText = screen.querySelectorAll(".charsel-back, .charsel-confirm, .charsel-tile-tag, .charsel-lock");
+    var changedText = screen.querySelectorAll(".charsel-title, .charsel-back, .charsel-confirm, .charsel-tile-tag, .charsel-tile-name, .charsel-lock");
     for (var j = 0; j < changedText.length; j += 1) {
       if (changedText[j]._stgMobileOriginalText === undefined) continue;
       changedText[j].textContent = changedText[j]._stgMobileOriginalText;
       delete changedText[j]._stgMobileOriginalText;
     }
+    screen.querySelectorAll(".stg-mobile-character-card-head").forEach(function (heading) { heading.remove(); });
+    screen.querySelectorAll(".charsel-back, .charsel-confirm").forEach(function (button) {
+      Array.from(button.attributes).filter(function (attr) { return attr.name.startsWith("data-ms-button"); }).forEach(function (attr) { button.removeAttribute(attr.name); });
+    });
     screen.classList.remove("stg-mobile-charsel");
     screen.classList.remove("stg-mobile-character-locked");
     if (screen._stgMobileOriginalZoom !== undefined) {
@@ -842,6 +721,45 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     screen.style.removeProperty("--stg-character-visual-width");
     delete screen._stgMobileCharacters;
   }
+
+  var characterSwipe = null, characterSwap = null;
+  var characterScreen = '#MOONSHINE-stg-charsel-root[data-ms-class~="stg-mobile-charsel"]';
+  window.addEventListener("click",function (event) {
+    var arrow = event.target instanceof Element && event.target.closest(characterScreen+' [data-ms-class~="stg-mobile-character-arrow"]');
+    if (!arrow || arrow.disabled || arrow.closest("[inert]")) return;
+    event.preventDefault();event.stopImmediatePropagation();
+    if (characterSwap) return;
+    var card = arrow.parentElement.querySelector('[data-ms-class~="stg-mobile-character-card"]');
+    var left = arrow.dataset.msClass.split(" ").includes("stg-mobile-character-next");
+    function select() {
+      characterSwap = null;
+      if (!arrow.isConnected || arrow.closest("[inert]")) return;
+      MOONSHINE_WORKSPACE.dispatch(arrow.dataset.msKey,"click",{});
+      MOONSHINE_RUNTIME.invalidate();
+    }
+    if (!card || !card.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) { select(); return; }
+    characterSwap = card.animate([{opacity:1,transform:"none"},{opacity:0,transform:left?"translateX(-28px)":"translateX(28px)"}],
+      {duration:120,easing:"ease-in"});
+    characterSwap.finished.then(select,function () { characterSwap = null; });
+  },true);
+  window.addEventListener("pointerdown",function (event) {
+    var screen = event.pointerType === "touch" && event.isPrimary && event.target instanceof Element && event.target.closest(characterScreen);
+    if (!screen || event.target.closest("button,[inert]")) return;
+    characterSwipe = {screen:screen,id:event.pointerId,x:event.clientX,y:event.clientY};
+  },true);
+  window.addEventListener("pointerup",function (event) {
+    if (!characterSwipe || characterSwipe.id !== event.pointerId) return;
+    var start = characterSwipe;
+    characterSwipe = null;
+    var x = event.clientX-start.x, y = event.clientY-start.y;
+    if (!start.screen.isConnected || Math.abs(x)<44 || Math.abs(x)<1.5*Math.abs(y)) return;
+    var direction = x<0 ? "next" : "prev";
+    var arrow = start.screen.querySelector('[data-ms-class~="stg-mobile-character-'+direction+'"]');
+    if (arrow) arrow.click();
+  },true);
+  window.addEventListener("pointercancel",function (event) {
+    if (characterSwipe&&characterSwipe.id===event.pointerId) characterSwipe=null;
+  },true);
 
   function optimizeMobileWidgets() {
     if (!isMobile()) return;
@@ -860,11 +778,9 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     syncArtOverlayZoom(viewDocument.getElementById("stg-atk-overlay"));
     installZoomGuard();
     ensureCharacterCarousel();
-    installViewArtGuard();
     clampMobileZoom();
     addMobileTutorialNote(viewDocument.querySelector(".stg-scan-tutorial"), "scan");
     addMobileTutorialNote(viewDocument.querySelector(".stg-portrait-tut"), "portrait");
-    optimizeMobileSettings(viewDocument.getElementById("stg-settings-fly"));
     optimizeMobileScan(viewDocument.getElementById("stg-scan-overlay"));
     ensureMobileSaveButtons();
     ensureMobileTopHud();
@@ -881,26 +797,8 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     if (mobile && activeMode !== "mobile") {
       desktopZoom = typeof surface._STG_ZOOM === "number" ? surface._STG_ZOOM : null;
     }
-    // Browser zoom/keyboard can shrink visualViewport without a rotation.
-    var landscape = surface.innerWidth > surface.innerHeight;
-    var viewportShort = Math.min(surface.innerWidth, viewportHeight());
-    var viewportLong = Math.max(surface.innerWidth, viewportHeight());
-    var screenShort = Math.min(surface.screen.width || viewportShort, surface.screen.height || viewportLong);
-    var screenLong = Math.max(surface.screen.width || viewportShort, surface.screen.height || viewportLong);
-    var tallRatio = Math.max(viewportLong / viewportShort, screenLong / screenShort);
-    /* Galaxy A35 profile: its 1080x2340 panel is normally exposed to a
-       browser as roughly 384x832 CSS px.  A dimensional profile survives
-       One UI display-size changes and browsers that omit the model name. */
-    var a35 = displayConfig.mobile.a35;
-    var a35Profile = mobile && viewportShort >= a35.minShort
-      && viewportShort <= a35.maxShort && tallRatio >= a35.minTallRatio;
     body.dataset.stgDisplayMode = mode;
-    body.classList.toggle("stg-mobile-ui", mobile);
-    body.classList.toggle("stg-mobile-portrait", mobile && !landscape);
-    body.classList.toggle("stg-mobile-landscape", mobile && landscape);
-    body.classList.toggle("stg-a35-profile", a35Profile);
-    if (mobile) root.style.setProperty("--stg-mobile-vh", viewportHeight() + "px");
-    else root.style.removeProperty("--stg-mobile-vh");
+    MOONSHINE_WORKSPACE.viewport();
     setViewportMode(mobile);
     applyMobileUiLock(mobile);
     if (mobile) optimizeMobileWidgets();
@@ -994,18 +892,10 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
       for (var j = 0; j < records[i].addedNodes.length; j += 1) {
         var node = records[i].addedNodes[j];
         if (!node || node.nodeType !== 1) continue;
-        if (node.id === "stg-settings-fly") optimizeMobileSettings(node);
         if (node.id === "stg-scan-overlay") optimizeMobileScan(node);
         if (node.id === "stg-atk-overlay") { syncArtOverlayZoom(node); }
       }
     }
-  });
-
-  /* The original eye button may keep a listener reference created before
-     our wrapper is installed.  Watching the body class catches that path
-     as well as view-art changes made by future exports. */
-  var artModeObserver = new MutationObserver(function () {
-    syncMobileCgViewer();
   });
 
   function observePassages() {
@@ -1016,10 +906,6 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     }
     if (viewDocument.body) {
       chromeObserver.observe(viewDocument.body, { childList: true });
-      artModeObserver.observe(viewDocument.body, {
-        attributes: true,
-        attributeFilter: ["class"]
-      });
       optimizeMobileWidgets();
     }
   }

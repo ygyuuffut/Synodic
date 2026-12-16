@@ -1,0 +1,46 @@
+/* b5 upgrade detail: the existing card shell, with symbol art and hardware header. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mu-inline-symbol,
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mu-symbol,
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mu-glyph {
+  font-family: var(--SYNODIC-font-emoji) !important;
+  font-weight: 400 !important;
+  font-style: normal !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mu-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mu-glyph {
+  display: block;
+  flex: none;
+  font-size: inherit !important;
+  line-height: 1 !important;
+}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root .MOONSHINE-source-stg-card-popup-card.MOONSHINE-source-stg-md-upgrade {
+  --stg-md-surface: #141414;
+  --stg-md-title-ink: #d9d9d9;
+  --stg-md-ink: #a6a6a6;
+  --stg-md-quote-ink: #999;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root .MOONSHINE-source-stg-md-upgrade .MOONSHINE-source-stg-md-header {
+  padding-inline: 4px;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root .MOONSHINE-source-stg-md-upgrade .MOONSHINE-source-stg-md-upgrade-badge {
+  width: 28px;
+  height: 28px;
+  color: #f0db75;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root .MOONSHINE-source-stg-md-upgrade .MOONSHINE-source-stg-md-upgrade-art {
+  display: grid;
+  place-items: center;
+  color: #737373;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root .MOONSHINE-source-stg-md-upgrade-art > svg {
+  width: 74%;
+  height: 85%;
+}

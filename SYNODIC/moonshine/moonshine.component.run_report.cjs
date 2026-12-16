@@ -1,21 +1,105 @@
 /* Direct owned report/notice primitives; no compatibility workspace or game reads. */
 (function(){'use strict';var C=MOONSHINE_ACTION_COMPONENTS;
  function el(tag,part,text){var n=document.createElement(tag);n.className='MOONSHINE-report-'+part;if(text!=null)n.textContent=text;return n;}
- function button(text,intent,key){var b=el('button',intent,text);b.type='button';b.dataset.reportIntent=intent;if(key)b.dataset.reportKey=key;return b;}
+ function button(text,intent,key,options){var b=el('button',intent,text);b.type='button';if(intent==='continue')MOONSHINE_COMPONENTS.button(b,options);b.dataset.reportIntent=intent;if(key)b.dataset.reportKey=key;return b;}
  function create(data){var root=el('section','root');root.id='MOONSHINE-run-report';root.dataset.reportId=data.id;root.dataset.kind=data.kind;root.setAttribute('data-MOONSHINE-owned','');root.setAttribute('translate','yes');root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label',data.title);
   var bg=el('div','background');bg.dataset.msArtRole='cg';bg.setAttribute('aria-hidden','true');bg.dataset.msInSceneBackground='';var dim=el('div','dim');dim.setAttribute('aria-hidden','true');root.append(bg,dim);
-  if(data.kind==='notice'){var demo=data.variant==='demo',notice=el('article','notice'),title=el('h1','notice-title',demo?data.title.replace(/\bdemo\b/i,'DEMO'):data.title),copy=C.rich(el('div','notice-copy'),data.html),thanks=el('p','thanks',demo?'Presented by SYNODIC '+data.version:'And thank you for using Synodic'),menu=button(demo?'Return to Main Menu':'Return to Menu','continue');
+  if(data.kind==='notice'){var demo=data.variant==='demo',notice=el('article','notice'),title=el('h1','notice-title',demo?data.title.replace(/\bdemo\b/i,'DEMO'):data.title),copy=C.rich(el('div','notice-copy'),data.html),thanks=el('p','thanks',demo?'Presented by SYNODIC '+data.version:'And thank you for using Synodic'),menu=button(demo?'Return to Main Menu':'OK','continue',null,demo?undefined:{size:'regular',style:'solid',appearance:'panel'});
    if(demo){root.dataset.variant='demo';root.setAttribute('data-ms-css-layout','');var body=el('div','notice-body'),actions=el('div','notice-actions');body.append(copy,thanks);if(data.link){var link=el('a','demo-link',data.link.label.replace(/\s*↗\s*$/,'').replace(/full game/i,'Full Game'));link.href=data.link.href;link.target='_blank';link.rel='noopener noreferrer';actions.append(link);}actions.append(menu);notice.append(title,body,actions);}
-   else notice.append(title,copy,thanks,menu);root.append(notice);return {root:root,background:bg,content:notice,continue:menu};}
-  var scroll=el('div','scroll'),content=el('article','content'),header=el('header','header'),title=el('h1','title',data.title);title.style.color=data.titleColor;header.append(title,el('div','subtitle','Statistics Report - Synodic '+data.version));content.append(header);
-  var axes=el('div','axes');data.axes.forEach(function(a){var axis=el('div','axis');axis.style.color=a.color;axis.dataset.axis=a.id;var row=el('div','axis-label'),track=el('div','track'),fill=el('div','fill');row.append(el('span','axis-name',a.label),el('span','axis-percent',a.percent.toFixed(1)+'%'));fill.style.width=a.percent+'%';track.append(fill);track.setAttribute('role','progressbar');track.setAttribute('aria-label',a.label);track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',a.percent.toFixed(1));axis.append(row,track);axes.append(axis);});content.append(axes);
-  var alignment=el('div','alignment');alignment.append(el('span','alignment-label','Alignment Color:'));var chip=el('span','alignment-chip');chip.style.backgroundColor=data.alignmentColor;chip.setAttribute('aria-label',data.alignmentColor);alignment.append(chip);content.append(alignment);
+   else {
+    root.classList.add('MOONSHINE-prompt-host');
+    root.setAttribute('data-ms-css-layout','');
+    notice.classList.add('MOONSHINE-prompt-panel');
+    title.classList.add('MOONSHINE-prompt-title');
+    var content=el('div','notice-content'),footer=el('footer','notice-footer');
+    content.classList.add('MOONSHINE-prompt-body');
+    footer.classList.add('MOONSHINE-prompt-actions');
+    content.append(copy,thanks);
+    footer.append(menu);
+    notice.append(title,content,footer);
+   }
+   root.append(notice);return {root:root,background:bg,content:notice,continue:menu};}
+  root.dataset.variant=data.variant;
+  root.setAttribute('data-ms-css-layout','');
+  var panel=el('div','panel'), header=el('header','header'), title=el('h1','title',data.title);
+  var save=button(null,'save');
+  save.setAttribute('aria-label','Download report');
+  save.title='Download report';
+  save.append(MOONSHINE_SYMBOLS.outlined('download'));
+  header.append(title,save);
+  var viewport=el('div','viewport'),scroll=el('div','scroll'),content=el('article','content');
+  var axes=el('div','axes');
+  data.axes.forEach(function(a){
+    var axis=el('div','axis');
+    axis.style.color=MOONSHINE_CARD_THUMBNAIL.color(a.id[0].toUpperCase()+a.id.slice(1));
+    axis.dataset.axis=a.id;
+    axis.append(el('strong','axis-name',a.label+':'),el('span','axis-percent',a.percent.toFixed(1)+'%'));
+    axes.append(axis);
+  });
+  content.append(axes);
+  var alignment=el('div','alignment'),chip=el('span','alignment-chip');
+  chip.style.backgroundColor=data.alignmentColor;
+  chip.setAttribute('role','img');
+  chip.setAttribute('aria-label',data.alignmentColor);
+  alignment.append(el('span','alignment-label','Alignment Color:'),chip);
+  content.append(alignment);
   if(data.score)content.append(el('p','logic-score',data.score));
-  var stats=el('dl','statistics');data.statistics.forEach(function(s){stats.append(el('dt','stat-label',s.label+':'),el('dd','stat-value',s.value));});content.append(stats);
-  content.append(el('h2','section-title','Final Deck ('+data.deckTotal+')'));var deck=el('div','deck');data.deck.forEach(function(c){var b=button(c.name+' ('+c.count+')','card',c.id);b.style.color=MOONSHINE_THEME.familyColors[c.family]||'#aa92cf';b.dataset.family=c.family;deck.append(b);});if(!data.deck.length)deck.append(el('p','empty','No cards remaining.'));content.append(deck);
-  content.append(el('h2','section-title','Final Upgrades ('+data.upgrades.length+')'));var upgrades=el('div','upgrades');data.upgrades.forEach(function(u){var b=button(null,'upgrade',u.key);b.setAttribute('aria-label',u.title);b.title=u.title;b.append(C.symbol(C.upgradeIcon(u)));var badge=C.symbol('📀');badge.classList.add('MOONSHINE-report-upgrade-badge');b.append(badge);upgrades.append(b);});if(!data.upgrades.length)upgrades.append(el('p','empty','No upgrades collected.'));content.append(upgrades);
-  var footer=el('footer','attribution');footer.append(el('div','game-name','Slay the Giantess'),el('div','presented','Presented by'),el('div','version','Synodic '+data.version));content.append(footer);scroll.append(content);root.append(scroll);
-  var bar=el('footer','buttons'),save=button('Save Report','save'),proceed=button('Continue Story','continue');bar.append(save,proceed);root.append(bar);var status=el('div','status');status.setAttribute('role','status');root.append(status);return {root:root,background:bg,scroll:scroll,content:content,continue:proceed,save:save,status:status};
+  content.append(statistics(data.statistics));
+  content.append(el('h2','section-title','Final Deck ('+data.deckTotal+')'));
+  var deck=el('div','deck');
+  data.deck.forEach(function(c){
+    var b=mini(c.name+' ('+c.count+')','card',c.id);
+    b.style.borderColor=MOONSHINE_CARD_THUMBNAIL.color(c.family);
+    b.dataset.family=c.family;
+    deck.append(b);
+  });
+  if(!data.deck.length)deck.append(el('p','empty','No cards remaining.'));
+  content.append(deck,el('h2','section-title','Final Upgrades ('+data.upgrades.length+')'));
+  var upgrades=el('div','upgrades');
+  data.upgrades.forEach(function(u){upgrades.append(mini(u.title,'upgrade',u.key));});
+  if(!data.upgrades.length)upgrades.append(el('p','empty','No upgrades collected.'));
+  var footer=el('footer','attribution','Slain the Giantess ');
+  footer.append(el('span','connector','on'),' ',brand(data.version));
+  content.append(upgrades,footer);
+  scroll.append(content);
+  viewport.append(bg,dim,scroll);
+  var bar=el('footer','buttons'),proceed=button('Continue','continue',null,{size:'regular',style:'translucent',appearance:'panel'});
+  bar.append(brand(data.version),proceed);
+  var status=el('div','status');
+  status.setAttribute('role','status');
+  panel.append(header,viewport,bar,status);
+  root.append(panel);
+  return {root:root,background:bg,scroll:scroll,content:content,continue:proceed,save:save,status:status,title:title};
+ }
+ function brand(version){
+   var mark=el('span','version');
+   mark.setAttribute('translate','no');
+   mark.append('SYN',el('span','moon','O'),'DIC '+version);
+   return mark;
+ }
+ function mini(label,intent,key){
+   var b=button(null,intent,key);
+   b.setAttribute('aria-label',label);
+   b.title=label;
+   b.append(el('span','mini-label',label));
+   return b;
+ }
+ // Only the pairings shown in 032 are folded. Keep native-only rows, including Logic.
+ function statistics(rows){
+   var stats=el('dl','statistics'),values=new Map(rows.map(function(r){return [r.label,r.value];}));
+   function line(label,value){
+     stats.append(el('dt','stat-label',label+':'),el('dd','stat-value',value));
+   }
+   function group(label,keys){
+     if(!keys.every(function(key){return values.has(key);}))return;
+     line(label,keys.map(function(key){var v=values.get(key);values.delete(key);return v;}).join(' / '));
+   }
+   group('Data Spent/Gained',['DATA Spent','DATA Gained']);
+   group('Damage Taken/Dealt',['Damage Taken','Damage Dealt']);
+   group('Damage Healed',['Damage Healed']);
+   group('Event Defeated/Encountered',['Encounters Defeated','Events Encountered']);
+   values.forEach(function(value,label){line(label==='HP'?'End Game HP':label,value);});
+   return stats;
  }
  window.MOONSHINE_REPORT_COMPONENTS=Object.freeze({create:create});
 })();

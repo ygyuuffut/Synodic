@@ -1,0 +1,324 @@
+/* Legacy card-grid and options shared by the Deck Browser. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-panel {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;min-width: 0;max-width: 100%;
+  min-height: 0;
+  margin-top: 4px;
+  padding: 4px;
+  border: 1px solid #875cbb;
+  border-radius: 22px;
+  background: rgba(49,41,62,.96);
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  min-height: 39px;
+  min-width: 0;max-width: 100%;
+  padding: 0 1px 4px;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-tools > div { display: flex; gap: 4px; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-tool {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #b79fdf;
+  color: #594179;
+  font: 500 25px/1 var(--stg-mobile-font) !important;
+  cursor: pointer;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-tool[data-mc-action="filters"] { font-size: 20px !important; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-tool--unlock { background: #b73d41; color: #f4c2c1; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-tool--complete:disabled {
+  background: #43964d;
+  color: #d8eed6;
+  opacity: 1;
+  cursor: default;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-scroll {
+  flex: 1 1 auto;
+  min-height: 0;min-width: 0;max-width: 100%;box-sizing: border-box;
+  overflow-x: hidden;overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  border: 1px solid #875cbb;
+  border-radius: 20px;
+  background: #29262e;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-panel:has(.MOONSHINE-source-stg-mc-upgrades) .MOONSHINE-source-stg-mc-scroll,
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-panel:has(.MOONSHINE-source-stg-mc-scroll:empty) .MOONSHINE-source-stg-mc-scroll {
+  border: 0;
+  background: transparent;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  min-width: 0;max-width: 100%;box-sizing: border-box;
+  align-items: start;
+  gap: 24px 22px;
+  padding: 19px 16px 36px;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-empty {
+  grid-column: 1 / -1;
+  padding: 30px 8px;
+  text-align: center;
+  color: #bba7d6;
+  font-size: 16px;
+}
+/* Deck Browser options retain their existing controls. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9200;
+  display: grid;
+  place-items: center;
+  background: rgba(0,0,0,.73);
+  font-family: var(--stg-mobile-font);
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-dialog {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr) auto;
+  gap: 4px;
+  width: calc(100vw - 56px);
+  max-width: 450px;
+  height: min(226px, 65vh);
+  padding: 4px;
+  border: 1px solid #875cbb;
+  border-radius: 16px;
+  background: #312b3d;
+  color: #c5addf;
+}
+/* Category and filter panels take their natural content height when it fits.
+   On shorter viewports only the option list scrolls; the title and Done stay
+   reachable. Unlock uses the separately owned text-prompt component. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-modal--categories .MOONSHINE-source-stg-mc-dialog,
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-modal--filters .MOONSHINE-source-stg-mc-dialog {
+  height: auto;
+  max-height: calc(var(--stg-mobile-vh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 32px);
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-dialog-head {
+  display: grid;
+  grid-template-columns: 88px minmax(0,1fr) 88px;
+  align-items: center;
+  gap: 4px;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-dialog-head h2 {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(15px, 4.2vw, 20px);
+  font-weight: 400;
+  min-width: 0;white-space: normal;overflow-wrap: anywhere;
+}
+@media (max-width: 350px) {
+  .MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-dialog-head h2 {
+    font-size: 12px;
+    line-height: 1.05;
+    white-space: normal;
+  }
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-dialog-head button,
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-done {
+  min-height: 27px;
+  padding: 0 5px;
+  border: 1px solid #875cbb;
+  border-radius: 999px;
+  background: #65499a;
+  color: #c9b8e5;
+  font: 500 17px/1 var(--stg-mobile-font) !important;
+  cursor: pointer;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-option-list {
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  border: 1px solid #875cbb;
+  border-radius: 11px;
+  background: #29272e;
+  padding: 2px 8px;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-option-row,
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-sort-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 39px;
+  gap: 5px;
+  color: #c7b1e0;
+  font-size: clamp(14px, 4vw, 18px);
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-option-label { min-width: 0; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-option-label em { font-style: normal; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-toggle.MOONSHINE-source-stg-ms-segment {
+  width: 60px;
+  height: 29px;
+  min-height: 29px;
+  flex: 0 0 60px;
+  box-sizing: border-box;
+  padding: 0;
+  border: 1px solid #8b73a6;
+  background: #29272e;
+  color: #695485;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-toggle .MOONSHINE-source-stg-ms-segment-indicator { background: #b79fdf; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-toggle > span:not(.MOONSHINE-source-stg-ms-segment-indicator) {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-toggle[aria-checked="true"] > span:last-child,
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-toggle[aria-checked="false"] > span:nth-child(2) { color: #4b3a68; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-sort-row { min-height: 35px; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-sort.MOONSHINE-source-stg-ms-segment {
+  width: 74%;
+  height: 29px;
+  border: 1px solid #8b73a6;
+  background: #29272e;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-sort button {
+  min-height: 27px;
+  padding: 0 1px;
+  font-size: clamp(10px, 3.1vw, 14px) !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-done {
+  width: 33%;
+  min-height: 27px;
+  justify-self: center;
+}
+/* Guides 010–012. Settings supplies the shared panel, navigation and switches. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui:has(.MOONSHINE-source-stg-mobile-compendium) #MOONSHINE-source-stg-menu-root > :not(.MOONSHINE-source-menu-bg) {
+  visibility: hidden;
+  pointer-events: none;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-compendium.MOONSHINE-source-stg-mobile-compendium {
+  position: fixed;
+  inset: var(--ms-visual-top, 0px) 0 auto;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--stg-mobile-vh, 100dvh);
+  padding: 0 !important;
+  background: transparent;
+}
+.MOONSHINE-source-stg-mc-shell {
+  --ms-mc-side: clamp(10px, 3.611111vw, 20px);
+  box-sizing: border-box;
+  display: grid;
+  grid-template: 32px minmax(0, 1fr) / minmax(0, min(540px, 100%));
+  justify-content: center;
+  gap: 18px;
+  width: 100%;
+  height: 100%;
+  padding: max(calc(var(--stg-mobile-vh, 100dvh) * .11625), var(--ms-safe-top, env(safe-area-inset-top)))
+    max(var(--ms-mc-side), var(--ms-safe-right, env(safe-area-inset-right)))
+    max(calc(var(--stg-mobile-vh, 100dvh) * .06125), var(--ms-safe-bottom, env(safe-area-inset-bottom)))
+    max(var(--ms-mc-side), var(--ms-safe-left, env(safe-area-inset-left)));
+  color: var(--ms-settings-ink);
+  font: 400 var(--ms-settings-text)/1.35 var(--SYNODIC-font-ui) !important;
+  text-align: start;
+}
+.MOONSHINE-source-stg-mc-tabs {
+  --ms-settings-active-width: min(162px, calc(100% - var(--ms-settings-tab-steps) * 32px));
+}
+.MOONSHINE-source-stg-mc-shell .MOONSHINE-source-stg-ms-panel,
+.MOONSHINE-source-stg-mc-guide-modal .MOONSHINE-source-stg-ms-panel {
+  border-radius: 8px;
+}
+.MOONSHINE-source-stg-mc-header-tools {
+  display: flex;
+  align-items: center;
+  padding-inline-end: 1px;
+}
+.MOONSHINE-source-stg-mc-header-tools .MOONSHINE-source-stg-ms-header-action {
+  flex-basis: 24px;
+  width: 24px;
+  min-height: 22px !important;
+}
+.MOONSHINE-source-stg-mc-header-tools .MOONSHINE-source-stg-ms-header-action:disabled {
+  appearance: none;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  cursor: default;
+  opacity: 1;
+}
+.MOONSHINE-source-stg-mc-content {
+  padding: 24px 12px;
+  overflow: hidden auto;
+  touch-action: pan-y;
+}
+.MOONSHINE-source-stg-mc-shell .MOONSHINE-source-stg-mc-card-grid {
+  grid-template-columns: repeat(2, minmax(0, 108px));
+  justify-content: center;
+  gap: 16px clamp(12px, 8.888889vw, 32px);
+  padding: 0;
+}
+.MOONSHINE-source-stg-mc-content:has(.MOONSHINE-source-stg-mc-coming-soon) {
+  padding-block-start: 9px;
+}
+.MOONSHINE-source-stg-mc-coming-soon {
+  margin: 0;
+  text-align: center;
+  color: #9f81e4;
+  font: italic 500 calc(20px * var(--stg-prose-scale, 1))/1.4 var(--SYNODIC-font-ui);
+}
+.MOONSHINE-source-stg-mc-guide-modal {
+  position: fixed;
+  inset: var(--ms-visual-top, 0px) 0 auto;
+  z-index: 9200;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  height: var(--stg-mobile-vh, 100dvh);
+  padding: max(12px, var(--ms-safe-top, env(safe-area-inset-top)))
+    max(12px, var(--ms-safe-right, env(safe-area-inset-right)))
+    max(12px, var(--ms-safe-bottom, env(safe-area-inset-bottom)))
+    max(12px, var(--ms-safe-left, env(safe-area-inset-left)));
+  background: rgb(0 0 0 / 75%);
+  color: var(--ms-settings-ink);
+  font: 600 var(--ms-settings-text)/1.3 var(--SYNODIC-font-ui) !important;
+  animation: stg-settings-fade-in .14s ease both;
+}
+.MOONSHINE-source-stg-mc-guide-modal .MOONSHINE-source-stg-ms-panel {
+  width: min(256px, 100%);
+  height: min(390px, 100%);
+}
+.MOONSHINE-source-stg-mc-picker-body {
+  padding: 3px 11px;
+  overflow: hidden auto;
+  touch-action: pan-y;
+}
+.MOONSHINE-source-stg-mc-option {
+  min-height: 32px;
+  gap: 6px;
+}
+.MOONSHINE-source-stg-mc-option > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.MOONSHINE-source-stg-mc-sort-choice {
+  align-items: start;
+  padding-block: 12px;
+}
+.MOONSHINE-source-stg-mc-sort-choice [data-ms-dropdown] {
+  width: min(128px, 62%);
+}
+.MOONSHINE-source-stg-mc-sort-choice [data-ms-dropdown-options] {
+  --ms-dropdown-list-limit: clamp(32px, calc(var(--stg-mobile-vh, 100dvh) - 160px), 192px);
+}
+:is(.MOONSHINE-source-stg-mc-shell, .MOONSHINE-source-stg-mc-guide-modal) :is(button, [role="tabpanel"]):focus-visible {
+  outline: 2px solid #f3e5ff;
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .MOONSHINE-source-stg-mc-guide-modal { animation: none !important; }
+}

@@ -1,0 +1,56 @@
+/* Every full-screen surface uses the visual viewport and safe areas. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui :where(
+  #MOONSHINE-source-stg-menu-root, #MOONSHINE-source-stg-charsel-root, #MOONSHINE-source-stg-mapscreen-root,
+  #MOONSHINE-source-stg-stomach-root, #MOONSHINE-source-stg-body-root, #MOONSHINE-source-stg-lab-root, #MOONSHINE-source-stg-rest-root,
+  #MOONSHINE-source-stg-blessing-root, #MOONSHINE-source-stg-root.MOONSHINE-source-stg-fullbg
+) {
+  min-height: var(--stg-mobile-vh) !important;
+}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui :where(
+  .MOONSHINE-source-stg-consent-overlay, .MOONSHINE-source-stg-slot-picker, .MOONSHINE-source-compendium-overlay,
+  .MOONSHINE-source-stg-panel-overlay, #MOONSHINE-source-stg-atk-overlay, .MOONSHINE-source-stg-card-picker-scrim,
+  .MOONSHINE-source-stg-fs-prompt
+) {
+  width: 100vw;
+  height: var(--stg-mobile-vh);
+  max-width: 100vw;
+  max-height: var(--stg-mobile-vh);
+  overflow: hidden;
+  padding: var(--stg-mobile-pad-top) var(--stg-mobile-pad-r)
+    var(--stg-mobile-pad-bottom) var(--stg-mobile-pad-x) !important;
+}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-fs-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 24px 18px !important;
+  font-family: var(--stg-mobile-font) !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-fs-title {
+  font-family: var(--stg-mobile-font) !important;
+  font-size: 22px !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-fs-body {
+  font-family: var(--stg-mobile-font) !important;
+  font-size: 16px !important;
+  line-height: 1.55 !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-fs-btns button {
+  flex: 1 1 150px;
+  font-family: var(--stg-mobile-font) !important;
+  font-size: 16px !important;
+}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui :where(
+  .MOONSHINE-source-stg-consent-modal, .MOONSHINE-source-stg-slot-modal, .MOONSHINE-source-stg-panel, .MOONSHINE-source-stg-card-picker-box,
+  .MOONSHINE-source-menu-settings-panel, #MOONSHINE-source-ui-dialog-body
+) {
+  width: 100% !important;
+  max-width: 100% !important;
+  max-height: calc(var(--stg-mobile-vh) - var(--stg-mobile-pad-top) - var(--stg-mobile-pad-bottom)) !important;
+  overflow: auto !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+

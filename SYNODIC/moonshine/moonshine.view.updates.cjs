@@ -11,6 +11,7 @@
   if(domains.some(function(d){return /^(actions|shop|shop\.items|story|dialogue)$/.test(d);})){used.push('actions');MOONSHINE_ACTIONS.refresh();}
   else if(domains.some(function(d){return /^(selection|shop\.balance|hud)$/.test(d);})){used.push('actions.state');MOONSHINE_ACTIONS.state();}
   if(domains.includes('actions.state')){used.push('actions.flags');MOONSHINE_ACTIONS.flags((targets||[]).filter(function(t){return t.domain==='actions.state';}).map(function(t){return t.key;}));}
+  if(!domains.includes('story')&&!domains.includes('dialogue')&&domains.some(function(d){return /^(actions(?:\.state)?|scan|shop|shop\.items|story\.presentation)$/.test(d);}))MOONSHINE_STORY.refreshActions();
   if(domains.some(function(d){return d==='mainMenu'||d==='viewport';})){used.push('mainMenu.watermark');MOONSHINE_MAIN_MENU_WATERMARK.refresh();}
   if(domains.some(function(d){return /^location(?:\.|$)/.test(d);})){used.push('location');MOONSHINE_LOCATION.refresh(domains.filter(function(d){return /^location(?:\.|$)/.test(d);}));}
   if(domains.some(function(d){return /^(story|story\.presentation|dialogue)$/.test(d);})) {used.push('story.presentation');if(domains.includes('story')||domains.includes('dialogue'))MOONSHINE_STORY.refresh();MOONSHINE_STORY_PHASE.refresh();}
@@ -21,6 +22,7 @@
   if(domains.some(function(d){return /^(?:combat|hand|cards|hud|presentation|player(?:\..*)?|enemy(?:\..*)?)$/.test(d);})){used.push('combat');MOONSHINE_COMBAT.refresh(domains);}
   if(domains.some(function(d){return /^(cards|cards\.panel)$/.test(d);}))MOONSHINE_CARD_PANEL.refresh(domains);
   if(domains.includes('map')){used.push('map');MOONSHINE_MAP.refresh(domains);}
+  else if(domains.includes('viewport'))MOONSHINE_MAP.geometry();
   if(domains.includes('viewport'))MOONSHINE_RUN_REPORT.geometry();
   if(domains.includes('viewport'))MOONSHINE_LAB_NOTICE.geometry();
   if(domains.includes('labNotice')){used.push('labNotice');MOONSHINE_LAB_NOTICE.refresh();}

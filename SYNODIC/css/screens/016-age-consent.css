@@ -1,0 +1,69 @@
+/* Page Guide 003. The original warnings and native choice handlers remain
+   the source; this layer supplies the red reading-panel presentation. */
+.MOONSHINE-source-stg-mobile-age-dialog {
+  --ms-reading-surface: #141414;
+  --ms-reading-strip: #4d191a;
+  --ms-reading-line: #e05252;
+  --ms-reading-heading: #f5a3a3;
+  --ms-reading-ink: #e05252;
+}
+.MOONSHINE-source-stg-mobile-age-dialog .MOONSHINE-source-stg-consent-scrim {
+  background: #171320;
+}
+.MOONSHINE-source-stg-mobile-age-dialog .MOONSHINE-source-stg-mobile-reading-layout:has(.MOONSHINE-source-stg-consent-remember:not([hidden])) {
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+}
+.MOONSHINE-source-stg-mobile-age-dialog .MOONSHINE-source-stg-consent-header {
+  justify-content: flex-start;
+}
+.MOONSHINE-source-stg-mobile-age-dialog :is(
+  .MOONSHINE-source-stg-consent-mark,
+  .MOONSHINE-source-stg-consent-subheading,
+  .MOONSHINE-source-stg-consent-btn-sub,
+  .MOONSHINE-source-stg-consent-remember[hidden]
+) {
+  display: none !important;
+}
+.MOONSHINE-source-stg-mobile-age-dialog .MOONSHINE-source-stg-consent-section {
+  margin: 0 0 12px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+.MOONSHINE-source-stg-mobile-age-dialog .MOONSHINE-source-stg-consent-section-title {
+  margin: 0 0 4px !important;
+  color: var(--ms-reading-heading) !important;
+  font: 600 calc(12px * var(--stg-prose-scale, 1))/1.35 var(--SYNODIC-font-ui) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+.MOONSHINE-source-stg-mobile-age-dialog :is(
+  .MOONSHINE-source-stg-consent-section p,
+  .MOONSHINE-source-stg-consent-ai-list
+) {
+  color: inherit !important;
+  font: inherit !important;
+}
+.MOONSHINE-source-stg-mobile-age-dialog .MOONSHINE-source-stg-consent-section strong {
+  color: var(--ms-reading-heading) !important;
+}
+.MOONSHINE-source-stg-mobile-age-dialog .MOONSHINE-source-stg-mobile-reading-actions .MOONSHINE-source-stg-mobile-age-action {
+  --ms-button-text-default: #fccfcf;
+  --ms-button-text-hover: #ffe1e1;
+  --ms-button-text-pressed: #ffe1e1;
+  --ms-button-line-default: #732626;
+  --ms-button-line-hover: #ba3838;
+  --ms-button-line-pressed: #e05252;
+  --ms-button-solid-default: #c53333;
+  --ms-button-solid-hover: #b92d2d;
+  --ms-button-solid-pressed: #a82727;
+  --ms-button-solid-text: #fff6f6;
+}
+.MOONSHINE-source-stg-mobile-age-dialog .MOONSHINE-source-stg-mobile-reading-actions [data-ms-button="translucent"] {
+  --ms-button-fill: rgb(204 51 51 / 20%);
+}
+.MOONSHINE-source-stg-mobile-age-dialog .MOONSHINE-source-stg-consent-btn-label {
+  color: inherit !important;
+  font: inherit !important;
+  letter-spacing: inherit !important;
+}

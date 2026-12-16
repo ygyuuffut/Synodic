@@ -15,7 +15,6 @@
   if(transition.kind==='system'){setMode('SYSTEM_LOADING',transition.reason||'system-loading',context);return;}
   if(transition.kind==='scene'){var guard=window.MOONSHINE_ROOT_GUARD&&MOONSHINE_ROOT_GUARD.status();if(!guard||guard.phase==='idle'||guard.holding&&!guard.loading)return;if(guard.loading&&guard.holding){setMode('SCENE_TRANSITION','scene-transition',context);return;}base=api.chrome.presentation();}
   var entries=Array.from(cinematics.values()),cinema=entries[entries.length-1];if(cinema){setMode('CINEMATIC',cinema.reason,context,cinema);return;}
-  if(base.cinematic){setMode('CINEMATIC','art-view',context,{hud:false,story:false});return;}
   setMode(base.mode,base.mode==='COMBAT'?'combat':base.mode==='MAP'?'map-navigation':base.mode==='RUN_REPORT'?'run-report':base.mode==='END_NOTICE'?'end-notice':base.mode==='OUTSIDE'?'outside-gameplay':'normal-gameplay',context);
  }
  function refresh(){base=api.chrome.presentation();reconcile();}

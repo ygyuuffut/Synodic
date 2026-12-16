@@ -1,0 +1,20 @@
+/* MSD Lavender uses the browser's proportional thumb inside its own scrollport. */
+:where([data-MOONSHINE-owned], [data-MOONSHINE-owned] *)::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+  background: transparent;
+}
+:where([data-MOONSHINE-owned], [data-MOONSHINE-owned] *)::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgb(159 129 228 / 20%);
+}
+:where([data-MOONSHINE-owned], [data-MOONSHINE-owned] *)::-webkit-scrollbar-track,
+:where([data-MOONSHINE-owned], [data-MOONSHINE-owned] *)::-webkit-scrollbar-corner {
+  background: transparent;
+}
+@supports not selector(::-webkit-scrollbar) {
+  :where([data-MOONSHINE-owned], [data-MOONSHINE-owned] *) {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(159 129 228 / 20%) transparent;
+  }
+}

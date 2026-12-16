@@ -1,0 +1,69 @@
+/* Portrait top HUDs: never hide a wrapped row.  Combat uses a predictable
+   two-level bar (location, then horizontally swipeable controls); event
+   screens use a compact single swipe row so the HUD cannot grow downward
+   over the story panel. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-mobile-portrait #MOONSHINE-source-stg-root.MOONSHINE-source-stg-fullbg .MOONSHINE-source-header {
+  left: var(--stg-mobile-pad-x) !important;
+  right: var(--stg-mobile-pad-r) !important;
+  width: auto !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  flex-wrap: wrap !important;
+  align-content: flex-start;
+  overflow: visible !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-mobile-portrait #MOONSHINE-source-stg-root.MOONSHINE-source-stg-fullbg .MOONSHINE-source-header-floor-main {
+  flex: 1 0 100%;
+  width: 100%;
+  max-width: 100% !important;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(17px, 5vw, 21px) !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-mobile-portrait #MOONSHINE-source-stg-root.MOONSHINE-source-stg-fullbg .MOONSHINE-source-header-right {
+  display: flex !important;
+  flex: 1 1 100%;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  flex-wrap: nowrap !important;
+  justify-content: flex-start !important;
+  overflow-x: scroll !important;
+  overflow-y: hidden !important;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: auto;
+  padding-bottom: 8px !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-mobile-portrait #MOONSHINE-source-stg-root.MOONSHINE-source-stg-fullbg .MOONSHINE-source-stg-fg {
+  padding-top: 132px !important;
+}
+/* The desktop combat bar puts player info, Energy, four pile/turn tiles,
+   and End Turn on one line.  That minimum width exceeds an A35 portrait
+   viewport and the footer's protective overflow clip used to swallow the
+   final button.  Stack player info above a four-column control row: only
+   the three pile buttons scroll, while Turn and End Turn stay reachable. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-mobile-portrait #MOONSHINE-source-stg-root .MOONSHINE-source-combat-bar {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 7px !important;
+  padding: 7px 8px !important;
+  box-sizing: border-box !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-mobile-portrait .MOONSHINE-source-ev-player-bar {
+  max-height: none !important;
+  flex-wrap: nowrap !important;
+  justify-content: flex-start !important;
+  overflow-x: scroll !important;
+  overflow-y: hidden !important;
+  scrollbar-width: auto;
+  padding-bottom: 10px !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-mobile-portrait .MOONSHINE-source-ev-player-bar > * {
+  flex: 0 0 auto !important;
+  min-width: max-content !important;
+}
+

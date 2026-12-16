@@ -4,7 +4,7 @@
  Object.freeze(config.font);Object.freeze(config);
  function viewport(){var v=window.visualViewport;return {width:innerWidth,height:v?v.height:innerHeight,offsetTop:v?v.offsetTop:0,scale:parseFloat(getComputedStyle(document.documentElement).zoom)||1};}
  function read(){var main=document.getElementById('stg-menu-root'),content=main&&main.querySelector(':scope > .menu-content:not(.menu-content-settings)');
-  return {mainMenu:!!(content&&content.querySelector('.menu-title-accent')&&!main.closest('.passage-out')&&!document.querySelector('#stg-fs-prompt,#stg-consent-overlay,#stg-slot-picker,#stg-compendium,#stg-credits,#stg-dev-menu,#stg-confirm-modal,#stg-defeat-cine,#stg-run-stats,#stg-tease,#stg-demo-end,#stg-disp-end')),
+  return {mainMenu:!!(content&&content.querySelector('.menu-title-accent')&&!main.closest('.passage-out')&&!document.querySelector('#stg-fs-prompt,#stg-consent-overlay,#stg-slot-picker,#stg-compendium,#stg-credits,#stg-dev-menu,#stg-confirm-modal,#stg-defeat-cine,#stg-run-stats,#stg-tease,#stg-demo-end,#stg-disp-end,#stg-pyl-victory,#stg-route-finale-ov')),
    viewport:viewport()};
  }
  L.bridge.main_menu=Object.freeze({read:read,viewport:viewport,watermark:function(){return config;}});

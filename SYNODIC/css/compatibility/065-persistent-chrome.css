@@ -1,0 +1,20 @@
+/* Persistent game chrome: sole suspension flag written by presentation owner. */
+#MOONSHINE-root#MOONSHINE-root :is(#MOONSHINE-scene,#MOONSHINE-persistent-chrome) {display:contents !important;}
+/* MAP scroll belongs to its bounded map viewport, never the whole chrome. */
+#MOONSHINE-root#MOONSHINE-root[data-presentation-mode="MAP"] {overflow:clip !important;}
+#MOONSHINE-root#MOONSHINE-root[data-presentation-mode="MAP"] :is([data-ms-id="stg-mapscreen-root"],[data-ms-id="stg-stomach-root"],[data-ms-id="stg-lab-root"]) {min-height:0 !important;max-height:calc((var(--stg-mobile-vh,100dvh) - var(--ms-visual-top,0px) - max(80px,env(safe-area-inset-top,0px)) - env(safe-area-inset-bottom,0px)) / var(--ms-native-scale,1)) !important;overflow-y:auto !important;overscroll-behavior:contain;}
+#MOONSHINE-root #MOONSHINE-persistent-chrome [data-ms-suspended] {visibility:hidden !important;opacity:0 !important;pointer-events:none !important;}
+#MOONSHINE-root[data-presentation-mode="SCENE_TRANSITION"] #MOONSHINE-scene,
+#MOONSHINE-root[data-presentation-mode="SYSTEM_LOADING"] #MOONSHINE-scene {visibility:hidden !important;pointer-events:none !important;}
+/* Old native-derived controls remain sources in LUNAR, never second chrome. */
+#MOONSHINE-scene :is([data-ms-class~="arc-dlg-opts"],[data-ms-class~="enc-choices"],[data-ms-class~="ev-choices"],[data-ms-class~="blessing-actions"],[data-ms-class~="blessing-choices"],[data-ms-class~="blessing-title"],[data-ms-class~="body-senses-row"],[data-ms-class~="body-exit-btn"],[data-ms-class~="enc-collapse-btn"]) {display:none !important;}
+#MOONSHINE-persistent-chrome [data-ms-class~="stg-story-status-glyph"] {font-size:18px;line-height:1;}
+#MOONSHINE-persistent-chrome [data-ms-class~="stg-story-actions"][hidden] {display:none !important;}
+#MOONSHINE-persistent-chrome button:disabled {opacity:.4;}
+
+#MOONSHINE-scene [data-ms-id="stg-view-art-btn"] {display:none !important;}
+#MOONSHINE-root:has(#MOONSHINE-persistent-chrome) #MOONSHINE-scene [data-ms-id="stg-upgrade-root"] :is([data-ms-class~="blessing-content"],[data-ms-class~="blessing-actions"]) {display:none !important;}
+
+/* Persistent chrome sits above scene foreground, below existing modal windows. */
+#MOONSHINE-root #MOONSHINE-top-hud,#MOONSHINE-root #MOONSHINE-story-box {z-index:1000 !important;}
+

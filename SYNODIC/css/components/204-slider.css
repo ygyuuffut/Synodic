@@ -1,0 +1,103 @@
+/* MSD slider geometry. The outlined rail and native input share a centerline. */
+#MOONSHINE-root [data-ms-slider] {
+  --ms-slider-rail-height: 16px;
+  --ms-slider-thumb-size: 10px;
+  --ms-slider-hit-height: 24px;
+  --ms-slider-line-width: 2px;
+  --ms-slider-gap: 1px;
+  --ms-slider-dot-size: 4px;
+  --ms-slider-edge: calc(var(--ms-slider-line-width) + var(--ms-slider-gap));
+  --ms-slider-center: calc(var(--ms-slider-edge) + var(--ms-slider-thumb-size) / 2);
+  --ms-slider-line: #7e57db;
+  --ms-slider-thumb: #9f81e4;
+  --ms-slider-dot: #573894;
+  position: relative;
+  display: block;
+  min-inline-size: 0;
+  inline-size: 100%;
+  block-size: max(var(--ms-slider-hit-height), var(--ms-slider-rail-height));
+}
+#MOONSHINE-root [data-ms-slider]:has(> input:disabled) {
+  --ms-slider-line: var(--ms-slider-disabled-line, #404040);
+  --ms-slider-thumb: #737373;
+  --ms-slider-dot: var(--ms-slider-disabled-dot, #333333);
+}
+#MOONSHINE-root [data-ms-slider]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin-block: auto;
+  box-sizing: border-box;
+  block-size: var(--ms-slider-rail-height);
+  border: var(--ms-slider-line-width) solid var(--ms-slider-line);
+  border-radius: 999px;
+  pointer-events: none;
+}
+#MOONSHINE-root [data-ms-slider-marks] {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(var(--ms-slider-center) - var(--ms-slider-dot-size) / 2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+#MOONSHINE-root [data-ms-slider-marks] > i {
+  inline-size: var(--ms-slider-dot-size);
+  block-size: var(--ms-slider-dot-size);
+  border-radius: 50%;
+  background: var(--ms-slider-dot);
+}
+#MOONSHINE-root#MOONSHINE-root [data-ms-slider] > input[type="range"] {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0 var(--ms-slider-edge);
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: pan-y;
+  cursor: pointer;
+}
+#MOONSHINE-root#MOONSHINE-root [data-ms-slider] > input:disabled { cursor: default; }
+#MOONSHINE-root [data-ms-slider] > input:focus-visible {
+  outline: 2px solid #d5c3ef;
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+/* The native track stays transparent even under SugarCube's focus styling. */
+#MOONSHINE-root#MOONSHINE-root [data-ms-slider] > input::-webkit-slider-runnable-track {
+  block-size: var(--ms-slider-thumb-size);
+  border: 0;
+  background: transparent;
+}
+#MOONSHINE-root#MOONSHINE-root [data-ms-slider] > input::-moz-range-track {
+  block-size: var(--ms-slider-thumb-size);
+  border: 0;
+  background: transparent;
+}
+#MOONSHINE-root#MOONSHINE-root [data-ms-slider] > input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: var(--ms-slider-thumb-size);
+  block-size: var(--ms-slider-thumb-size);
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ms-slider-thumb);
+}
+#MOONSHINE-root#MOONSHINE-root [data-ms-slider] > input::-moz-range-thumb {
+  inline-size: var(--ms-slider-thumb-size);
+  block-size: var(--ms-slider-thumb-size);
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ms-slider-thumb);
+}

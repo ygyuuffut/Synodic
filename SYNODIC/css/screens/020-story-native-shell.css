@@ -1,0 +1,59 @@
+/* Narrative encounter/body exploration: keep art visible but make prose scroll. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-body-root .MOONSHINE-source-ev-content.MOONSHINE-source-enc-content {
+  width: 100% !important;
+  padding: 0 var(--stg-mobile-pad-r) var(--stg-mobile-pad-bottom)
+    var(--stg-mobile-pad-x) !important;
+}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui :where(.MOONSHINE-source-enc-text-panel, #MOONSHINE-source-stg-body-root .MOONSHINE-source-enc-text-panel, .MOONSHINE-source-arc-dlg-panel) {
+  width: 100% !important;
+  max-width: 100% !important;
+  max-height: min(62vh, calc(var(--stg-mobile-vh) - 96px)) !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  padding: 16px !important;
+  font-size: 18px !important;
+  line-height: 1.65 !important;
+}
+
+/* Newer exports pin choices below a shrinking prose flex item. On phones,
+   scroll the whole panel instead: prose keeps its natural readable height,
+   and every choice remains reachable below it. Preserve native collapse. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-enc-text-panel {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-enc-text-panel > * { flex-shrink: 0 !important; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-enc-text-panel #MOONSHINE-source-enc-text,
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-enc-text-panel > .MOONSHINE-source-arc-dlg-text {
+  flex: 0 0 auto !important;
+  overflow: visible !important;
+  max-height: none !important;
+}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui :where(.MOONSHINE-source-enc-body, .MOONSHINE-source-enc-text, .MOONSHINE-source-arc-dlg-text, .MOONSHINE-source-arc-dlg-response) {
+  font-size: 18px !important;
+  line-height: 1.65 !important;
+}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui :where(.MOONSHINE-source-enc-choice, .MOONSHINE-source-arc-dlg-opt, .MOONSHINE-source-arc-dlg-leave) {
+  width: 100%;
+  min-height: 48px;
+  white-space: normal !important;
+  font-size: 16px !important;
+  line-height: 1.4 !important;
+}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stomach-scan {
+  top: calc(var(--stg-mobile-pad-top) + 54px) !important;
+  right: var(--stg-mobile-pad-r) !important;
+  width: 88px !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stomach-back-btn {
+  right: var(--stg-mobile-pad-r) !important;
+  bottom: var(--stg-mobile-pad-bottom) !important;
+  min-height: 44px;
+}
+

@@ -1,0 +1,61 @@
+/* Non-combat top HUD: keep every control inside the A35 safe width even
+   when the game's maximum allowed mobile scale (110%) is selected. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-ev-player-bar {
+  position: fixed !important;
+  top: var(--stg-mobile-pad-top) !important;
+  left: var(--stg-mobile-pad-x) !important;
+  right: var(--stg-mobile-pad-r) !important;
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  max-height: none !important;
+  padding: 7px 9px !important;
+  padding-bottom: 10px !important;
+  gap: 6px !important;
+  flex-wrap: nowrap !important;
+  justify-content: flex-start !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui :where(.MOONSHINE-source-ev-player-bar, #MOONSHINE-source-stg-root .MOONSHINE-source-header-right) > * {
+  flex: 0 0 auto !important;
+  min-width: max-content !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui :where(.MOONSHINE-source-ev-player-bar, #MOONSHINE-source-stg-root .MOONSHINE-source-header-right) :where(
+  button, span, .MOONSHINE-source-stg-stat-bars, .MOONSHINE-source-stg-fetish-stats, .MOONSHINE-source-stg-fetish-stat,
+  .MOONSHINE-source-stg-align-row, .MOONSHINE-source-stg-data-row, .MOONSHINE-source-combat-bar-hp-row
+) {
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui :where(.MOONSHINE-source-ev-player-bar, #MOONSHINE-source-stg-root .MOONSHINE-source-header-right) :where(
+  .MOONSHINE-source-stg-stat-bars, .MOONSHINE-source-stg-fetish-stats, .MOONSHINE-source-stg-align-row, .MOONSHINE-source-stg-data-row
+) {
+  flex: 0 0 auto !important;
+  width: max-content !important;
+  min-width: max-content !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui :where(.MOONSHINE-source-ev-player-bar, #MOONSHINE-source-stg-root .MOONSHINE-source-header-right) :where(
+  .MOONSHINE-source-stg-data-lbl, .MOONSHINE-source-stg-data-num, .MOONSHINE-source-hp-lbl, .MOONSHINE-source-hp-num, #MOONSHINE-source-ev-hp-num,
+  .MOONSHINE-source-stg-align-num, .MOONSHINE-source-stg-align-end, .MOONSHINE-source-stg-fetish-num
+) {
+  display: inline-block !important;
+  width: auto !important;
+  min-width: max-content !important;
+  flex-shrink: 0 !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-ev-hp-bar {
+  flex: 0 0 min(110px, 30vw) !important;
+  width: min(110px, 30vw) !important;
+  min-width: min(110px, 30vw) !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui :where(.MOONSHINE-source-ev-bar-btn, .MOONSHINE-source-ev-bar-icon-btn) {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 5px 8px !important;
+}
+

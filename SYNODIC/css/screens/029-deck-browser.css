@@ -1,0 +1,79 @@
+/* The deck browser borrows the Compendium cards and option controls. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-tiny-panel:has(.MOONSHINE-source-stg-mobile-deck-layer) {
+  border-color: #25182f;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-deck-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: rgba(0,0,0,.76);
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-deck-browser {
+  display: grid;
+  grid-template-rows: minmax(0,1fr) auto;
+  box-sizing: border-box;
+  width: calc(100% - clamp(14px, 3vw, 28px));
+  height: 89%;
+  align-self: end;
+  margin-bottom: clamp(9px, 1.7vw, 16px);
+  min-height: 0;
+  gap: 5px;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-deck-board.MOONSHINE-source-stg-mc-panel {
+  margin: 0;
+  min-height: 0;
+  padding: 4px;
+  border-radius: 22px;
+  background: linear-gradient(155deg, #332b3e, #2a2334);
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-deck-browser .MOONSHINE-source-stg-mc-scroll { background: #29262e; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-deck-browser .MOONSHINE-source-stg-mc-card-grid { gap: 24px 22px; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-deck-browser .MOONSHINE-source-stg-mc-tool {
+  width: clamp(35px, 10vw, 56px);
+  height: clamp(35px, 10vw, 56px);
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-deck-browser .MOONSHINE-source-stg-mc-tools { min-height: 44px; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-deck-counter {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  color: #aa92cf;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-deck-icon {
+  display: grid;
+  place-items: center;
+  width: clamp(31px, 7vw, 47px);
+  height: clamp(31px, 7vw, 47px);
+  font: 400 clamp(31px, 7vw, 47px)/1 var(--SYNODIC-font-emoji) !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-deck-icon svg { display: block; width: 100%; height: 100%; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-deck-total {
+  display: grid;
+  place-items: center;
+  min-width: clamp(70px, 30vw, 175px);
+  height: clamp(30px, 9vw, 50px);
+  border: 1.5px solid #aa92cf;
+  border-radius: 999px;
+  font: 600 clamp(20px, 5vw, 32px)/1 var(--SYNODIC-font-mono) !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-deck-close {
+  margin-top: 0;
+  background: #332b3e;
+  outline: none !important;
+  box-shadow: none;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-deck-close:focus-visible { border-color: #dfbaf7; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mc-modal.MOONSHINE-source-stg-mobile-deck-modal { z-index: 100050; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-deck-modal.MOONSHINE-source-stg-mc-modal--categories .MOONSHINE-source-stg-mc-dialog {
+  height: min(71vh, calc(var(--stg-mobile-vh) - 32px));
+  transform: translateY(5vh);
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-mobile-deck-modal .MOONSHINE-source-stg-mc-option-row {
+  min-height: clamp(36px, 10.5vw, 54px);
+  font-size: clamp(16px, 4.5vw, 23px);
+}
+

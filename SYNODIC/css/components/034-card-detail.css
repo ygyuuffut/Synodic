@@ -1,0 +1,208 @@
+/* Inspection uses the scrim's opacity alone. Keep the native callback clock. */
+#MOONSHINE-root [data-ms-class~="stg-card-popup-scrim"]:not([data-lunar-story-gain]) {
+  animation:stg-settings-fade-in .25s ease both !important;
+}
+#MOONSHINE-root [data-ms-class~="stg-card-popup-scrim"]:not([data-lunar-story-gain]):is([data-ms-class~="stg-card-popup-leaving"],[data-ms-class~="stg-card-removed-evaporating"]) {
+  animation:stg-settings-fade-out .4s ease both !important;
+}
+#MOONSHINE-root [data-ms-class~="stg-card-popup-scrim"]:not([data-lunar-story-gain]) [data-ms-class~="stg-card-popup-card"] {
+  /* Native card-in normally animates the face from opacity zero. */
+  animation:none !important;
+  transform:none !important;
+  opacity:1 !important;
+}
+/* Guide 013 for portrait previews and receipts. The native popup owns dismissal. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-card-popup-scrim.MOONSHINE-source-stg-md-scrim {
+  box-sizing: border-box;
+  gap: 0;
+  padding-block: max(12px, var(--ms-safe-top, env(safe-area-inset-top)))
+    max(12px, var(--ms-safe-bottom, env(safe-area-inset-bottom)));
+  padding-inline: max(12px, var(--ms-safe-left, env(safe-area-inset-left)))
+    max(12px, var(--ms-safe-right, env(safe-area-inset-right)));
+  background: rgb(0 0 0 / 75%);
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-md-scrim > :is(.MOONSHINE-source-stg-card-popup-label, .MOONSHINE-source-stg-card-popup-hint) {
+  display: none !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-md-scrim .MOONSHINE-source-stg-card-popup-card-wrap {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  --stg-md-quantity-size: clamp(28px, 9vw, 48px);
+  width: 100%;
+  min-height: 0;
+  max-height: 100%;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root .MOONSHINE-source-stg-card-popup-card.MOONSHINE-source-stg-md-card {
+  --stg-md-surface: #171320;
+  --stg-md-title-ink: #dfd6f5;
+  --stg-md-ink: #9f81e4;
+  --stg-md-quote-ink: #6839c6;
+  --stg-md-font-scale: var(--stg-prose-scale, 1);
+  box-sizing: border-box;
+  flex: 0 1 auto;
+  display: grid;
+  grid-template: minmax(36px, auto) minmax(0, 1fr) auto minmax(48px, 19%) / minmax(0, 1fr);
+  width: min(100%, clamp(216px, 70.833333vw, 328px)) !important;
+  max-width: 100% !important;
+  height: clamp(248px, calc(var(--stg-mobile-vh, 100dvh) * .4575), 460px);
+  min-height: 0;
+  max-height: 100%;
+  padding: 0 !important;
+  border: 2px solid var(--stg-md-accent, #7e57db) !important;
+  border-radius: 16px;
+  background: var(--stg-md-surface) !important;
+  box-shadow: none !important;
+  color: var(--stg-md-title-ink);
+  font-family: var(--SYNODIC-font-ui) !important;
+  pointer-events: auto !important;
+  overflow: hidden;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root .MOONSHINE-source-stg-md-card .MOONSHINE-source-stg-md-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 2px 12px 2px 9px;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root .MOONSHINE-source-stg-md-card .MOONSHINE-source-stg-md-cost {
+  flex: 0 0 auto;
+  color: #c0adeb;
+  font: 700 calc(25px * var(--stg-md-font-scale))/1 var(--SYNODIC-font-ui) !important;
+  font-variant-numeric: tabular-nums;
+  /* Match the outlined master's heavy figures with the embedded UI face. */
+  -webkit-text-stroke: .045em currentColor;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root .MOONSHINE-source-stg-md-card .MOONSHINE-source-stg-md-cost--negative {
+  color: #e05252;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root .MOONSHINE-source-stg-md-card .MOONSHINE-source-stg-md-cost--zero {
+  color: #737373;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root .MOONSHINE-source-stg-md-card .MOONSHINE-source-stg-md-uses {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  color: var(--stg-md-ink);
+  font: 400 calc(19px * var(--stg-md-font-scale))/1 var(--SYNODIC-font-ui) !important;
+  white-space: nowrap;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root .MOONSHINE-source-stg-md-card .MOONSHINE-source-card-art {
+  position: relative;
+  box-sizing: border-box;
+  container-type: size;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0;
+  max-height: none !important;
+  margin: 0 !important;
+  border: 0;
+  border-radius: 0;
+  background: #292929;
+  overflow: hidden;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root .MOONSHINE-source-stg-md-card .MOONSHINE-source-card-art img {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root .MOONSHINE-source-stg-md-card .MOONSHINE-source-card-art img.MOONSHINE-source-stg-md-art-trimmed {
+  --stg-md-art-fit-width: max(calc(100cqw / var(--stg-md-visible-width)),
+    calc(100cqh * var(--stg-md-image-ratio) / var(--stg-md-visible-height)));
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: var(--stg-md-art-fit-width) !important;
+  height: calc(var(--stg-md-art-fit-width) / var(--stg-md-image-ratio)) !important;
+  max-width: none !important;
+  max-height: none !important;
+  transform: translate(var(--stg-md-art-image-left), var(--stg-md-art-image-top));
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root .MOONSHINE-source-stg-md-card .MOONSHINE-source-stg-md-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 31px;
+  padding: 2px 8px;
+  text-align: center;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root .MOONSHINE-source-stg-md-card .MOONSHINE-source-card-name {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: var(--stg-md-title-ink) !important;
+  font: 400 calc(19px * var(--stg-md-font-scale))/1.05 var(--SYNODIC-font-ui) !important;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root .MOONSHINE-source-stg-md-card .MOONSHINE-source-card-type-tag {
+  width: 100%;
+  margin: 0 !important;
+  color: #c0adeb !important;
+  font: 400 calc(9.5px * var(--stg-md-font-scale))/1.1 var(--SYNODIC-font-ui) !important;
+  letter-spacing: 0 !important;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root .MOONSHINE-source-stg-md-card .MOONSHINE-source-card-subtype {
+  color: inherit;
+  font: inherit !important;
+  opacity: 1;
+  letter-spacing: 0;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root .MOONSHINE-source-stg-md-card .MOONSHINE-source-stg-md-details {
+  min-width: 0;
+  min-height: 0;
+  padding: 2px 9px 8px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root .MOONSHINE-source-stg-md-card .MOONSHINE-source-card-desc {
+  min-height: 0 !important;
+  margin: 0;
+  color: var(--stg-md-ink) !important;
+  font: 400 calc(12.5px * var(--stg-md-font-scale))/1.1 var(--SYNODIC-font-ui) !important;
+  overflow-wrap: anywhere;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root .MOONSHINE-source-stg-md-card .MOONSHINE-source-card-desc :is(strong, b) {
+  font-weight: 700;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root .MOONSHINE-source-stg-md-card .MOONSHINE-source-stg-card-popup-flavor {
+  margin: 2px 0 0;
+  padding: 0;
+  border: 0;
+  color: var(--stg-md-quote-ink);
+  font: italic 400 calc(9.5px * var(--stg-md-font-scale))/1.2 var(--SYNODIC-font-ui) !important;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root .MOONSHINE-source-stg-md-card .MOONSHINE-source-stg-flavor-cite {
+  display: block;
+  margin-top: 2px;
+  color: inherit;
+  font: inherit !important;
+  text-align: end;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-md-scrim .MOONSHINE-source-stg-card-popup-card-wrap > .MOONSHINE-source-stg-card-popup-mult {
+  position: static !important;
+  inset: auto !important;
+  flex: 0 0 auto;
+  align-self: center;
+  margin: 0;
+  color: #dcd0ed !important;
+  text-shadow: none !important;
+  font: 800 var(--stg-md-quantity-size)/1 var(--SYNODIC-font-mono) !important;
+  letter-spacing: 0;
+  text-align: center;
+  white-space: nowrap;
+}

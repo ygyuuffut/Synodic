@@ -8,9 +8,12 @@ THEIA and its JSZip dependency are separate installer distributions, not Core de
 Embedded font subsets and editable upstream font sources:
 - JetBrains Mono: SIL Open Font License 1.1
 - Noto Sans, Noto Emoji, Noto Sans Symbols, Noto Sans Symbols 2: SIL Open Font License 1.1
-Material Symbols SVG map icons and upstream symbol notice: Apache License 2.0.
+- Google Sans Flex homepage subset (SYNODIC Menu): SIL Open Font License 1.1.
+  The upstream notice is in assets/fonts/Google-Sans-Flex-LICENSE.txt.
+Material Symbols SVG map icons, the Mods launcher and upstream symbol notice: Apache License 2.0.
 Subset font family names use SYNODIC / MOONSHINE names; upstream notices are retained.
-Source URLs and bytes are recorded in assets/icons/map/manifest.json and the font registry.
+The map manifest records the MSD Lavender source hash, sample IDs and viewBoxes.
+The font registry records the bundled font resources.
 
 The original notice and complete license texts follow unchanged:
 

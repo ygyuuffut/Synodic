@@ -3,7 +3,7 @@
   'use strict';
   var catalog=Object.freeze({
     pill:{shape:'pill'},symbol:{font:'emoji'},number:{font:'mono'},
-    button:{selector:'button',states:['disabled','selected'],shape:'pill'},
+    button:{selector:'button',states:['default','hover','pressed','disabled','selected'],shape:'pill',shapes:['pill','round'],sizes:['compact','regular','large','xlarge'],styles:['solid','translucent','outline']},
     slider:{selector:'input[type=range]',states:['disabled'],shape:'track'},
     checkbox:{selector:'input[type=checkbox]',states:['disabled','checked']},
     panel:{variants:['settings','catalog','information','save','story','confirmation','scan']},
@@ -36,6 +36,37 @@
     if(/quit|danger/.test(c) || node.attrs['data-ig']==='quit')return 'danger';
     return 'standard';
   }
+  // Presentation metadata only. No listeners, measurements or game commands.
+  function buttonSkin(el,options){
+    if(options===false)return el;options=options||{};
+    var values={'data-ms-button':options.style||'outline','data-ms-button-size':options.size||'large','data-ms-button-shape':options.shape||'pill','data-ms-button-tone':options.tone||(options.color?'custom':'lavender')};
+    if(options.appearance==='panel')values['data-ms-button-appearance']='panel';
+    Object.keys(values).forEach(function(key){if(el.getAttribute(key)!==values[key])el.setAttribute(key,values[key]);});
+    var color=options.color||(window.MOONSHINE_THEME&&MOONSHINE_THEME.familyColors[options.tone]);
+    if(color&&el.style.getPropertyValue('--ms-button-accent')!==color)el.style.setProperty('--ms-button-accent',color);
+    return el;
+  }
+  function projectedButton(node){
+    if(node.tag!=='button')return null;var a=node.attrs,c=a['data-ms-class']||'',role=a['data-stg-mobile-menu-role'];
+    if(/\bstg-mobile-age-action\b/.test(c))return {style:/\bstg-consent-btn-accept\b/.test(c)?'solid':'translucent',size:'regular',shape:'pill',tone:'danger'};
+    if(/\bstg-mobile-credits-close\b/.test(c))return {style:'translucent',size:'regular',shape:'pill',tone:'lavender'};
+    if(a['data-ms-button']!=null||a['data-ms-guide-control']!=null)return null;
+    if(/\bstg-ms-back\b|\bstg-ms-page-action\b/.test(c))return {style:a['data-ms-action']==='factory'?'solid':'translucent',size:'regular',shape:'pill',tone:/danger/.test(c)?'danger':'lavender'};
+    if(a['data-ms-dropdown-trigger']!=null||a['data-ms-dropdown-option']!=null||/\bstg-ms-(?:tab|switch|header-action|disclosure|scene-entry)\b/.test(c))return null;
+    // Cards, tabs, segmented choices and accordion heads keep their own shape.
+    if(node.cardThumbnail||a['data-choice']!=null||a['data-tab']!=null||a['data-mc-sort']!=null||a['data-mc-switch']!=null||/\bstg-consent-btn\b|\bstg-ms-segment\b|\bstg-msave-(toggle|rename|delete)\b|\bstg-mc-(card|upgrade)\b|\bcharsel-(card|dot)\b|\bcard\b/.test(c))return null;
+    var result={style:'outline',size:'large',shape:'pill',tone:'lavender'};
+    if(/menu-btn/.test(c)){result.style='translucent';if(role==='quit')result.tone='danger';}
+    if(/quit|danger/.test(c)||a['data-ig']==='quit')result.tone='danger';
+    if(/stg-fs-yes|stg-consent-btn-accept/.test(c))result.style='solid';
+    if(/stg-fs-|stg-consent-btn|stg-mobile-confirm-actions/.test(c))result.size='large';
+    if(/arrow|nav-symbol|top-hud-info/.test(c)||/^(prev|next|scale-up|scale-down)$/.test(a['data-ig']||a['data-ms-action']||'')){result.shape='round';result.size='regular';}
+    if(/\bstg-mc-tool\b/.test(c)||/^(prev|next)$/.test(a['data-mc-action']||'')){result.shape='round';result.size='regular';result.style='translucent';if(/stg-mc-tool--unlock/.test(c))result.tone='danger';}
+    if(a['data-ms-action']==='scale-auto'){result.size='regular';result.style='translucent';}
+    if(/\bstg-ms-action\b|\bstg-mc-back\b|\bstg-ms-back\b/.test(c))result.style='translucent';
+    if(a['data-mc-all']!=null||a['data-mc-none']!=null||/\bstg-mc-done\b/.test(c)){result.size='regular';result.style='translucent';}
+    return result;
+  }
   function element(node){
     if(node.tag==='#text')return document.createTextNode(node.text);
     var el=node.svg?document.createElementNS('http://www.w3.org/2000/svg',node.tag):document.createElement(node.tag);if(node.tag==='img'){el.loading='lazy';el.decoding='async';el.addEventListener('load',function(){if(window.MOONSHINE_GEOMETRY)MOONSHINE_GEOMETRY.mark(MOONSHINE_GEOMETRY.owner(el),'image-ready');});}return el;
@@ -57,9 +88,11 @@
       cursor=el.nextSibling;
       if(node.tag==='#text'){if(el._moonshineSourceText!==node.text){if(el.nodeValue!==node.text)el.nodeValue=node.text;if(window.MOONSHINE_GEOMETRY&&(!parent.hasAttribute('data-stg-hud-value')||String(el._moonshineSourceText||'').replace('-','').length>=3||String(node.text).replace('-','').length>=3))MOONSHINE_GEOMETRY.mark(MOONSHINE_GEOMETRY.owner(el),'content');}el._moonshineSourceText=node.text;return;}
       var attrs=Object.assign({},node.attrs,{'data-ms-key':node.key,'data-ms-component':kind(node),'data-ms-variant':variant(node)});
+      var skin=projectedButton(node);if(skin){attrs['data-ms-button']=skin.style;attrs['data-ms-button-size']=skin.size;attrs['data-ms-button-shape']=skin.shape;attrs['data-ms-button-tone']=skin.tone;}
       // Modal semantics belong to our presentation, even when the source omitted them.
-      if(/^(?:stg-confirm-modal|stg-prompt-modal|stg-slot-picker|stg-fs-prompt|stg-consent-overlay|stg-compendium|stg-credits|stg-dev-menu)$/.test(attrs['data-ms-id']||'')||/(?:^|\s)lab-overlay(?:\s|$)/.test(attrs['data-ms-class']||'')){
-        attrs.role='dialog';attrs['aria-modal']='true';
+      var inlineDeveloper=/\bstg-ms-dev-inline\b/.test(attrs['data-ms-class']||'');
+      if(!inlineDeveloper&&(/^(?:stg-confirm-modal|stg-prompt-modal|stg-slot-picker|stg-fs-prompt|stg-consent-overlay|stg-compendium|stg-credits|stg-dev-menu)$/.test(attrs['data-ms-id']||'')||/(?:^|\s)lab-overlay(?:\s|$)/.test(attrs['data-ms-class']||''))){
+        attrs.role=attrs.role||'dialog';attrs['aria-modal']='true';
       }
       attrs.class='MOONSHINE-'+kind(node);
       // HUD abbreviations and glyphs (including i and HP) are UI notation,
@@ -95,7 +128,7 @@
     corrections.forEach(function(write){write();});
     var writes=[],boxes=new WeakMap(),viewport=LUNAR.api.moonshine.viewport();
     function box(el){var b=boxes.get(el);if(!b){var r=el.getBoundingClientRect();b={width:r.width,height:r.height,offsetWidth:el.offsetWidth,clientWidth:el.clientWidth};boxes.set(el,b);}return b;}
-    if(viewport)all('[data-ms-id="stg-mobile-cg-viewer"],[data-ms-id="stg-atk-overlay"],[data-ms-id="stg-mobile-ingame-options"],[data-ms-id="stg-slot-picker"],[data-ms-id="stg-compendium"],[data-ms-id="stg-confirm-modal"],[data-ms-id="stg-fs-prompt"],[data-ms-id="stg-consent-overlay"],[data-ms-class~="lab-overlay"]').forEach(function(el){
+    if(viewport)all('[data-ms-id="stg-atk-overlay"],[data-ms-id="stg-mobile-ingame-options"],[data-ms-id="stg-slot-picker"],[data-ms-id="stg-compendium"],[data-ms-id="stg-confirm-modal"],[data-ms-id="stg-fs-prompt"],[data-ms-id="stg-consent-overlay"],[data-ms-class~="lab-overlay"]').forEach(function(el){
       var r=box(el),scale=r.offsetWidth?r.width/r.offsetWidth:1;if(!r.width)return;
       if(Math.abs(r.width-viewport.width)>.5)writes.push(function(){el.style.setProperty('width',(viewport.width/scale)+'px','important');});
       if(Math.abs(r.height-viewport.height)>.5)writes.push(function(){el.style.setProperty('height',(viewport.height/scale)+'px','important');el.style.setProperty('max-height',(viewport.height/scale)+'px','important');});
@@ -108,7 +141,7 @@
     });
     writes.forEach(function(write){write();});
   }
-  window.MOONSHINE_COMPONENTS={catalog:catalog,patch:patch,fit:fit,
+  window.MOONSHINE_COMPONENTS={catalog:catalog,patch:patch,fit:fit,button:buttonSkin,
     // Caller has proved an unchanged canonical prefix. Append only the new
     // blocks; existing translator/prose wrappers are not reconciliation input.
     append:function(parent,added,children){var writes=[];LUNAR.api.moonshine.logger.scope('MOONSHINE.runtime').debug('DOM_PATCH',{kind:'append',roots:added.length});patch(parent,added,writes,true);parent._moonshineChildrenSource=JSON.stringify(children);writes.forEach(function(write){write();});},
@@ -123,6 +156,7 @@
       if(options.disabled)el.disabled=true;
       if(options.selected)el.dataset.msSelected='true';
       Object.entries(options.theme||{}).forEach(function(pair){el.style.setProperty('--ms-'+pair[0],pair[1]);});
+      if(type==='button')buttonSkin(el,options.button===false?false:Object.assign({},options.button,{color:options.button&&options.button.color||options.theme&&options.theme.color}));
       return el;
     }
   };

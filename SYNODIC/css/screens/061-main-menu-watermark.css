@@ -1,0 +1,14 @@
+/* The owned overlay must paint above the main root (2147483646), like Mods.
+   Configuration is applied to a stable text node outside compatibility roots. */
+#MOONSHINE-main-menu-watermark {position:fixed;left:0;top:0;z-index:2147483647;display:flex;box-sizing:border-box;pointer-events:none;overflow:hidden;padding:max(4px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));}
+#MOONSHINE-main-menu-watermark[hidden] {display:none;}
+#MOONSHINE-main-menu-watermark[data-position="bottom left"] {align-items:flex-end;justify-content:flex-start;padding-left:env(safe-area-inset-left);padding-bottom:env(safe-area-inset-bottom);padding-right:max(70px,calc(env(safe-area-inset-right) + 55px));}
+#MOONSHINE-main-menu-watermark[data-position="bottom right"] {align-items:flex-end;justify-content:flex-end;}
+#MOONSHINE-main-menu-watermark[data-position="top left"] {align-items:flex-start;justify-content:flex-start;}
+#MOONSHINE-main-menu-watermark[data-position="top right"] {align-items:flex-start;justify-content:flex-end;}
+#MOONSHINE-main-menu-watermark .MOONSHINE-main-menu-watermark-text {color:#7e57db;font-size:min(var(--ms-watermark-size),11.85vw);line-height:1;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap;}
+.MOONSHINE-main-menu-watermark-accent {color:#f0db75;}
+.MOONSHINE-main-menu-watermark-version {font-size:.75em;}
+/* Owned foreground windows suppress the menu ornament without observers or layout reads. */
+body:has(#MOONSHINE-root :is(:is([role="dialog"],[role="alertdialog"]):not([hidden]),[data-ms-class~="stg-mobile-settings-ui"]),#MOONSHINE-root[inert],.MOONSHINE-mods-panel) #MOONSHINE-main-menu-watermark {display:none;}
+

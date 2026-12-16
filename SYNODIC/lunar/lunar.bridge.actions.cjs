@@ -103,6 +103,12 @@
   callbacks.clear();
   var items=list.map(function(button){
    if(!buttons.has(button))buttons.set(button,'action-'+(++sequence));var id=buttons.get(button),value=content(button),label=value.label,category=value.category;
+   if(root.id==='stg-rest-root'&&button.matches('.rest-opt')&&/^Meditate\s+Shift a card\b/i.test(label)||
+      root.id==='stg-encounter-root'&&button.matches('.enc-choice-shift')){
+    value=Object.assign({},value,{category:category='alignment'});
+    // The encounter hides its choices before the picker opens.
+    context.alignmentLabel=label;
+   }
    var disabled=gated(root,group,button)||!!button.disabled;
    callbacks.set(id,{node:button,root:root,label:label,category:category});
    return Object.assign({id:id,disabled:disabled},value);
@@ -142,6 +148,13 @@
     }
    });
   }
+  var alignment=(root.id==='stg-rest-root'||root.id==='stg-encounter-root')&&L.bridge.cardPanel.alignmentReceipt();
+  if(alignment){
+   var alignmentRow=items.find(function(item){return item.category==='alignment';}),review=alignmentRow?alignmentRow.id:alignment+':review';
+   items=[{id:review,label:context.alignmentLabel||'Change Alignment',category:'alignment',complete:true,disabled:false},
+    {id:alignment+':continue',label:'Continue',category:'continue',disabled:false}];
+   callbacks.clear();callbacks.set(review,{root:root,alignment:alignment});callbacks.set(alignment+':continue',{root:root,alignment:alignment,proceed:true});
+  }
   var upgraded=group&&Object.assign({},group,{offers:group.offers.map(function(offer){return Object.assign({},offer,{affordable:offer.requirement?Number(((window._STG||{}).player||{})[offer.requirement.currency]||0)>=offer.requirement.required:offer.price<=Number(((window._STG||{}).player||{}).data||0)});})});
   var shell=root.id==='stg-upgrade-root';
   var narrative=shell?{speaker:(root.querySelector('.upgrade-merlin-name,.arc-dlg-name')||{}).textContent||'Story',html:root.id==='stg-upgrade-root'?String(window._stgMerlinLine||''):(text||{}).innerHTML||''}:null;
@@ -168,7 +181,15 @@
  }
  function install(){
   var go=window.stgGoTo;
-  if(typeof go==='function'&&!go._lunarActions){var wrapped=function(destination){if(pending&&pending.scope!==B.getScope())pending=null;if(pending&&STG_DISPLAY_CONFIG.detectMode()==='mobile'&&active()===pending.root){finish(destination);return;}return go.apply(this,arguments);};Object.assign(wrapped,go);wrapped._lunarActions=true;window.stgGoTo=wrapped;}
+  if(typeof go==='function'&&!go._lunarActions){var wrapped=function(destination){
+   if(pending&&pending.scope!==B.getScope())pending=null;
+   if(STG_DISPLAY_CONFIG.detectMode()==='mobile'){
+    if(pending&&active()===pending.root){finish(destination);return;}
+    var receiver=this,args=arguments;
+    if(L.bridge.cardPanel.deferAlignmentExit(destination,function(){go.apply(receiver,args);}))return;
+   }
+   return go.apply(this,arguments);
+  };Object.assign(wrapped,go);wrapped._lunarActions=true;window.stgGoTo=wrapped;}
  }
  function confirm(groupId){
   var model=read(),group=model&&model.upgrade,root=active();
@@ -193,10 +214,30 @@
  }
  function inspect(groupId,offerId){var model=read(),group=model&&model.upgrade;if(!group||group.id!==groupId||group.kind!=='rest'||group.pending)return false;var offer=group.offers.find(function(o){return o.id===offerId;}),pick=offer&&(window._stgMeditatePicks||[])[offer.nativeIndex];if(!pick||offer.id!==pick.key+':'+offer.nativeIndex)return false;logInspect(groupId,offerId);return L.bridge.cards.inspect((window.STG_CARD_TEMPLATES||{})[pick.key]);}
  function logInspect(groupId,offerId){L.logger.scope('LUNAR.actions').info('CARD_INSPECT',{group:groupId,offer:offerId});}
+ // The final paragraph and the delayed, single Continue gate are one player
+ // intent. STG owns the cutaway, the gate's timing and its actual destination.
+ function followCinematicContinue(root,button){
+  if(root.id!=='stg-defeat-cine'||!button.matches('button.enc-page-continue')||!root.isConnected)return;
+  var panel=root.querySelector('#enc-text-panel'),menu=root.querySelector('#cine-menu'),gate=menu&&menu.querySelector('#cine-coming-soon');
+  if(!panel||panel.style.opacity!=='0'||!gate)return;
+  var scope=B.getScope(),stop=L.bridge.port.subscribe(function(){
+   // A new paragraph cancels the old intent even on the same cinematic root.
+   if(scope!==B.getScope()||root!==active()||!root.contains(panel)||!root.contains(menu)||!menu.contains(gate)||
+      panel.style.opacity!=='0'||panel.querySelector('button')||STG_DISPLAY_CONFIG.detectMode()!=='mobile'||
+      L.recovery&&L.recovery.blocked()){stop();return;}
+   if(menu.style.opacity!=='1'||L.assets&&L.assets.locked()||L.bridge.pause.active())return;
+   stop();
+   var model=read(),id=buttons.get(gate);
+   if(model&&model.items.length===1&&model.items[0].id===id)execute(id);
+  });
+ }
  function execute(id){
   if(/^story-choice-/.test(id))return !document.querySelector('#stg-defeat-cine,#stg-run-stats,#stg-tease,#stg-demo-end')&&L.bridge.storyChoices.execute(id);
   var model=read(),item=model&&model.items.find(function(v){return v.id===id;}),callback=callbacks.get(id);
   if(model&&model.scan){if(id===model.scan.id+':continue')return L.bridge.scan.proceed(model.scan.id);return false;}
+  if(model&&model.ready&&item&&!item.disabled&&callback&&callback.root===active()&&callback.alignment){
+   return callback.proceed?L.bridge.cardPanel.continueAlignment(callback.alignment):L.bridge.cardPanel.openAlignmentReceipt(callback.alignment);
+  }
   if(!model||!model.ready||!item||item.disabled||!callback||callback.root!==active()||!callback.root.isConnected||(!callback.entryRole&&!callback.node.isConnected))return false;
   L.logger.scope('LUNAR.actions').info('COMMAND_SENT',{action:'execute',id:id});
   var group=model.upgrade;
@@ -215,7 +256,7 @@
     var name=callback.node.matches('.arc-dlg-opt-explore')?'stgLabExploreArcBody':callback.node.matches('.arc-dlg-opt-stinky')?'stgArcStinkyBlessing':callback.node.matches('.arc-dlg-opt-grace')?'stgArcTranquilBlessing':null;
     if(name)return L.bridge.native.call(name);
    }
-   try{callback.node.click();L.logger.scope('LUNAR.actions').info('COMMAND_RESULT',{action:'execute',id:id,phase:'dispatched'});return notify();}catch(error){L.logger.scope('LUNAR.actions').error('COMMAND_RESULT',error,{action:'execute',id:id});throw error;}
+   try{callback.node.click();followCinematicContinue(callback.root,callback.node);L.logger.scope('LUNAR.actions').info('COMMAND_RESULT',{action:'execute',id:id,phase:'dispatched'});return notify();}catch(error){L.logger.scope('LUNAR.actions').error('COMMAND_RESULT',error,{action:'execute',id:id});throw error;}
   });
  }
  L.bridge.actions={flags:function(keys){var wanted=new Set(keys||[]),flags=[];callbacks.forEach(function(c,id){if(c.node&&c.node.isConnected&&wanted.has(L.bridge.native.key(c.node)))flags.push({id:id,disabled:!!(c.locked||c.node.disabled)});});return flags;},inspect:inspect,state:function(groupId){var group=B.actions.group(groupId);if(!group)return null;var balance=Number(((window._STG||{}).player||{}).data)||0;group.offers=group.offers.map(function(o){return Object.assign({},o,{affordable:o.requirement?Number(((window._STG||{}).player||{})[o.requirement.currency]||0)>=o.requirement.required:o.price<=balance});});return group;},read:read,select:select,confirm:confirm,execute:execute,install:install};

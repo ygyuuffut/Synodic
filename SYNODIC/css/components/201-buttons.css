@@ -1,0 +1,117 @@
+/* Affinity LAVENDER button specification. Existing slots keep their order;
+   this opt-in component follows the accepted runtime compatibility layout. */
+[data-ms-button] {
+  --ms-button-height:40px;--ms-button-width:120px;--ms-button-font:13.333333px;
+  --ms-button-label-scale:var(--stg-prose-scale,1);
+  --ms-button-inline-size:var(--ms-button-layout-width,max-content);
+  --ms-button-padding-inline:16px;
+  /* Noto Sans baseline .388em -> the updated SVG's center + .260em. */
+  --ms-button-text-lift:.128em;
+  --ms-button-stroke-x:1.175px;--ms-button-stroke-y:.783333px;
+  --ms-button-solid-default:#573894;--ms-button-solid-hover:#6839c6;--ms-button-solid-pressed:#7e57db;
+  --ms-button-solid-text:#c0adeb;--ms-button-solid-icon:#9f81e4;
+  --ms-button-line-default:#573894;--ms-button-line-hover:#7e57db;--ms-button-line-pressed:#9f81e4;
+  --ms-button-text-default:#7e57db;--ms-button-text-hover:#9f81e4;--ms-button-text-pressed:#9f81e4;
+  --ms-button-ink:var(--ms-button-text-default);--ms-button-line:var(--ms-button-line-default);--ms-button-solid:var(--ms-button-solid-default);
+  --ms-button-on-solid:var(--ms-button-solid-text);--ms-button-fill:transparent;--ms-button-border:var(--ms-button-line);
+}
+:is([data-ms-button],#MOONSHINE-root#MOONSHINE-root#MOONSHINE-root [data-ms-button]) {
+  position:relative;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  inline-size:var(--ms-button-inline-size) !important;min-inline-size:var(--ms-button-width) !important;max-inline-size:100%;
+  block-size:auto !important;min-block-size:var(--ms-button-height) !important;max-block-size:none !important;flex:none;
+  padding:calc(var(--ms-button-height) / 6 - var(--ms-button-text-lift)) var(--ms-button-padding-inline) calc(var(--ms-button-height) / 6 + var(--ms-button-text-lift)) !important;
+  border:0 !important;border-radius:999px !important;background:var(--ms-button-fill) !important;
+  color:var(--ms-button-ink) !important;opacity:1 !important;box-shadow:none !important;text-shadow:none !important;
+  font:400 calc(var(--ms-button-font) * var(--ms-button-label-scale))/1.2 var(--SYNODIC-font-ui) !important;letter-spacing:0 !important;
+  text-align:center;white-space:normal;overflow-wrap:anywhere;text-transform:none;cursor:pointer;touch-action:manipulation;
+  transform:none !important;transition:none !important;
+}
+:is([data-ms-button],#MOONSHINE-root#MOONSHINE-root#MOONSHINE-root [data-ms-button])::before {
+  content:"";position:absolute;inset:calc(var(--ms-button-stroke-y) / -2) calc(var(--ms-button-stroke-x) / -2);
+  border-style:solid;border-width:var(--ms-button-stroke-y) var(--ms-button-stroke-x);border-color:var(--ms-button-border);
+  border-radius:inherit;pointer-events:none;box-sizing:border-box;
+}
+:is([data-ms-button],#MOONSHINE-root#MOONSHINE-root#MOONSHINE-root [data-ms-button])[hidden] {display:none !important;}
+[data-ms-button-size="compact"] {--ms-button-height:24px;--ms-button-width:60px;--ms-button-font:8px;--ms-button-stroke-x:1.1px;--ms-button-stroke-y:.88px;--ms-button-inline-size:var(--ms-button-width);}
+[data-ms-button-size="regular"] {--ms-button-height:32px;--ms-button-width:88px;--ms-button-font:10.666667px;--ms-button-stroke-x:1.136667px;--ms-button-stroke-y:.826667px;}
+[data-ms-button-size="xlarge"] {--ms-button-height:48px;--ms-button-width:144px;--ms-button-font:16px;--ms-button-stroke-x:1.17px;--ms-button-stroke-y:.78px;--ms-button-inline-size:var(--ms-button-width);}
+/* Palette changes contain colors only; geometry and state machinery are shared.
+   Family accents come from the unchanged MOONSHINE_THEME.familyColors. */
+[data-ms-button-tone]:not([data-ms-button-tone="lavender"]) {
+  --ms-button-solid-default:var(--ms-button-accent);--ms-button-solid-hover:color-mix(in srgb,var(--ms-button-accent) 88%,white);
+  --ms-button-solid-pressed:color-mix(in srgb,var(--ms-button-accent) 76%,white);--ms-button-solid-text:#171320;--ms-button-solid-icon:#171320;
+  --ms-button-line-default:var(--ms-button-accent);--ms-button-line-hover:color-mix(in srgb,var(--ms-button-accent) 88%,white);
+  --ms-button-line-pressed:color-mix(in srgb,var(--ms-button-accent) 76%,white);
+  --ms-button-text-default:var(--ms-button-accent);--ms-button-text-hover:var(--ms-button-line-hover);--ms-button-text-pressed:var(--ms-button-line-pressed);
+}
+[data-ms-button-tone="danger"] {--ms-button-accent:#ff646b;}
+[data-ms-button-tone="menu-primary"] {--ms-button-accent:#f3a4d5;}
+[data-ms-button-tone="status"] {--ms-button-accent:#4fbd5e;}
+[data-ms-button-tone="status"][data-status="disabled"],[data-ms-button-tone="status"][data-status="outdated"] {--ms-button-accent:#b63434;}
+[data-ms-button="solid"] {--ms-button-fill:var(--ms-button-solid);--ms-button-ink:var(--ms-button-on-solid);--ms-button-border:transparent;}
+[data-ms-button="translucent"] {--ms-button-fill:color-mix(in srgb,var(--ms-button-translucent-tone,var(--ms-button-line)) 20%,transparent);}
+/* Guide 018 sets the Regular panel label baseline 2.77px below the plate centre. */
+[data-ms-button-appearance="panel"] {
+  --ms-button-text-lift:.077em;
+  --ms-button-text-default:#c0adeb;--ms-button-text-hover:#c0adeb;--ms-button-text-pressed:#dfd6f5;
+  --ms-button-solid-pressed-text:#dfd6f5;
+  --ms-button-disabled-text:#737373;--ms-button-disabled-line:#404040;
+}
+[data-ms-button-appearance="panel"][data-ms-button-tone="danger"] {
+  --ms-button-accent:#cc3333;
+  --ms-button-line-default:#732626;
+  --ms-button-line-hover:color-mix(in srgb,var(--ms-button-line-default) 88%,white);
+  --ms-button-line-pressed:color-mix(in srgb,var(--ms-button-line-default) 76%,white);
+  --ms-button-translucent-tone:var(--ms-button-solid);
+  --ms-button-text-default:#fccfcf;--ms-button-text-hover:#ffe1e1;--ms-button-text-pressed:#ffe1e1;
+  --ms-button-solid-text:#fccfcf;--ms-button-solid-pressed-text:#ffe1e1;
+}
+[data-ms-button-shape="round"] {
+  --ms-button-width:var(--ms-button-height);--ms-button-font:calc(var(--ms-button-height) * .666667);
+  --ms-button-label-scale:1;
+  --ms-button-stroke-x:1px;--ms-button-stroke-y:1px;--ms-button-line-hover:#6839c6;--ms-button-line-pressed:#7e57db;
+  --ms-button-text-pressed:#c0adeb;--ms-button-on-solid:var(--ms-button-solid-icon);
+}
+:is([data-ms-button],#MOONSHINE-root#MOONSHINE-root#MOONSHINE-root [data-ms-button])[data-ms-button-shape="round"] {
+  inline-size:var(--ms-button-height) !important;block-size:var(--ms-button-height) !important;min-inline-size:var(--ms-button-height) !important;
+  padding:0 !important;flex:none;aspect-ratio:1;
+}
+[data-ms-button-shape="round"][data-ms-button-tone]:not([data-ms-button-tone="lavender"]) {--ms-button-line-hover:color-mix(in srgb,var(--ms-button-accent) 88%,white);--ms-button-line-pressed:color-mix(in srgb,var(--ms-button-accent) 76%,white);--ms-button-text-pressed:var(--ms-button-line-pressed);}
+[data-ms-button-shape="round"]>.MOONSHINE-actions-symbol {flex:none;inline-size:100%;block-size:100%;}
+/* Ink adjustments are local to the surfaces that need them. Source accents
+   and ordinary outline hues stay intact; no family palette is replaced. */
+[data-ms-button="translucent"][data-ms-button-shape]:is([data-ms-button-tone="Chaos"],[data-ms-button-tone="Harmony"],[data-ms-button-tone="Instinct"],[data-ms-button-tone="status"]) {--ms-button-text-default:color-mix(in srgb,var(--ms-button-accent) 92%,white);}
+[data-ms-button="translucent"][data-ms-button-shape]:is([data-ms-button-tone="Worship"],[data-ms-button-tone="Item"],[data-ms-button-tone="Condition"],[data-ms-button-tone="danger"]):where(:not([data-ms-button-appearance="panel"])) {
+  --ms-button-text-default:color-mix(in srgb,var(--ms-button-accent) 75%,white);
+  --ms-button-text-hover:color-mix(in srgb,var(--ms-button-accent) 65%,white);
+  --ms-button-text-pressed:color-mix(in srgb,var(--ms-button-accent) 55%,white);
+}
+[data-ms-button="outline"][data-ms-button-tone="Worship"] {--ms-button-text-default:color-mix(in srgb,var(--ms-button-accent) 97%,white);}
+[data-ms-button-tone="status"][data-ms-button-shape]:is([data-status="disabled"],[data-status="outdated"]) {
+  --ms-button-line-default:color-mix(in srgb,var(--ms-button-accent) 80%,white);
+  --ms-button-line-hover:color-mix(in srgb,var(--ms-button-accent) 70%,white);
+  --ms-button-line-pressed:color-mix(in srgb,var(--ms-button-accent) 60%,white);
+  --ms-button-text-default:color-mix(in srgb,var(--ms-button-accent) 50%,white);
+  --ms-button-text-hover:color-mix(in srgb,var(--ms-button-accent) 40%,white);
+  --ms-button-text-pressed:color-mix(in srgb,var(--ms-button-accent) 30%,white);
+  --ms-button-solid-default:color-mix(in srgb,var(--ms-button-accent) 80%,#171320);
+  --ms-button-solid-hover:color-mix(in srgb,var(--ms-button-accent) 90%,#171320);
+  --ms-button-solid-pressed:var(--ms-button-accent);--ms-button-solid-text:white;--ms-button-solid-icon:white;
+}
+@media(hover:hover) {
+  [data-ms-button]:enabled:hover {--ms-button-ink:var(--ms-button-text-hover);--ms-button-line:var(--ms-button-line-hover);--ms-button-solid:var(--ms-button-solid-hover);}
+  [data-ms-button="solid"]:enabled:hover {--ms-button-ink:var(--ms-button-on-solid);}
+}
+[data-ms-button]:is([data-ms-selected="true"],[data-ms-class~="is-active"]):enabled {--ms-button-solid:var(--ms-button-solid-pressed);--ms-button-fill:var(--ms-button-solid);--ms-button-ink:var(--ms-button-on-solid);--ms-button-border:transparent;}
+[data-ms-button]:enabled:active {--ms-button-ink:var(--ms-button-text-pressed);--ms-button-line:var(--ms-button-line-pressed);--ms-button-solid:var(--ms-button-solid-pressed);}
+[data-ms-button="solid"]:enabled:active {--ms-button-ink:var(--ms-button-solid-pressed-text,var(--ms-button-on-solid));}
+[data-ms-button="solid"][data-ms-button-shape="round"]:enabled:active {--ms-button-ink:#c0adeb;}
+[data-ms-button="solid"][data-ms-button-shape="round"][data-ms-button-tone]:not([data-ms-button-tone="lavender"]):enabled:active {--ms-button-ink:var(--ms-button-on-solid);}
+[data-ms-button]:disabled {
+  --ms-button-ink:var(--ms-button-disabled-text,#404040);--ms-button-line:var(--ms-button-disabled-line,#333);
+  --ms-button-solid:#333;--ms-button-translucent-tone:var(--ms-button-line);cursor:default;
+}
+[data-ms-button="solid"]:disabled,[data-ms-button-shape="round"]:disabled {--ms-button-ink:var(--ms-button-disabled-text,#4d4d4d);}
+/* Only the controls budget changes; prose/HUD DOM and callbacks stay stable. */
+#MOONSHINE-root#MOONSHINE-root #MOONSHINE-story-box {grid-template-rows:auto minmax(0,1fr) auto !important;}
+#MOONSHINE-root#MOONSHINE-root #MOONSHINE-story-box [data-ms-class~="stg-story-footer"] {min-height:36px;}

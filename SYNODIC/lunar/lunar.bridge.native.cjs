@@ -5,20 +5,20 @@
   var L=window.LUNAR;
   var snapshotCombat=false,resourceProfile='mobile';if(L.assets)L.assets.subscribe(function(value){resourceProfile=value.profile;});
   var ids=new WeakMap(), nodes=new Map(), next=0, sources=new Set(), animations=new WeakMap(), nextAnimation=0, version=0;
-  var cardPopups=new WeakMap(), dismissedCardPopups=new WeakSet();
-  var selector='.stg-body-bg-layer, .stomach-bg-layer, .passage:not(.passage-out), #stg-view-art-btn, #stg-prompt-modal, #stg-panel, #stg-menu-root, #stg-charsel-root, #stg-fs-prompt, #stg-consent-overlay, #stg-confirm-modal, #stg-credits, #stg-dev-menu, #stg-settings-fly, #stg-compendium, #stg-slot-picker, #stg-mc-modal, #stg-mobile-tiny-info, #stg-mobile-deck, #stg-mobile-deck-modal, .stg-mobile-deck-layer, .stg-mobile-deck-modal, #stg-mobile-ingame-options, #stg-mobile-cg-viewer, #stg-disp-end, #stg-atk-overlay, #stg-scan-overlay, .stg-card-popup-scrim, .stg-rs-boon-scrim, .lab-overlay';
+  var storyGains=new WeakSet(), cardPopups=new WeakMap(), dismissedCardPopups=new WeakSet();
+  var selector='.stg-body-bg-layer, .stomach-bg-layer, .passage:not(.passage-out), #stg-view-art-btn, #stg-prompt-modal, #stg-panel, #stg-menu-root, #stg-charsel-root, #stg-fs-prompt, #stg-consent-overlay, #stg-confirm-modal, #stg-credits, #stg-dev-menu, #stg-settings-fly, #stg-compendium, #stg-slot-picker, #stg-mc-modal, #stg-mobile-tiny-info, #stg-mobile-deck, #stg-mobile-deck-modal, .stg-mobile-deck-layer, .stg-mobile-deck-modal, #stg-mobile-ingame-options, #stg-mobile-cg-viewer, #stg-disp-end, #stg-pyl-victory,#stg-route-finale-ov, #stg-void-black, #stg-gutvision-root, #stg-card-picker, #stg-atk-overlay, #stg-scan-overlay, .stg-card-popup-scrim, .stg-rs-boon-scrim, .lab-overlay';
   function id(node){if(!ids.has(node))ids.set(node,'LUNAR-source-'+(++next));var k=ids.get(node);nodes.set(k,node);if(node.nodeType===1)L.bridge.interfaces.register('controls.'+k,function(type,data){return dispatch(k,type,data);});return k;}
   function snapshot(node){
     if(node.nodeType===3)return {tag:'#text',key:id(node),text:node.nodeValue};
     if(node.nodeType!==1 || /^(script|style|link|noscript)$/i.test(node.tagName))return null;
     if(snapshotCombat&&L.bridge.labNotice&&L.bridge.labNotice.owns(node))return null;
-    // Encounter artwork is now a semantic target of the stable Story owner.
-    if(snapshotCombat&&node.matches('.ev-bg,.ev-gradient')&&node.closest('#stg-encounter-root'))return null;
+    // Encounter and Rest artwork are semantic targets of the stable Story owner.
+    if(snapshotCombat&&node.matches('#stg-encounter-root :is(.ev-bg,.ev-gradient),#stg-rest-root .rest-bg'))return null;
     if(snapshotCombat&&(node.id==='stg-defeat-cine'||L.bridge.runReport&&L.bridge.runReport.owns(node)))return null;
     if(snapshotCombat&&L.bridge.storyChoices&&L.bridge.storyChoices.owns(node))return null;
     if(snapshotCombat&&L.bridge.cardPanel&&L.bridge.cardPanel.owns(node))return null;
     if(snapshotCombat&&(node.classList.contains('header')||node.classList.contains('portrait-frame-wrap')||node.classList.contains('stg-combat-footer'))&&node.closest('#stg-root.stg-fullbg'))return null;
-    if(snapshotCombat&&node.matches('.game-over-box,#stg-rest-root .rest-content,#stg-rest-root .blessing-header,#stg-ov-next-btn'))return null;
+    if(snapshotCombat&&node.matches('.game-over-box,#stg-rest-root .rest-content,#stg-rest-root .blessing-header,#stg-atk-overlay'))return null;
     if(snapshotCombat&&node.matches('.map-legend-inline'))return null;
     // Deck access already belongs to persistent Tiny Information. Retain
     // native callbacks, but never project a second loose scene button.
@@ -32,7 +32,7 @@
       if(a.name==='href'&&/^\s*javascript:/i.test(a.value))return;
       if(/^on/i.test(a.name) || a.name==='data-lunar-source' || a.name==='aria-hidden' && node._lunarSourceHidden) return;
       if(a.name==='id')attrs['data-ms-id']=a.value;
-      else if(a.name==='class')attrs['data-ms-class']=a.value;
+      else if(a.name==='class')attrs['data-ms-class']=snapshotCombat?L.bridge.effects.classes(node,a.value):a.value;
       else if(a.name==='for')attrs['data-ms-for']=a.value;
       else attrs[a.name]=resourceProfile==='mobile'?a.value:a.name==='style'?L.adapter.images.css(a.value):a.name==='src'&&node.localName==='img'?L.adapter.images.url(a.value):a.value;
     });
@@ -48,6 +48,7 @@
     if(node.matches('#stg-enc-skip-btn,.stg-enc-skip-btn'))attrs['data-lunar-control-role']='story.skipIntro';
     if(node.matches('.stg-card-popup-scrim:not(.stg-rs-boon-scrim)')){
       attrs['data-lunar-control-role']='cards.detailBackdrop';
+      if(storyGains.has(node))attrs['data-lunar-story-gain']='';
       if(!cardPopups.has(node))cardPopups.set(node,{scope:L.buffer.getScope(),passage:document.querySelector('.passage:not(.passage-out)')});
     }
     if(node.matches('.menu-btn')){var role=L.adapter.menu.action(node.textContent);if(role)attrs['data-lunar-menu-action']=role;}
@@ -108,7 +109,8 @@
     else if(type==='keydown')event=new KeyboardEvent(type,{bubbles:true,cancelable:true,key:data.key,shiftKey:data.shift,ctrlKey:data.ctrl,altKey:data.alt,metaKey:data.meta});
     else if(/^pointer/.test(type))event=new PointerEvent(type,Object.assign({bubbles:true,cancelable:true},data));
     else event=new Event(type,{bubbles:true,cancelable:true});
-    try{var oldCinema=L.bridge.chrome&&L.bridge.chrome.presentation().cinematic;var result=source.dispatchEvent(event);if(type==='click'&&source.id==='stg-view-art-btn'&&L.bridge.chrome&&oldCinema===L.bridge.chrome.presentation().cinematic)L.bridge.chrome.artCommand();if(logged)L.logger.scope('LUNAR.native').info('COMMAND_RESULT',{control:key,event:type,dispatched:true,defaultAllowed:result});return result;}catch(error){if(logged)L.logger.scope('LUNAR.native').error('COMMAND_RESULT',error,{control:key,event:type});throw error;}
+    try{var localArt=type==='click'&&source.id==='stg-view-art-btn'&&L.bridge.chrome&&STG_DISPLAY_CONFIG.detectMode()==='mobile';
+     var result=localArt?L.bridge.chrome.artCommand():source.dispatchEvent(event);if(logged)L.logger.scope('LUNAR.native').info('COMMAND_RESULT',{control:key,event:type,dispatched:true,defaultAllowed:result});return result;}catch(error){if(logged)L.logger.scope('LUNAR.native').error('COMMAND_RESULT',error,{control:key,event:type});throw error;}
   }
   // Close intent targets the actual source backdrop, bypassing presentation
   // typewriter interceptors. Native dismissal still owns onDone and navigation.
@@ -136,6 +138,22 @@
   L.bridge.native=api;
   Object.keys(api).forEach(function(name){L.bridge.interfaces.register('native.'+name,api[name]);});
   function install(){
+    // Build 2001 reuses the gain callback for zero-count previews.
+    // Remember the exact receipt node, without changing callbacks or timing.
+    var gain=window.stgShowCardGainedPopup;
+    if(typeof gain==='function'&&!gain._lunarGain){
+      var wrapped=function(card,onDone,count){
+        if(L.bridge.cardPanel&&L.bridge.cardPanel.receiveReward(card,onDone))return;
+        var story=card&&count!==0&&STG_DISPLAY_CONFIG.detectMode()==='mobile'&&L.bridge.chrome.presentation().mode==='NORMAL'&&!document.querySelector('#stg-rest-root .meditate-cards,#stg-upgrade-root');
+        var result=gain.apply(this,arguments);
+        if(story){
+          var receipt=document.querySelector('body > .stg-card-popup-scrim:last-child');
+          if(receipt&&receipt.querySelector('.stg-card-popup-label'))storyGains.add(receipt);
+        }
+        return result;
+      };
+      Object.assign(wrapped,gain);wrapped._lunarGain=true;window.stgShowCardGainedPopup=wrapped;
+    }
     L.bridge.story.install();
     L.bridge.shop.install();
     L.bridge.game.install();

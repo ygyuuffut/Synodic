@@ -21,6 +21,8 @@ Synodic/
 ├── .gitignore               公開同步排除規則
 ├── PUSH_GUIDE.md             本指南
 └── SYNODIC/
+    ├── build_css.py         注入時使用的有序CSS組裝器
+    ├── css/                 必要樣式片段、順序清單和元件索引
     ├── inject_mobile.py
     ├── bootstrap.loading.cjs
     ├── modules.json
@@ -42,8 +44,12 @@ Synodic/
 - modules.json列出的公開Core模組、樣式、核心組件metadata、必要bootstrap與configuration。
 - 公開注入器inject_mobile.py直接讀取的圖片變體登記、字體、授權及上述配置。
 - COPYING、THIRD-PARTY-NOTICES.txt與明確核准的推送規則文件。
-- 現行Core清單為180檔，完整路徑在本指南末尾。目錄名稱或萬用字元不是無差別上傳的許可。
+- 現行Core清單為242檔，完整路徑在本指南末尾。目錄名稱或萬用字元不是無差別上傳的許可。
 - 未來新增／移除組件時，先依實際Core依賴核對並同步這份清單；清單更新本身不觸發推送。超出核准結構的檔案另向使用者確認。
+
+2026-10-30 Nightly CSS遷移：舊moonshine/*.css實體移出白名單，改列css/的61個canonical片段、順序清單、索引指南及build_css.py；原邏輯產物名保持在modules.json。這是正式注入所需來源，不包含builds/css生成物。白名單更新不授權推送。
+
+2026-12-16 Build 2001 依 modules.json、CSS 順序與字體清冊補齊 5 個樣式片段、Popup 與 Story HUD、Google Sans Flex 字型及授權。保留所有未列入清單的遠端存量。
 
 Logger／Recovery程式屬必要組件，保留；排除的是它們產生的日誌與事故紀錄，不是移除診斷／恢復功能。
 
@@ -66,13 +72,14 @@ HECATE是獨立模組，只透過SYNODIC/LUNAR完成相應操作；其實體拆�
 5. 以讀取到的head作parent，使用expected head與非force的快轉更新；遠端有新commit先重新核對，不強推覆寫。
 6. 推送後重讀main與tree，確認Core blob、固定資產及排除範圍，回報實際commit。保留本地操作紀錄，但不把紀錄再上傳。
 
-## 現行180檔Core白名單
+## 現行242檔Core白名單
 
 以下是相對GitHub存儲庫根目錄的完整路徑，不包含私人API、測試、紀錄或Release。
 
 ```text
 SYNODIC/COPYING
 SYNODIC/THIRD-PARTY-NOTICES.txt
+SYNODIC/assets/fonts/Google-Sans-Flex-LICENSE.txt
 SYNODIC/assets/fonts/JetBrains-Mono-LICENSE.txt
 SYNODIC/assets/fonts/Material-Symbols-LICENSE.txt
 SYNODIC/assets/fonts/Noto-Emoji-LICENSE.txt
@@ -82,11 +89,87 @@ SYNODIC/assets/fonts/Noto-Symbols2-LICENSE.txt
 SYNODIC/assets/fonts/emoji.woff2
 SYNODIC/assets/fonts/loading-mono.woff2
 SYNODIC/assets/fonts/loading-moons.woff2
+SYNODIC/assets/fonts/menu.woff2
 SYNODIC/assets/fonts/mono.woff2
 SYNODIC/assets/fonts/symbol.woff2
 SYNODIC/assets/fonts/symbol2.woff2
 SYNODIC/assets/fonts/ui.woff2
 SYNODIC/bootstrap.loading.cjs
+SYNODIC/build_css.py
+SYNODIC/css/BUILD.md
+SYNODIC/css/COMPONENT_MAP.md
+SYNODIC/css/DYNAMIC_STYLES.md
+SYNODIC/css/README.md
+SYNODIC/css/SOURCE_INVENTORY.md
+SYNODIC/css/compatibility/012-native-typography.css
+SYNODIC/css/compatibility/013-viewport-shells.css
+SYNODIC/css/compatibility/019-map-rest-upgrade-shells.css
+SYNODIC/css/compatibility/021-settings-save-controls.css
+SYNODIC/css/compatibility/022-scanner-source.css
+SYNODIC/css/compatibility/023-combat-source.css
+SYNODIC/css/compatibility/025-illustrations.css
+SYNODIC/css/compatibility/026-combat-hud.css
+SYNODIC/css/compatibility/030-existing-phone-profiles.css
+SYNODIC/css/compatibility/039-story-hud-overrides.css
+SYNODIC/css/compatibility/040-source-geometry.css
+SYNODIC/css/compatibility/060-native-visibility.css
+SYNODIC/css/compatibility/062-map-header.css
+SYNODIC/css/compatibility/064-background-shake.css
+SYNODIC/css/compatibility/065-persistent-chrome.css
+SYNODIC/css/compatibility/067-lab-story-background.css
+SYNODIC/css/compatibility/200-runtime-layout.css
+SYNODIC/css/components/000-loading.css
+SYNODIC/css/components/015-confirm-fullscreen.css
+SYNODIC/css/components/016-reading-panel.css
+SYNODIC/css/components/024-hud-source.css
+SYNODIC/css/components/027-shared-hud.css
+SYNODIC/css/components/034-card-detail.css
+SYNODIC/css/components/035-upgrade-detail.css
+SYNODIC/css/components/041-text-prompt.css
+SYNODIC/css/components/044-card-removed.css
+SYNODIC/css/components/045-popups.css
+SYNODIC/css/components/050-primitives.css
+SYNODIC/css/components/063-location.css
+SYNODIC/css/components/066-hud-geometry.css
+SYNODIC/css/components/068-story-capsules.css
+SYNODIC/css/components/070-lab-notice.css
+SYNODIC/css/components/100-inspection.css
+SYNODIC/css/components/120-card-thumbnail.css
+SYNODIC/css/components/150-card-panel.css
+SYNODIC/css/components/170-graphics-quality.css
+SYNODIC/css/components/201-buttons.css
+SYNODIC/css/components/202-dropdown.css
+SYNODIC/css/components/203-scrollbar.css
+SYNODIC/css/components/204-slider.css
+SYNODIC/css/css-order.txt
+SYNODIC/css/foundation/011-mobile-base.css
+SYNODIC/css/legacy/017-credits-developer.css
+SYNODIC/css/legacy/043-intermission.css
+SYNODIC/css/screens/014-main-menu.css
+SYNODIC/css/screens/016-age-consent.css
+SYNODIC/css/screens/018-character-select.css
+SYNODIC/css/screens/020-story-native-shell.css
+SYNODIC/css/screens/028-tiny-information.css
+SYNODIC/css/screens/029-deck-browser.css
+SYNODIC/css/screens/031-cg-viewer.css
+SYNODIC/css/screens/032-settings.css
+SYNODIC/css/screens/033-compendium.css
+SYNODIC/css/screens/036-saves.css
+SYNODIC/css/screens/037-ingame-options.css
+SYNODIC/css/screens/038-story-shell.css
+SYNODIC/css/screens/042-cg-controls.css
+SYNODIC/css/screens/051-mods.css
+SYNODIC/css/screens/061-main-menu-watermark.css
+SYNODIC/css/screens/080-actions.css
+SYNODIC/css/screens/090-scan.css
+SYNODIC/css/screens/110-collected-data.css
+SYNODIC/css/screens/130-combat.css
+SYNODIC/css/screens/140-result.css
+SYNODIC/css/screens/160-map.css
+SYNODIC/css/screens/180-recovery.css
+SYNODIC/css/screens/190-run-report.css
+SYNODIC/css/tokens/010-viewport-typography.css
+SYNODIC/css/tokens/README.md
 SYNODIC/display-config.js
 SYNODIC/inject_mobile.py
 SYNODIC/lunar/lunar.adapter.actions.cjs
@@ -164,31 +247,23 @@ SYNODIC/moonshine/moonshine.animation.effects.cjs
 SYNODIC/moonshine/moonshine.animation.prose.cjs
 SYNODIC/moonshine/moonshine.component.actions.cjs
 SYNODIC/moonshine/moonshine.component.card_panel.cjs
-SYNODIC/moonshine/moonshine.component.card_panel.css
 SYNODIC/moonshine/moonshine.component.card_thumbnail.cjs
-SYNODIC/moonshine/moonshine.component.card_thumbnail.css
 SYNODIC/moonshine/moonshine.component.catalog.cjs
-SYNODIC/moonshine/moonshine.component.catalog.css
 SYNODIC/moonshine/moonshine.component.chrome.cjs
 SYNODIC/moonshine/moonshine.component.collected_data.cjs
 SYNODIC/moonshine/moonshine.component.combat.cjs
-SYNODIC/moonshine/moonshine.component.combat.css
 SYNODIC/moonshine/moonshine.component.combat_symbols.cjs
 SYNODIC/moonshine/moonshine.component.fonts.cjs
 SYNODIC/moonshine/moonshine.component.graphics_quality.cjs
-SYNODIC/moonshine/moonshine.component.graphics_quality.css
 SYNODIC/moonshine/moonshine.component.inspection.cjs
-SYNODIC/moonshine/moonshine.component.inspection.css
 SYNODIC/moonshine/moonshine.component.location.cjs
 SYNODIC/moonshine/moonshine.component.map.cjs
-SYNODIC/moonshine/moonshine.component.map.css
 SYNODIC/moonshine/moonshine.component.map_visuals.cjs
 SYNODIC/moonshine/moonshine.component.mods.cjs
+SYNODIC/moonshine/moonshine.component.popups.cjs
 SYNODIC/moonshine/moonshine.component.prose.cjs
 SYNODIC/moonshine/moonshine.component.result.cjs
-SYNODIC/moonshine/moonshine.component.result.css
 SYNODIC/moonshine/moonshine.component.run_report.cjs
-SYNODIC/moonshine/moonshine.component.run_report.css
 SYNODIC/moonshine/moonshine.component.scan.cjs
 SYNODIC/moonshine/moonshine.component.symbols.cjs
 SYNODIC/moonshine/moonshine.component.text_prompt.cjs
@@ -205,12 +280,10 @@ SYNODIC/moonshine/moonshine.input.story_actions.cjs
 SYNODIC/moonshine/moonshine.main_menu_watermark.toml
 SYNODIC/moonshine/moonshine.manifest.toml
 SYNODIC/moonshine/moonshine.view.actions.cjs
-SYNODIC/moonshine/moonshine.view.actions.css
 SYNODIC/moonshine/moonshine.view.background.cjs
 SYNODIC/moonshine/moonshine.view.card_detail.cjs
 SYNODIC/moonshine/moonshine.view.card_panel.cjs
 SYNODIC/moonshine/moonshine.view.collected_data.cjs
-SYNODIC/moonshine/moonshine.view.collected_data.css
 SYNODIC/moonshine/moonshine.view.combat.cjs
 SYNODIC/moonshine/moonshine.view.compendium.cjs
 SYNODIC/moonshine/moonshine.view.deck.cjs
@@ -221,10 +294,8 @@ SYNODIC/moonshine/moonshine.view.game_chrome.cjs
 SYNODIC/moonshine/moonshine.view.geometry.cjs
 SYNODIC/moonshine/moonshine.view.graphics_quality.cjs
 SYNODIC/moonshine/moonshine.view.lab_notice.cjs
-SYNODIC/moonshine/moonshine.view.lab_notice.css
 SYNODIC/moonshine/moonshine.view.layout.cjs
 SYNODIC/moonshine/moonshine.view.loading.cjs
-SYNODIC/moonshine/moonshine.view.loading.css
 SYNODIC/moonshine/moonshine.view.location.cjs
 SYNODIC/moonshine/moonshine.view.main_menu.cjs
 SYNODIC/moonshine/moonshine.view.main_menu_watermark.cjs
@@ -232,20 +303,17 @@ SYNODIC/moonshine/moonshine.view.map.cjs
 SYNODIC/moonshine/moonshine.view.mods.cjs
 SYNODIC/moonshine/moonshine.view.presentation.cjs
 SYNODIC/moonshine/moonshine.view.recovery.cjs
-SYNODIC/moonshine/moonshine.view.recovery.css
 SYNODIC/moonshine/moonshine.view.report_export.cjs
 SYNODIC/moonshine/moonshine.view.result.cjs
 SYNODIC/moonshine/moonshine.view.root_guard.cjs
 SYNODIC/moonshine/moonshine.view.run_report.cjs
 SYNODIC/moonshine/moonshine.view.runtime.cjs
-SYNODIC/moonshine/moonshine.view.runtime.css
 SYNODIC/moonshine/moonshine.view.saves.cjs
 SYNODIC/moonshine/moonshine.view.scan.cjs
-SYNODIC/moonshine/moonshine.view.scan.css
 SYNODIC/moonshine/moonshine.view.scene_transition.cjs
 SYNODIC/moonshine/moonshine.view.settings.cjs
-SYNODIC/moonshine/moonshine.view.source_styles.css
 SYNODIC/moonshine/moonshine.view.story.cjs
+SYNODIC/moonshine/moonshine.view.story_hud.cjs
 SYNODIC/moonshine/moonshine.view.story_phase.cjs
 SYNODIC/moonshine/moonshine.view.style_adapter.cjs
 SYNODIC/moonshine/moonshine.view.updates.cjs

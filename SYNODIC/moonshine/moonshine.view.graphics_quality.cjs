@@ -11,5 +11,6 @@
   await Promise.all(plan.map(function(row){return new Promise(function(resolve,reject){var image=new Image(),done=false,timer;function finish(error){if(done)return;done=true;clearTimeout(timer);image.onload=image.onerror=null;image.removeAttribute('src');if(error&&row.tier==='critical'){reject(error);return;}if(error){fallbacks.push(row);log.warn('ASSET_VISUAL_FALLBACK',{tier:row.tier,reason:error.message});}resolve();}api.timing.ui(function(){timer=setTimeout(function(){finish(new Error('ASSET_DECODE_TIMEOUT'));},api.assets.presentation().decodeTimeoutMs);});image.onload=function(){image.decode().then(function(){finish();},finish);};image.onerror=function(){finish(new Error('Artwork unavailable'));};image.src=row.target;});}));
  }
  api.graphicsQuality.subscribe(update);api.graphicsQuality.onPrepare(prepare);
- window.MOONSHINE_GRAPHICS_QUALITY=Object.freeze({refresh:refresh,exit:exit,apply:apply,draft:function(){return pendingGraphicsQuality;}});
+ window.MOONSHINE_GRAPHICS_QUALITY=Object.freeze({refresh:refresh,exit:exit,apply:apply,draft:function(){return pendingGraphicsQuality;},
+  selectAuto:function(){if(session&&!exiting){pendingGraphicsQuality='Auto';update();}}});
 })();

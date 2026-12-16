@@ -1,0 +1,11 @@
+[class^="MOONSHINE-"][data-ms-pure="true"][data-ms-component="button"] {display:flex;align-items:center;justify-content:center;min-height:36px;padding:6px 12px;border:1px solid var(--ms-color);border-radius:999px;background:var(--ms-background,transparent);color:var(--ms-color);font:400 var(--ms-font-size,16px)/1.2 var(--ms-font);text-align:center;}
+[class^="MOONSHINE-"][data-ms-pure="true"][data-ms-component="button"]:disabled {opacity:.4;cursor:default;}
+[class^="MOONSHINE-"][data-ms-pure="true"][data-ms-component="panel"] {display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;padding:12px;border:1px solid var(--ms-color);border-radius:18px;background:var(--ms-panel);color:var(--ms-color);max-height:calc(var(--stg-mobile-vh,100dvh) - 16px);}
+[class^="MOONSHINE-"][data-ms-pure="true"][data-ms-component="scroll"] {overflow:auto;}
+[class^="MOONSHINE-"][data-ms-pure="true"][data-ms-component="card"] {display:grid;min-width:0;width:var(--ms-width,100%);aspect-ratio:var(--ms-aspect,3/4);border:1px solid var(--ms-color);border-radius:12px;overflow:hidden;background:var(--ms-panel);}
+[class^="MOONSHINE-"][data-ms-pure="true"][data-ms-component="pill"] {display:flex;align-items:center;justify-content:center;min-height:28px;padding:4px 10px;border:1px solid var(--ms-color);border-radius:999px;background:var(--ms-background,var(--ms-panel));color:var(--ms-color);}
+[class^="MOONSHINE-"][data-ms-pure="true"][data-ms-component="symbol"] {display:grid;place-items:center;min-width:0;min-height:0;overflow:hidden;color:var(--ms-color);font:400 var(--ms-font-size,24px)/1 var(--SYNODIC-font-emoji);}
+[class^="MOONSHINE-"][data-ms-pure="true"][data-ms-component="number"] {min-width:0;text-align:center;white-space:nowrap;color:var(--ms-color);font:600 var(--ms-font-size,24px)/1 var(--SYNODIC-font-mono);}
+[class^="MOONSHINE-"][data-ms-pure="true"][data-ms-component="slider"] {width:100%;min-height:24px;accent-color:var(--ms-color);}
+[class^="MOONSHINE-"][data-ms-pure="true"][data-ms-selected="true"] {background:var(--ms-color);color:var(--ms-panel);}
+

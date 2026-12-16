@@ -1,0 +1,19 @@
+/* Decorative native backgrounds are data sources; do not download behind the owned view. */
+body:has(#MOONSHINE-root) #passages :is(.menu-bg,.mapscreen-bg) {display:none !important;}
+
+/* Native character selection shakes document.body, moving fixed Loading UI.
+   Route that cue to an owned card; no second CSS replay of its copied class. */
+body:has(#MOONSHINE-root).stg-shake {animation:none !important;transform:none !important;}
+/* Even an identity body transform changes fixed chrome's containing block. */
+body:has(#MOONSHINE-root):is(.stg-screen-shake,.arc-dlg-shaking-hard),
+#MOONSHINE-root.MOONSHINE-mode-stg-screen-shake {animation:none !important;transform:none !important;}
+#MOONSHINE-root[data-ms-class~="stg-shake"] {animation:none !important;transform:none !important;}
+#MOONSHINE-root[data-ms-class~="stg-shake"] [data-ms-class~="stg-mobile-character-card"] {animation:none !important;}
+/* Hidden source cues are delivered through LUNAR. Only the clipped, owned
+   artwork can move, and its transformed edge cannot widen the page. */
+body:has(#MOONSHINE-root) .passage
+  :is(.ev-bg,.ev-image-panel,#enc-text-panel):is(.stg-shaking,.stg-shaking-centered,.arc-dlg-shaking-soft) {animation:none !important;}
+#MOONSHINE-root#MOONSHINE-root[data-presentation-mode="NORMAL"] {overflow:clip !important;}
+body:has(#MOONSHINE-scene-transition:not([hidden])) #MOONSHINE-root :is([data-ms-class~="stg-shaking"],[data-ms-class~="stg-shaking-centered"]),
+html:has(#MOONSHINE-loading:not([hidden])) #MOONSHINE-root :is([data-ms-class~="stg-shaking"],[data-ms-class~="stg-shaking-centered"]) {animation-play-state:paused !important;}
+

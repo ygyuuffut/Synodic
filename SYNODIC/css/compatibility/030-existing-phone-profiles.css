@@ -1,0 +1,105 @@
+/* Landscape phones need an even shorter fixed combat stack. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-mobile-landscape #MOONSHINE-source-stg-root.MOONSHINE-source-stg-fullbg .MOONSHINE-source-stg-fg {
+  padding-bottom: 225px !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-mobile-landscape .MOONSHINE-source-menu-content {
+  justify-content: flex-start;
+  padding-top: calc(var(--stg-mobile-pad-top) + 18px) !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-mobile-landscape .MOONSHINE-source-menu-subtitle { margin-bottom: 18px !important; }
+
+/* Galaxy A35 / 1080x2340-class phones.  The profile is dimensional rather
+   than UA-based so Samsung Internet, Chrome and One UI display scaling all
+   receive the same layout. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-a35-profile {
+  --stg-mobile-pad-x: max(16px, env(safe-area-inset-left));
+  --stg-mobile-pad-r: max(16px, env(safe-area-inset-right));
+  --stg-mobile-pad-top: max(20px, env(safe-area-inset-top));
+  --stg-mobile-pad-bottom: max(18px, env(safe-area-inset-bottom));
+}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-a35-profile .MOONSHINE-source-passage {
+  font-size: 18px !important;
+  line-height: 1.68 !important;
+}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-a35-profile .MOONSHINE-source-menu-content {
+  padding-top: calc(var(--stg-mobile-pad-top) + 30px) !important;
+}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-a35-profile .MOONSHINE-source-menu-buttons {
+  width: min(100%, 344px);
+}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-a35-profile :where(
+  .MOONSHINE-source-enc-text-panel, #MOONSHINE-source-stg-body-root .MOONSHINE-source-enc-text-panel, .MOONSHINE-source-arc-dlg-panel
+) {
+  max-height: min(58vh, calc(var(--stg-mobile-vh) - 112px)) !important;
+}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-a35-profile #MOONSHINE-source-stg-root.MOONSHINE-source-stg-fullbg .MOONSHINE-source-header {
+  left: var(--stg-mobile-pad-x) !important;
+  right: var(--stg-mobile-pad-r) !important;
+  width: auto !important;
+  max-width: none !important;
+}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-a35-profile #MOONSHINE-source-stg-root .MOONSHINE-source-title {
+  max-width: 34vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-a35-profile #MOONSHINE-source-stg-root .MOONSHINE-source-header-right {
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+/* The portrait rules above use explicit safe-area edges.  Keep them more
+   specific than the older A35 width shortcut, which otherwise over-constrains
+   a fixed element with left + right + width at the same time. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-a35-profile.MOONSHINE-source-stg-mobile-portrait #MOONSHINE-source-stg-root.MOONSHINE-source-stg-fullbg .MOONSHINE-source-header {
+  left: var(--stg-mobile-pad-x) !important;
+  right: var(--stg-mobile-pad-r) !important;
+  width: auto !important;
+}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-a35-profile .MOONSHINE-source-stg-save-toast,
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-a35-profile .MOONSHINE-source-stg-rescale-toast {
+  left: var(--stg-mobile-pad-x) !important;
+  right: var(--stg-mobile-pad-r) !important;
+  bottom: var(--stg-mobile-pad-bottom) !important;
+  width: auto !important;
+  max-width: none !important;
+  transform: none !important;
+}
+
+@keyframes stg-a35-toast-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes stg-a35-toast-out {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-10px); }
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-a35-profile .MOONSHINE-source-stg-save-toast {
+  animation: stg-a35-toast-in 0.3s ease forwards !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-a35-profile .MOONSHINE-source-stg-save-toast.MOONSHINE-source-stg-save-toast-leave {
+  animation: stg-a35-toast-out 0.5s ease forwards !important;
+}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-a35-profile.MOONSHINE-source-stg-mobile-landscape {
+  --stg-mobile-pad-top: max(10px, env(safe-area-inset-top));
+  --stg-mobile-pad-bottom: max(10px, env(safe-area-inset-bottom));
+}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-a35-profile.MOONSHINE-source-stg-mobile-landscape #MOONSHINE-source-stg-root.MOONSHINE-source-stg-fullbg .MOONSHINE-source-header {
+  top: 6px !important;
+}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui.MOONSHINE-source-stg-a35-profile.MOONSHINE-source-stg-mobile-landscape #MOONSHINE-source-stg-root :where(.MOONSHINE-source-mute-btn, .MOONSHINE-source-tab-btn) {
+  min-height: 38px;
+}
+

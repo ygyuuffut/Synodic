@@ -1,0 +1,153 @@
+/* Combat action overlays are genuine full-screen layers on mobile.  The
+   desktop version animates the overlay element itself; scaling that fixed
+   element exposes the page below and looks like a small top-left window.
+   Keep the shell stationary and allow only its image/video to animate. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-atk-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: var(--stg-mobile-vh) !important;
+  min-width: 100vw !important;
+  min-height: var(--stg-mobile-vh) !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: var(--stg-mobile-pad-top) var(--stg-mobile-pad-r)
+    var(--stg-mobile-pad-bottom) var(--stg-mobile-pad-x) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  transform: none !important;
+  transform-origin: center center !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  background: #06010c !important;
+  display: grid !important;
+  grid-template-rows: minmax(140px, 1fr) auto !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  align-items: stretch !important;
+  justify-items: stretch !important;
+  justify-content: stretch !important;
+  gap: 0 !important;
+}
+@keyframes stg-mobile-overlay-stable {
+  from { opacity: 1; transform: none; }
+  to { opacity: 1; transform: none; }
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-atk-overlay:is(
+  .MOONSHINE-source-stg-rocking, .MOONSHINE-source-stg-shaking, .MOONSHINE-source-stg-bouncing, .MOONSHINE-source-stg-bobbing,
+  .MOONSHINE-source-stg-dipping, .MOONSHINE-source-stg-compressing, .MOONSHINE-source-stg-inout, .MOONSHINE-source-stg-swaying
+) {
+  animation: stg-mobile-overlay-stable 0.01s linear both !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-atk-overlay.MOONSHINE-source-stg-ov-exit {
+  animation: stg-ov-out 0.28s ease forwards !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-atk-overlay .MOONSHINE-source-stg-ov-art-wrap {
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 140px !important;
+  max-width: 100% !important;
+  max-height: none !important;
+  align-self: stretch !important;
+  overflow: hidden !important;
+  overscroll-behavior: contain;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-atk-overlay :where(img, video) {
+  display: block !important;
+  flex: 0 0 100% !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  margin: 0 !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-atk-overlay .MOONSHINE-source-stg-ov-banner {
+  grid-row: 2;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-height: min(38vh, 220px) !important;
+  padding: 12px 16px !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-ov-art-wrap--noimg { min-width: 0 !important; min-height: 140px !important; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-ov-badge {
+  max-width: calc(100vw - 36px) !important;
+  padding: 5px 14px !important;
+  font-size: clamp(26px, 8vw, 42px) !important;
+}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-ov-name { font-size: 25px !important; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-ov-desc { font-size: 18px !important; line-height: 1.55 !important; }
+
+/* Combat is the densest screen: compact the fixed footer without making text tiny. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root { font-size: 17px !important; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root.MOONSHINE-source-stg-fullbg .MOONSHINE-source-stg-fg {
+  padding: 60px 8px 330px !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root.MOONSHINE-source-stg-fullbg .MOONSHINE-source-header {
+  top: var(--stg-mobile-pad-top) !important;
+  left: var(--stg-mobile-pad-x) !important;
+  right: var(--stg-mobile-pad-r) !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 7px 9px !important;
+  gap: 7px !important;
+  border-radius: 8px !important;
+  max-height: min(112px, calc(var(--stg-mobile-vh) * 0.18));
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root .MOONSHINE-source-title { font-size: clamp(18px, 5.5vw, 24px) !important; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root .MOONSHINE-source-header-right {
+  width: min(100%, 100vw) !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  gap: 5px !important;
+  flex-wrap: nowrap !important;
+  justify-content: flex-start !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+  padding-bottom: 8px !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root :where(.MOONSHINE-source-mute-btn, .MOONSHINE-source-tab-btn) {
+  min-width: 42px;
+  min-height: 42px;
+  padding: 6px 8px !important;
+  font-size: 12px !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root :where(.MOONSHINE-source-card-desc, .MOONSHINE-source-log-area) {
+  font-size: 15px !important;
+  line-height: 1.5 !important;
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root .MOONSHINE-source-battlefield { grid-template-columns: 1fr !important; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root .MOONSHINE-source-portrait-wrap { min-height: min(46vh, 360px) !important; }
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root .MOONSHINE-source-player-portrait-wrap { height: min(38vh, 260px) !important; }
+
+/* Discard desktop drag geometry saved as inline styles.  Each mobile panel
+   returns to its reliable dock, and the game's UI-lock attribute prevents
+   touch gestures from generating new desktop coordinates. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root .MOONSHINE-source-portrait-frame.MOONSHINE-source-stg-frame-floating {
+  position: relative !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: min(46vh, 360px) !important;
+  max-width: 100% !important;
+  max-height: min(46vh, 360px) !important;
+  transform: none !important;
+}
+

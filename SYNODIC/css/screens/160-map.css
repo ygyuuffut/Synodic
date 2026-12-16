@@ -1,0 +1,29 @@
+/* Same native panel/background/scroll owner; only map-space cropping and node UI. */
+#MOONSHINE-root [data-ms-map-slot]{padding:12px 8px!important;overflow:visible!important;}
+.MOONSHINE-map-canvas{position:relative;width:100%;min-height:180px;font-family:var(--SYNODIC-font-ui,system-ui);}
+.MOONSHINE-map-edges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;}
+.MOONSHINE-map-edges line{stroke:#422e6b;stroke-width:2.67;stroke-linecap:round;}
+.MOONSHINE-map-edges line[data-map-edge="active"]{stroke:#dfd6f5;}
+.MOONSHINE-map-edges line[data-map-edge="completed"]{stroke:#737373;}
+#MOONSHINE-root .MOONSHINE-map-node{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);transition:none!important;width:calc(44px / var(--ms-native-scale,1));height:calc(44px / var(--ms-native-scale,1));margin:0;padding:0 !important;background:transparent !important;border:0 !important;border-radius:10px;box-shadow:none !important;min-width:0 !important;min-height:0 !important;overflow:visible;appearance:none;touch-action:manipulation;font-family:inherit;cursor:default;color:#c0adeb;}
+.MOONSHINE-map-node>svg{display:block;width:calc(32px / var(--ms-native-scale,1));height:calc(32px / var(--ms-native-scale,1));overflow:visible;pointer-events:none;transition:filter 140ms ease;}
+.MOONSHINE-map-node[data-available=true]{cursor:pointer!important;}
+.MOONSHINE-map-node[data-available=true][data-current=false]>svg{filter:drop-shadow(0 0 4px #c0adeb);}
+.MOONSHINE-map-node:focus-visible{outline:2px solid #f7d971;outline-offset:5px;}
+.MOONSHINE-map-label{position:absolute;top:calc(100% - 1px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(112px / var(--ms-native-scale,1));white-space:normal;text-align:center;font-size:calc(11px * var(--stg-prose-scale,1) / var(--ms-native-scale,1));line-height:1.15;color:#c0adeb;text-shadow:0 1px 3px #000;pointer-events:none;}
+.MOONSHINE-map-marker{position:absolute;right:calc(2px / var(--ms-native-scale,1));top:calc(2px / var(--ms-native-scale,1));width:calc(12px / var(--ms-native-scale,1));height:calc(12px / var(--ms-native-scale,1));border-radius:50%;background:#cc3333;pointer-events:none;}
+.MOONSHINE-map-canvas [hidden]{display:none!important;}
+#MOONSHINE-root#MOONSHINE-root[data-presentation-mode="MAP"] [data-ms-class~="mapscreen-body"]{padding-inline:calc(12px / var(--ms-native-scale,1))!important;}
+
+/* Persistent, map-only launchers. The native scroller ends above this strip. */
+#MOONSHINE-root .MOONSHINE-map-hud { display: none; }
+#MOONSHINE-root[data-presentation-mode="MAP"] .MOONSHINE-map-hud:not([hidden]) {
+  position: fixed; inset: auto 0 calc(var(--ms-visual-bottom,0px) + var(--ms-safe-bottom) + 12px); z-index: 1000;
+  zoom: calc(1 / var(--ms-native-scale,1));
+  width: 100vw; display: flex; align-items: center; justify-content: center; gap: 16px;
+  color: #c0adeb; filter: drop-shadow(0 1px 3px #000); pointer-events: none;
+}
+#MOONSHINE-root .MOONSHINE-map-hud button.MOONSHINE-story-profile-icon-button { width: 44px; height: 44px; pointer-events: auto; }
+.MOONSHINE-map-hud .MOONSHINE-story-profile-icon-button .stg-ms-icon { width: 32px; height: 32px; }
+#MOONSHINE-root[data-presentation-mode="MAP"] #MOONSHINE-top-hud { display: none !important; }
+@media (prefers-reduced-motion:reduce) { .MOONSHINE-map-node>svg { transition: none; } }

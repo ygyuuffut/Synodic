@@ -1,5 +1,58 @@
-/* Capture only owned combat actions; native game shortcuts cannot bypass PLAY. */
-(function(){'use strict';window.addEventListener('click',function(e){var combat=window.MOONSHINE_COMBAT;if(!combat||!combat.active())return;var card=e.target.closest('[data-combat-card]'),action=e.target.closest('[data-combat-action]'),inside=e.target.closest('#MOONSHINE-combat,#MOONSHINE-combat-dialog');if(combat.overlay()){if(!e.target.closest('#MOONSHINE-root'))return;var modal=e.target.closest('[role="dialog"]');if(!e.target.closest('#MOONSHINE-top-hud,[data-ms-chrome-control],.MOONSHINE-location-launcher,#MOONSHINE-result')&&(!modal||modal.matches('[data-ms-id="stg-atk-overlay"]'))){e.stopImmediatePropagation();e.preventDefault();combat.activate('advance');}return;}if(inside){e.stopImmediatePropagation();if(card){combat.activate('card',card.dataset.combatCard);return;}if(action){if(!action.disabled)combat.activate(action.dataset.combatAction);return;}if(!e.target.closest('#MOONSHINE-combat-dialog'))combat.activate('blank');}else if(!combat.preview()&&!combat.dialog())combat.activate('blank');},true);
- window.addEventListener('keydown',function(e){var combat=window.MOONSHINE_COMBAT;if(!combat||!combat.active())return;if(combat.overlay()){if(e.key==='Enter'||e.key===' '){e.stopImmediatePropagation();e.preventDefault();var button=e.target.closest&&e.target.closest('#MOONSHINE-root button');if(button&&!button.closest('#MOONSHINE-combat'))button.click();else combat.activate('advance');}return;}if(combat.preview()){if(e.key==='Enter'||e.key===' '){e.stopImmediatePropagation();e.preventDefault();}if(e.key==='Escape'){var backdrop=document.querySelector('#MOONSHINE-root [data-lunar-control-role="cards.detailBackdrop"]');if(backdrop)LUNAR.api.moonshine.cards.dismissPopup(backdrop.getAttribute('data-lunar-source-key'));e.stopImmediatePropagation();e.preventDefault();}return;}var dialog=combat.dialog(),target=e.target instanceof Element?e.target:null;if(!dialog&&target&&!target.closest('#MOONSHINE-combat')&&target.closest('button,input,select,textarea,[role="dialog"]')){if((e.key==='Enter'||e.key===' ')&&target.closest('#MOONSHINE-root button')){e.stopImmediatePropagation();e.preventDefault();target.closest('button').click();}return;}if(e.key==='Escape'){if(combat.escape()){e.preventDefault();e.stopImmediatePropagation();}return;}if(dialog&&e.key==='Tab'){var focus=Array.from(dialog.querySelectorAll('button:not(:disabled),[tabindex="0"]')),i=focus.indexOf(document.activeElement),next=e.shiftKey?(i<=0?focus.length-1:i-1):(i+1)%focus.length;e.preventDefault();e.stopImmediatePropagation();focus[next].focus({preventScroll:true});return;}
-  if(e.key==='Enter'||e.key===' '){e.stopImmediatePropagation();if(document.activeElement&&document.activeElement.closest('#MOONSHINE-combat,#MOONSHINE-combat-dialog')&&document.activeElement.tagName==='BUTTON'){e.preventDefault();document.activeElement.click();}else e.preventDefault();}
- },true);})();
+/* Combat-only ownership. Native execution follows the visible focused control. */
+(function () {
+ 'use strict';
+ function battle() {
+  var combat = window.MOONSHINE_COMBAT;
+  return combat && combat.active() ? combat : null;
+ }
+ function stop(event) { event.preventDefault();event.stopImmediatePropagation(); }
+
+ window.addEventListener('click',function (event) {
+  var combat = battle(), target = event.target;
+  if (!combat || !(target instanceof Element) || combat.inspection()?.contains(target)) return;
+  var card = target.closest('[data-combat-card]');
+  var action = target.closest('[data-combat-action]');
+  var inside = target.closest('#MOONSHINE-combat,#MOONSHINE-combat-dialog');
+  if (!inside) {
+   if (!combat.dialog() && !combat.preview() && target.closest('#MOONSHINE-root') &&
+       !target.closest('button,input,select,textarea,[role="dialog"]')) combat.activate('blank');
+   return;
+  }
+  stop(event);
+  if (action && !action.disabled && !action.closest('[inert]')) combat.activate(action.dataset.combatAction,null,action);
+  else if (card && !card.closest('[inert]')) combat.activate('card',card.dataset.combatCard,card);
+  else if (!combat.dialog() && !combat.preview()) combat.activate('blank');
+ },true);
+
+ window.addEventListener('keydown',function (event) {
+  var combat = battle(), target = event.target;
+  if (!combat || !(target instanceof Element) || combat.inspection()?.contains(target)) return;
+  var activation = event.key==='Enter'||event.key===' ';
+  if (combat.preview()) {
+   if (activation) stop(event);
+   if (event.key==='Escape') {
+    var overlay = document.querySelector('#MOONSHINE-root [data-lunar-control-role="cards.detailBackdrop"]');
+    if (overlay) LUNAR.api.moonshine.cards.dismissPopup(overlay.getAttribute('data-lunar-source-key'));
+    stop(event);
+   }
+   return;
+  }
+  var dialog = combat.dialog();
+  var owned = target.closest('#MOONSHINE-combat,#MOONSHINE-combat-dialog');
+  if (!dialog && !owned && target.closest('button,input,select,textarea,[role="dialog"]')) return;
+  if (event.key==='Escape' && combat.escape()) { stop(event);return; }
+  if (dialog && event.key==='Tab') {
+   var controls = Array.from(dialog.querySelectorAll('button:not(:disabled),[tabindex="0"]')).filter(function (n) { return !n.closest('[inert],[hidden]'); });
+   if (controls.length) {
+    var index = controls.indexOf(document.activeElement), offset=event.shiftKey?-1:1;
+    controls[(index+offset+controls.length)%controls.length].focus({preventScroll:true});
+   }
+   stop(event);
+   return;
+  }
+  if (activation && (dialog || owned || !target.closest('[role="dialog"]'))) {
+   stop(event);
+   if (owned && target.tagName==='BUTTON' && !target.disabled && !target.closest('[inert]')) target.click();
+  }
+ },true);
+})();

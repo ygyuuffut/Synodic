@@ -2,13 +2,25 @@
 (function(){'use strict';var L=window.LUNAR,log=L.logger.scope('LUNAR.collected_data'),active=null,serial=0,passiveKey='passive.avery.stomach';
  function stomach(){var s=L.bridge.location.source();return !!(s&&s.root.id==='stg-stomach-root');}
  function eligible(character){return L.bridge.location.hasCharacter(character)||character==='avery'&&stomach();}
- function valid(id,key){var s=L.bridge.location.source(),c=L.bridge.location.context();return !!(active&&active.id===id&&STG_DISPLAY_CONFIG.detectMode()==='mobile'&&s&&s.kind==='map'&&s.root===active.root&&window._STG===active.game&&L.buffer.getScope()===active.scope&&c.available&&c.key===active.location&&((window.STG_CHARACTER_SCANS||{})[active.character]||null)===active.catalog&&eligible(active.character)&&(key===undefined||active.entries.has(key)&&(key===passiveKey&&stomach()||!!((window._STG||{}).scansCaptured||{})[key])));}
- function read(character,id){
+ function source(character,origin){
+  if(origin==='story'){
+   var story=L.bridge.location.storyCharacter();return story&&story.character===character?{root:story.root,location:null}:null;
+  }
+  var source=L.bridge.location.source(),context=L.bridge.location.context();
+  return source&&source.kind==='map'&&context.available&&eligible(character)?{root:source.root,location:context.key}:null;
+ }
+ function valid(id,key){
+  if(!active||active.id!==id||STG_DISPLAY_CONFIG.detectMode()!=='mobile'||window._STG!==active.game||L.buffer.getScope()!==active.scope)return false;
+  var current=source(active.character,active.origin);
+  return !!(current&&current.root===active.root&&current.location===active.location&&((window.STG_CHARACTER_SCANS||{})[active.character]||null)===active.catalog
+   &&(key===undefined||active.entries.has(key)&&(key===passiveKey&&active.origin!=='story'&&stomach()||!!((window._STG||{}).scansCaptured||{})[key])));
+ }
+ function read(character,id,origin){
   if(id!==undefined){if(!valid(id)||character!==active.character)return null;}
-  else{var s=L.bridge.location.source(),c=L.bridge.location.context();if(!s||s.kind!=='map'||STG_DISPLAY_CONFIG.detectMode()!=='mobile'||!c.available||!eligible(character))return null;
+  else{var current=source(character,origin);if(!current||STG_DISPLAY_CONFIG.detectMode()!=='mobile')return null;
    var catalog=(window.STG_CHARACTER_SCANS||{})[character];if(!Array.isArray(catalog))return null;
-   active={id:'collected-'+(++serial),character:character,root:s.root,game:window._STG,scope:L.buffer.getScope(),location:c.key,catalog:catalog,entries:new Map(catalog.map(function(entry){return [entry.key,entry];}))};
-   if(character==='avery'&&stomach())active.entries.set(passiveKey,{key:passiveKey,label:"Avery — Avery's Stomach (Passive Scan)",img:window.STG_STOMACH_SCAN,passive:true});
+   active={id:'collected-'+(++serial),character:character,root:current.root,game:window._STG,scope:L.buffer.getScope(),location:current.location,origin:origin,catalog:catalog,entries:new Map(catalog.map(function(entry){return [entry.key,entry];}))};
+   if(origin!=='story'&&character==='avery'&&stomach())active.entries.set(passiveKey,{key:passiveKey,label:"Avery — Avery's Stomach (Passive Scan)",img:window.STG_STOMACH_SCAN,passive:true});
    log.info('COLLECTED_DATA_CONTEXT',{context:active.id,character:character,total:catalog.length});
   }
   return L.adapter.collectedData.list(active.id,character,Array.from(active.entries.values()),(window._STG||{}).scansCaptured||{});

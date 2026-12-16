@@ -1,0 +1,228 @@
+/* Guide 031. Combat owns its responsive panels, retaining Story's capsule. */
+#MOONSHINE-root[data-presentation-mode="COMBAT"] { overflow: clip !important; }
+#MOONSHINE-root[data-presentation-mode="COMBAT"] #MOONSHINE-top-hud,
+body:has(#MOONSHINE-combat) #MOONSHINE-location-root .MOONSHINE-location-launcher { display: none !important; }
+
+#MOONSHINE-root #MOONSHINE-combat {
+  --combat-purple: #9f81e4;
+  --combat-line: #7e57db;
+  --combat-rule: #422e6b;
+  --combat-panel: #171320;
+  --combat-font-size: calc(10.667px * var(--stg-prose-scale,1));
+  position: fixed; inset: var(--ms-visual-top,0px) 0 auto;
+  height: var(--combat-vh,100dvh);
+  display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+  box-sizing: border-box;
+  padding: max(16px,calc(var(--combat-vh,100dvh) * .049),env(safe-area-inset-top))
+    max(15px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom))
+    max(15px,env(safe-area-inset-left));
+  overflow: clip; pointer-events: none; z-index: 30;
+  color: var(--combat-purple); font: 400 var(--combat-font-size)/1.15 var(--SYNODIC-font-ui);
+}
+#MOONSHINE-root #MOONSHINE-combat *, #MOONSHINE-root #MOONSHINE-combat-dialog * { box-sizing: border-box; }
+#MOONSHINE-root #MOONSHINE-combat [hidden], #MOONSHINE-root #MOONSHINE-combat-dialog [hidden] { display: none !important; }
+
+#MOONSHINE-root #MOONSHINE-combat :is(.MOONSHINE-combat-enemy-panel,.MOONSHINE-combat-lower) {
+  width: min(100%,480px); min-height: 0;
+  border: 2px solid var(--combat-line); border-radius: 8px;
+  background: var(--combat-panel); pointer-events: auto;
+}
+#MOONSHINE-root .MOONSHINE-combat-enemy-panel {
+  height: min(180px,calc(var(--combat-vh,100dvh) * .31));
+  display: grid; grid-template-rows: minmax(20px,auto) minmax(0,1fr) minmax(34px,auto);
+  overflow: clip;
+}
+#MOONSHINE-root .MOONSHINE-combat-panel-head, #MOONSHINE-root .MOONSHINE-combat-tools {
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--combat-rule);
+}
+#MOONSHINE-root .MOONSHINE-combat-panel-head { padding-inline: 7px 0; }
+#MOONSHINE-root .MOONSHINE-combat-enemy-name,
+#MOONSHINE-root .MOONSHINE-combat-pile-label {
+  margin: 0; min-width: 0; font: 700 1em/1.1 var(--SYNODIC-font-ui); color: inherit;
+}
+#MOONSHINE-root .MOONSHINE-combat-enemy-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-icon-button,
+#MOONSHINE-root #MOONSHINE-combat-dialog .MOONSHINE-combat-icon-button {
+  display: grid; place-items: center; flex: none;
+  width: 24px; height: 22px; min-width: 0 !important; min-height: 0 !important;
+  margin: 0; padding: 0 !important;
+  appearance: none; border: 0 !important; border-radius: 6px; background: transparent !important;
+  box-shadow: none !important; color: #c0adeb !important; cursor: pointer;
+}
+#MOONSHINE-root :is(#MOONSHINE-combat,#MOONSHINE-combat-dialog) .MOONSHINE-combat-icon-button > svg { display: block; width: 16px; height: 16px; }
+#MOONSHINE-root :is(#MOONSHINE-combat,#MOONSHINE-combat-dialog) .MOONSHINE-combat-icon-button:disabled { color: #737373 !important; cursor: default; }
+#MOONSHINE-root :is(#MOONSHINE-combat,#MOONSHINE-combat-dialog) :is(button,[tabindex]):focus-visible { outline: 2px solid #dfd6f5; outline-offset: -2px; }
+#MOONSHINE-root .MOONSHINE-combat-enemy-body { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); min-height: 0; }
+#MOONSHINE-root :is(#MOONSHINE-combat,#MOONSHINE-combat-dialog) .MOONSHINE-combat-portrait-button {
+  position: relative; display: block; height: 100%; width: 100%;
+  min-width: 0 !important; min-height: 0 !important; padding: 0 !important; margin: 0;
+  appearance: none; border: 0 !important; border-radius: 0; overflow: clip;
+  background: #292929 !important; color: #dfd6f5 !important; box-shadow: none !important; cursor: pointer;
+}
+#MOONSHINE-root .MOONSHINE-combat-portrait { display: block; width: 100%; height: 100%; object-fit: cover; }
+#MOONSHINE-root .MOONSHINE-combat-enemy-copy { display: grid; grid-template-rows: minmax(0,5fr) minmax(0,3fr); min-height: 0; }
+#MOONSHINE-root .MOONSHINE-combat-flavor, #MOONSHINE-root .MOONSHINE-combat-intent {
+  min-height: 0; overflow: auto; overscroll-behavior: contain; white-space: pre-wrap; overflow-wrap: anywhere;
+  font-size: .82em; line-height: 1.1; padding: 3px 5px;
+}
+#MOONSHINE-root .MOONSHINE-combat-intent-box {
+  display: grid; grid-template-rows: auto minmax(0,1fr);
+  color: #ff897f; border-top: 1px solid var(--combat-rule);
+}
+#MOONSHINE-root .MOONSHINE-combat-intent-label { font-size: .82em; text-transform: uppercase; padding: 1px 5px 0; }
+#MOONSHINE-root .MOONSHINE-combat-intent { padding-top: 0; }
+#MOONSHINE-root .MOONSHINE-combat-enemy-stats {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px;
+  align-items: center; justify-items: center; padding: 2px 5px;
+  border-top: 1px solid var(--combat-rule);
+}
+
+#MOONSHINE-root#MOONSHINE-root .MOONSHINE-combat-counter { display: flex; align-items: center; min-width: 0; gap: 4px; }
+#MOONSHINE-root#MOONSHINE-root .MOONSHINE-combat-capsule { display: grid; grid-template-columns: minmax(0,1fr); flex: 1; min-width: 0; border: 1px solid currentColor; border-radius: 999px; overflow: hidden; }
+#MOONSHINE-root#MOONSHINE-root .MOONSHINE-combat-capsule[data-split="true"] { grid-template-columns: repeat(2,minmax(0,1fr)); background: linear-gradient(90deg,transparent 50%,var(--combat-purple) 50%); }
+#MOONSHINE-root#MOONSHINE-root .MOONSHINE-combat-counter .MOONSHINE-combat-maximum { color: #292134; }
+#MOONSHINE-root#MOONSHINE-root .MOONSHINE-combat-counter :is(.MOONSHINE-combat-value,.MOONSHINE-combat-maximum) { text-align: center; line-height: 1.1; }
+#MOONSHINE-root#MOONSHINE-root .MOONSHINE-combat-love { color: var(--combat-blue,#91c8fc); }
+#MOONSHINE-root .MOONSHINE-combat-symbol { width: 1.2em; height: 1.2em; display: grid; place-items: center; font: 400 1em/1 var(--SYNODIC-font-emoji); font-variant-emoji: text; }
+
+#MOONSHINE-root#MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-counter {
+  width: min(100%,92px); min-height: 24px !important; padding: 1px 7px 1px 4px !important;
+  appearance: none; transition: none;
+  border: 2px solid var(--combat-line) !important; border-radius: 999px;
+  color: #9f81e4 !important; background: transparent !important; box-shadow: none !important;
+  font: 400 calc(14px * var(--stg-prose-scale,1))/1.1 var(--SYNODIC-font-ui);
+  font-variant-numeric: tabular-nums;
+}
+#MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-icon { display: grid; place-items: center; flex: none; line-height: 0; }
+#MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-counter svg { display: block; width: 16px; height: 16px; }
+#MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-enemy-stats .MOONSHINE-combat-counter svg { width: 18px; height: 18px; }
+#MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-counter .MOONSHINE-combat-capsule { border: 0; }
+#MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-counter .MOONSHINE-combat-value { text-align: end; }
+#MOONSHINE-root#MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-turn {
+  border: 0 !important; border-radius: 0; width: auto; padding: 0 2px !important; min-height: 0 !important;
+  font-size: calc(9px * var(--stg-prose-scale,1));
+}
+#MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-turn svg { width: 11px; height: 11px; }
+#MOONSHINE-root#MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-energy {
+  width: min(100%,48px); justify-self: center;
+  border-color: #d9bb26 !important; color: #d9bb26 !important;
+}
+
+#MOONSHINE-root .MOONSHINE-combat-lower { position: relative; }
+#MOONSHINE-root .MOONSHINE-combat-utility {
+  position: absolute; inset: auto 0 calc(100% + 2px); display: flex;
+  justify-content: center; gap: 16px; pointer-events: none;
+  filter: drop-shadow(0 0 7.5px rgb(0 0 0 / 75%));
+}
+#MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-utility .MOONSHINE-combat-icon-button {
+  width: 44px; height: 36px; pointer-events: auto;
+}
+#MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-utility svg { width: 31px; height: 31px; }
+#MOONSHINE-root .MOONSHINE-combat-tools { position: relative; min-height: 19px; padding-inline-start: 2px; gap: 2px; }
+#MOONSHINE-root .MOONSHINE-combat-pile-label { text-align: center; }
+#MOONSHINE-root .MOONSHINE-combat-arrows { display: flex; align-items: center; min-width: 0; }
+#MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-tools button { height: 19px; }
+#MOONSHINE-root .MOONSHINE-combat-hand-frame { height: clamp(136px,calc(var(--combat-vh,100dvh) * .23),170px); }
+#MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-hand-scroll { height: 100%; }
+:is(.MOONSHINE-combat-hand-frame,#MOONSHINE-card-panel:not([data-ms-alignment],[data-ms-reward])) > .MOONSHINE-combat-hand-scroll {
+  overflow: auto hidden; scrollbar-width: none; overscroll-behavior: contain; touch-action: pan-x;
+}
+:is(.MOONSHINE-combat-hand-frame,#MOONSHINE-card-panel:not([data-ms-alignment],[data-ms-reward])) > .MOONSHINE-combat-hand-scroll::-webkit-scrollbar { display: none; }
+:is(#MOONSHINE-root,#MOONSHINE-actions-root) .MOONSHINE-combat-hand-track { position: relative; min-width: 100%; }
+:is(#MOONSHINE-root,#MOONSHINE-actions-root) .MOONSHINE-combat-card-slot { position: absolute; transition: transform 140ms ease; }
+:is(#MOONSHINE-root,#MOONSHINE-actions-root) .MOONSHINE-combat-card-slot > .MOONSHINE-card-thumbnail { width: 100%; height: 100%; box-shadow: -2px 0 6px 2px #000b; }
+:is(#MOONSHINE-root,#MOONSHINE-actions-root) .MOONSHINE-combat-card-slot.MOONSHINE-combat-selected { transform: translateY(calc(-1 * var(--combat-lift))); z-index: 50 !important; }
+:is(#MOONSHINE-root,#MOONSHINE-actions-root) .MOONSHINE-combat-selected > .MOONSHINE-card-thumbnail { box-shadow: 0 0 7px 2px var(--ms-card-color); }
+@media (prefers-reduced-motion: reduce) {
+  :is(#MOONSHINE-root,#MOONSHINE-actions-root) .MOONSHINE-combat-card-slot { transition: none; }
+}
+
+#MOONSHINE-root .MOONSHINE-combat-player-panel {
+  display: grid; grid-template-columns: minmax(48px,.85fr) minmax(110px,1.4fr) minmax(54px,.9fr);
+  min-height: 84px; gap: 4px; border-top: 1px solid var(--combat-rule);
+}
+/* The image's intrinsic ratio must never size the footer or push the HUD up. */
+#MOONSHINE-root .MOONSHINE-combat-player-panel .MOONSHINE-combat-portrait-button { contain: size; }
+#MOONSHINE-root .MOONSHINE-combat-player-stats { display: grid; gap: 3px; align-content: space-between; padding: 2px 0 2px 4px; }
+#MOONSHINE-root#MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-player-stats .MOONSHINE-combat-counter { width: min(100%,80px); }
+/* 031 Amendment 1: 48×24 energy at (153,761). Equal insets leave the
+   button row centred in its original space as the footer grows. */
+#MOONSHINE-root .MOONSHINE-combat-controls { display: grid; grid-template-rows: minmax(32px,1fr) auto; align-items: center; gap: 2px; padding-block: 9px; min-width: 0; }
+#MOONSHINE-root .MOONSHINE-combat-control-row { --combat-button-gap: clamp(3px,3.6vw,14px); display: flex; justify-content: center; gap: var(--combat-button-gap); min-width: 0; }
+#MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-control-row [data-ms-button] {
+  --ms-button-width: min(60px,calc((100% - var(--combat-button-gap)) / 2)); --ms-button-padding-inline: 3px; --ms-button-font: 8px;
+}
+#MOONSHINE-root .MOONSHINE-combat-player-name {
+  position: absolute; inset: 0 0 auto; padding: 3px; color: #dfd6f5;
+  background: rgb(23 19 32 / 74%); font-weight: 700; text-align: center;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+#MOONSHINE-root #MOONSHINE-combat-dialog {
+  position: fixed; inset: var(--ms-visual-top,0px) 0 auto; height: var(--combat-vh,100dvh);
+  display: grid; place-items: center; z-index: 9500; box-sizing: border-box;
+  padding: max(12px,env(safe-area-inset-top)) max(15px,env(safe-area-inset-right))
+    max(12px,env(safe-area-inset-bottom)) max(15px,env(safe-area-inset-left));
+  color: #9f81e4; background: rgb(0 0 0 / 75%);
+  font: 400 calc(10.667px * var(--stg-prose-scale,1))/1.15 var(--SYNODIC-font-ui);
+}
+#MOONSHINE-root .MOONSHINE-combat-dialog {
+  display: grid; width: min(256px,100%); height: min(384px,100%); min-height: 0;
+  border: 2px solid #7e57db; border-radius: 8px; background: #171320; overflow: clip;
+}
+#MOONSHINE-root .MOONSHINE-combat-information { grid-template-rows: auto minmax(0,1.65fr) minmax(0,1fr) auto; }
+#MOONSHINE-root .MOONSHINE-combat-dialog-head {
+  min-height: 22px; display: flex; align-items: center; justify-content: space-between;
+  gap: 2px; padding: 0 0 0 7px; background: #422e6b;
+}
+#MOONSHINE-root .MOONSHINE-combat-dialog-title { margin: 0; font: inherit; overflow-wrap: anywhere; }
+#MOONSHINE-root .MOONSHINE-combat-info-player { display: grid; grid-template-rows: auto minmax(0,1fr); min-height: 0; }
+#MOONSHINE-root .MOONSHINE-combat-location-section { border-bottom: 1px solid #422e6b; }
+#MOONSHINE-root .MOONSHINE-combat-location-name {
+  margin: 6px 8px 10px; text-align: center; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+#MOONSHINE-root .MOONSHINE-combat-status-section,
+#MOONSHINE-root .MOONSHINE-combat-objectives,
+#MOONSHINE-root .MOONSHINE-combat-attack-content {
+  display: grid; grid-template-rows: auto minmax(0,1fr); min-height: 0;
+}
+#MOONSHINE-root .MOONSHINE-combat-status-section { border-top: 1px solid #422e6b; }
+#MOONSHINE-root .MOONSHINE-combat-section-label {
+  margin: 0; padding: 4px 6px 2px; font: inherit; color: #c0adeb;
+}
+#MOONSHINE-root :is(.MOONSHINE-combat-objectives-body,.MOONSHINE-combat-statuses,.MOONSHINE-combat-attack-copy,.MOONSHINE-combat-prelude-text) {
+  padding: 2px 6px 8px; min-height: 0; overflow: auto; overflow-wrap: anywhere; overscroll-behavior: contain;
+}
+#MOONSHINE-root .MOONSHINE-combat-detail-row { display: flex; gap: 4px; }
+#MOONSHINE-root .MOONSHINE-combat-objectives-body .MOONSHINE-combat-detail-row { justify-content: space-between; }
+#MOONSHINE-root .MOONSHINE-combat-detail-row[data-kind="debuff"] .MOONSHINE-combat-row-amount { color: #ff646b; }
+#MOONSHINE-root .MOONSHINE-combat-detail-row[data-kind="buff"] .MOONSHINE-combat-row-amount { color: #91c8fc; }
+#MOONSHINE-root .MOONSHINE-combat-dialog-footer {
+  display: flex; justify-content: end; padding: 3px 4px; border-top: 1px solid #422e6b;
+}
+#MOONSHINE-root .MOONSHINE-combat-dialog-footer [data-ms-button] { --ms-button-width: 80px; }
+#MOONSHINE-root .MOONSHINE-combat-attack { width: min(330px,100%); height: min(495px,100%); grid-template-rows: auto minmax(0,3fr) minmax(0,2fr) auto; }
+@media (prefers-reduced-motion: no-preference) {
+  #MOONSHINE-root .MOONSHINE-combat-attack[data-impact] { animation: moonshine-attack-impact 220ms ease-out; }
+}
+@keyframes moonshine-attack-impact {
+  0%, 100% { translate: 0; }
+  20% { translate: -3px; }
+  40% { translate: 3px; }
+  60% { translate: -2px; }
+  80% { translate: 1px; }
+}
+#MOONSHINE-root .MOONSHINE-combat-attack:has(.MOONSHINE-combat-attack-visual[hidden]) { grid-template-rows: auto minmax(0,1fr) auto; }
+#MOONSHINE-root .MOONSHINE-combat-attack .MOONSHINE-combat-dialog-head { justify-content: center; }
+#MOONSHINE-root .MOONSHINE-combat-attack .MOONSHINE-combat-dialog-title { text-align: center; font-weight: 800; color: #c0adeb; }
+#MOONSHINE-root .MOONSHINE-combat-attack-visual { min-height: 0; background: #292929; }
+#MOONSHINE-root .MOONSHINE-combat-attack-image { width: 100%; height: 100%; display: block; object-fit: cover; }
+#MOONSHINE-root .MOONSHINE-combat-attack-badges { list-style: none; margin: .7em 0 0; padding: 0; }
+#MOONSHINE-root .MOONSHINE-combat-prelude { grid-template-rows: auto minmax(0,1fr) auto; }
+#MOONSHINE-root .MOONSHINE-combat-prelude-text { white-space: pre-wrap; text-align: center; padding-block: 10px; }
+#MOONSHINE-root > .MOONSHINE-inspection[aria-label="Current enemy CG"] {
+  position: fixed; inset: var(--ms-visual-top,0px) 0 auto; height: var(--stg-mobile-vh,100dvh);
+  z-index: 9600;
+}

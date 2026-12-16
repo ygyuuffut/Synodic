@@ -1,0 +1,9 @@
+/* Reuse the combat half-filled capsule in the persistent story heading. */
+#MOONSHINE-root#MOONSHINE-root #MOONSHINE-story-box [data-ms-class~="stg-story-head"]{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;}
+#MOONSHINE-root#MOONSHINE-root #MOONSHINE-story-box [data-ms-class~="stg-story-head"]>[data-ms-class~="arc-dlg-name"]{flex:1;min-width:3ch;overflow-wrap:anywhere;}
+#MOONSHINE-root#MOONSHINE-root :is(.MOONSHINE-story-hp,.MOONSHINE-story-love){flex:none;font:600 clamp(14px,4vw,22px)/1.1 var(--SYNODIC-font-mono);}
+#MOONSHINE-root#MOONSHINE-root .MOONSHINE-story-hp{--combat-purple:#ad95d4;color:#ad95d4;}
+#MOONSHINE-root#MOONSHINE-root .MOONSHINE-story-love{--combat-purple:#91c8fc;--combat-blue:#91c8fc;flex:none;font:600 clamp(14px,4vw,22px)/1.1 var(--SYNODIC-font-mono);}
+#MOONSHINE-root#MOONSHINE-root :is(.MOONSHINE-story-hp,.MOONSHINE-story-love)[hidden]{display:none;}
+#MOONSHINE-root#MOONSHINE-root :is(.MOONSHINE-story-hp,.MOONSHINE-story-love) .MOONSHINE-combat-capsule{flex:none;min-width:6ch;}
+#MOONSHINE-root#MOONSHINE-root :is(.MOONSHINE-story-hp,.MOONSHINE-story-love) :is(.MOONSHINE-combat-value,.MOONSHINE-combat-maximum){padding:0 .35ch;}

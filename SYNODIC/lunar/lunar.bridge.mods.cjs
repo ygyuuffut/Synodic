@@ -14,7 +14,7 @@
  }
  function context(){
   var main=document.getElementById('stg-menu-root'),content=main&&main.querySelector(':scope > .menu-content:not(.menu-content-settings)');
-  return {schema:1,mainMenu:!!(content&&content.querySelector('.menu-title-accent')&&!main.closest('.passage-out')&&!document.querySelector('#stg-fs-prompt,#stg-consent-overlay,#stg-defeat-cine,#stg-run-stats,#stg-tease,#stg-demo-end,#stg-disp-end'))};
+  return {schema:1,mainMenu:!!(content&&content.querySelector('.menu-title-accent')&&!main.closest('.passage-out')&&!document.querySelector('#stg-fs-prompt,#stg-consent-overlay,#stg-defeat-cine,#stg-run-stats,#stg-tease,#stg-demo-end,#stg-disp-end,#stg-pyl-victory,#stg-route-finale-ov'))};
  }
  function read(){
   var viewport=window.visualViewport;

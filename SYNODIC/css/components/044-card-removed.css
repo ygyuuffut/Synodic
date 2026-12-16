@@ -1,0 +1,16 @@
+/* Removed cards reuse the standard detail face; only their receipt heading differs. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-card-removed-scrim.MOONSHINE-source-stg-md-scrim {
+  gap: 14px;
+  padding-block: max(12px, env(safe-area-inset-top), env(safe-area-inset-bottom));
+}
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-card-removed-scrim.MOONSHINE-source-stg-md-scrim > .MOONSHINE-source-stg-card-popup-label {
+  display: block !important;
+  flex: none;
+  max-width: 100%;
+  margin: 0;
+  color: #98c7ff !important;
+  text-shadow: none !important;
+  letter-spacing: 0 !important;
+  text-align: center;
+  font: 600 clamp(20px, 6vw, 32px)/1.15 var(--SYNODIC-font-ui) !important;
+}

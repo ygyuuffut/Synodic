@@ -20,5 +20,21 @@
   result[operation.field]=operation.field==='title'?operation.action+' '+escaped+'?':'Overwrite '+escaped+' with the imported save?';
   return result;
  }
- L.adapter.saves={intent:intent,named:named};
+ // Build 2001 normally serializes currentSubmap as a key. The saved resume
+ // passage takes precedence over the manor map retained during a detour.
+ function location(snapshot,meta){
+  if(!snapshot||!snapshot.state)return meta;
+  var state=snapshot.state,map=state.mapState||{},key=map.currentSubmap;
+  var area=typeof key==='string'?map.submaps&&map.submaps[key]:key;
+  var name=area&&area.name||meta.submap;
+  switch(snapshot.resume){
+   case 'StomachMap':case 'StomachFate':name='Avery’s Stomach';break;
+   case 'RestSite':name=state._stomachRestActive?'Avery’s Stomach · Rest Site':'Rest Site';break;
+   case 'Blessing':name='Blessing';break;
+   default:
+    if(!name&&typeof key==='string')name=key.replace(/_/g,' ').replace(/\b[a-z]/g,function(c){return c.toUpperCase();});
+  }
+  return name?Object.assign({},meta,{submap:name}):meta;
+ }
+ L.adapter.saves={intent:intent,named:named,location:location};
 })();

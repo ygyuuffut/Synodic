@@ -1,6 +1,18 @@
 /* Recreate animation descriptions on owned elements; no native effects. */
 (function(){'use strict';var ids=new WeakMap(),next=0;
 window.MOONSHINE_ANIMATION={
+ fade:function(elements,from,to,duration){
+  var animations=[];
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   LUNAR.api.moonshine.timing.ui(function(){
+    elements.forEach(function(el){if(el&&el.animate)animations.push(el.animate(
+     [{opacity:from==null?getComputedStyle(el).opacity:from},{opacity:to}],
+     {duration:duration,easing:'ease',fill:'both'}));});
+   });
+  }
+  return {finished:Promise.all(animations.map(function(animation){return animation.finished.catch(function(){});})),
+   cancel:function(){animations.forEach(function(animation){animation.cancel();});}};
+ },
  overlay:function(scrim,card,opening){
   var animations=[],duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:opening?180:120;
   if(duration&&scrim.animate)LUNAR.api.moonshine.timing.ui(function(){

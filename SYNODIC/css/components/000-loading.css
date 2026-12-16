@@ -1,0 +1,47 @@
+#MOONSHINE-loading {position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#000;color:#7663b2;opacity:1;touch-action:none;}
+#MOONSHINE-loading[hidden] {display:none;}
+#MOONSHINE-loading.MOONSHINE-loading-leaving {pointer-events:none;}
+/* System transition hides foreground through exit, including generic later chrome. */
+#MOONSHINE-loading:not([hidden]) ~ body > :not(#MOONSHINE-root):not(script):not(style) {visibility:hidden !important;}
+#MOONSHINE-loading:not([hidden]) ~ body #MOONSHINE-mods-root .MOONSHINE-mods-launcher {visibility:hidden;pointer-events:none;transition:none;}
+.MOONSHINE-loading-logo {inline-size:calc(min(258px,80vw) * var(--MOONSHINE-loading-scale,1));}
+.MOONSHINE-loading-logo>svg,.MOONSHINE-scene-label>svg {display:block;inline-size:100%;block-size:auto;}
+.MOONSHINE-loading-frames {animation:MOONSHINE-major-frames 2s steps(20,end) infinite;transform-box:view-box;}
+@keyframes MOONSHINE-major-frames {to {transform:translateY(-2000%);}}
+.MOONSHINE-profile-scrim {position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:16px;background:#0009;}
+.MOONSHINE-profile-panel {display:grid;gap:20px;max-width:420px;padding:24px;border:1px solid #a88ccc;border-radius:24px;background:#2c2537;color:#aa92cf;font:400 18px/1.4 var(--SYNODIC-font-ui,system-ui);}
+.MOONSHINE-profile-panel footer {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.MOONSHINE-profile-panel button {min-width:0;min-height:48px;border:1px solid currentColor;border-radius:24px;color:inherit;background:transparent;font:inherit;}
+
+
+.MOONSHINE-loading-notice {position:fixed;inset:auto 12px 12px;z-index:2147483647;display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #a88ccc;border-radius:16px;background:#2c2537;color:#aa92cf;font:400 14px/1.3 sans-serif;pointer-events:none;}
+.MOONSHINE-loading-notice button {pointer-events:auto;flex:none;min-height:36px;border:1px solid currentColor;border-radius:16px;background:transparent;color:inherit;padding:4px 12px;}
+
+.MOONSHINE-loading-logo>.MOONSHINE-loading-moons {font:400 1.13em/1 "MOONSHINE Loading Moons",monospace;}
+
+/* Scene navigation retains two background layers; normal-flow Grid chrome. */
+#MOONSHINE-scene-transition {position:fixed;inset:0;z-index:2147483647;display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);background:#000;overflow:hidden;isolation:isolate;}
+#MOONSHINE-scene-transition[hidden] {display:none;}
+.MOONSHINE-scene-background,.MOONSHINE-scene-dim,.MOONSHINE-scene-label {grid-area:1/1;min-width:0;min-height:0;}
+.MOONSHINE-scene-background {background-size:cover;background-position:center;}
+.MOONSHINE-scene-dim {background:#000;opacity:0;}
+.MOONSHINE-scene-label {
+  align-self:end;justify-self:end;inline-size:calc(min(217px,65vw) * var(--MOONSHINE-loading-scale,1));
+  margin-inline-end:calc(max(14px,env(safe-area-inset-right)) * var(--MOONSHINE-loading-scale,1));
+  margin-block-end:calc(max(18px,env(safe-area-inset-bottom)) * var(--MOONSHINE-loading-scale,1));
+}
+/* 015 Minor: the arc spans all four extrema of its circle. Rotate about
+   that ink box, independent of the nested SVG's negative viewBox origin. */
+.MOONSHINE-scene-arc {animation:MOONSHINE-minor-frames 1s steps(20,end) infinite;transform-box:fill-box;transform-origin:center;}
+@keyframes MOONSHINE-minor-frames {to {transform:rotate(360deg);}}
+@keyframes MOONSHINE-scene-indicator {from {opacity:0;}to {opacity:1;}}
+#MOONSHINE-scene-transition.MOONSHINE-scene-ready .MOONSHINE-scene-label {visibility:hidden;}
+/* Hide foreground, retaining its nodes and translator wrappers; no plugin branches. */
+body:has(> #MOONSHINE-scene-transition:not([hidden]):not(.MOONSHINE-scene-reveal)) > :not(#MOONSHINE-root):not(#MOONSHINE-scene-transition):not(#MOONSHINE-root-guard):not(script):not(style) {visibility:hidden !important;}
+@media(prefers-reduced-motion:reduce){.MOONSHINE-loading-frames,.MOONSHINE-scene-arc {animation:none;}}
+/* Independent of scene art, Loading levels and native page zoom. */
+#MOONSHINE-root-guard{position:fixed;inset:0;margin:0;padding:0;border:0;width:100vw;height:100dvh;max-width:none;max-height:none;z-index:2147483647;background:#000;color:#000;opacity:1;isolation:isolate;pointer-events:auto;}
+#MOONSHINE-root-guard::backdrop{background:transparent;}
+#MOONSHINE-root-guard[hidden]{display:none!important;}
+#MOONSHINE-root:has([data-ms-id="stg-dev-menu"]:not([data-ms-class~="stg-ms-dev-inline"])) [data-ms-class~="menu-content-settings"]{visibility:hidden!important;pointer-events:none!important;}
+#MOONSHINE-root-guard{visibility:visible!important;}

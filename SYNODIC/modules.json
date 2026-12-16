@@ -1,7 +1,7 @@
 {
   "project": {
     "name": "SYNODIC",
-    "meaning": "\u6708\u76f8",
+    "meaning": "月相",
     "description": "Original-game mobile compatibility, data adaptation, presentation and extension framework",
     "coreParts": [
       "LUNAR",
@@ -98,6 +98,7 @@
     "moonshine/moonshine.view.workspace.cjs",
     "moonshine/moonshine.view.display.cjs",
     "moonshine/moonshine.component.theme.cjs",
+    "moonshine/moonshine.component.popups.cjs",
     "moonshine/moonshine.view.main_menu.cjs",
     "moonshine/moonshine.view.dialogs.cjs",
     "moonshine/moonshine.component.graphics_quality.cjs",
@@ -107,6 +108,7 @@
     "moonshine/moonshine.view.saves.cjs",
     "moonshine/moonshine.component.upgrades.cjs",
     "moonshine/moonshine.view.deck.cjs",
+    "moonshine/moonshine.view.story_hud.cjs",
     "moonshine/moonshine.view.card_detail.cjs",
     "moonshine/moonshine.component.chrome.cjs",
     "moonshine/moonshine.view.presentation.cjs",
@@ -216,5 +218,9 @@
       "assets/fonts/Noto-Emoji-LICENSE.txt",
       "assets/fonts/Material-Symbols-LICENSE.txt"
     ]
+  },
+  "css": {
+    "order": "css/css-order.txt",
+    "layoutModule": "moonshine/moonshine.view.layout.cjs"
   }
 }

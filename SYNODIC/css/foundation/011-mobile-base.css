@@ -1,0 +1,38 @@
+/* The display config adds .stg-mobile-ui only for mobile mode. Desktop
+   keeps the game's original selectors and receives no rules below. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui {
+  min-width: 0 !important;
+  min-height: var(--stg-mobile-vh) !important;
+  overflow-x: clip !important;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  touch-action: manipulation;
+}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-story,
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-passages,
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-passage {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-passage {
+  min-height: var(--stg-mobile-vh) !important;
+  padding: var(--stg-mobile-pad-top) var(--stg-mobile-pad-r)
+    var(--stg-mobile-pad-bottom) var(--stg-mobile-pad-x) !important;
+  font-family: var(--stg-mobile-font) !important;
+  font-size: 18px !important;
+  line-height: 1.65 !important;
+  overflow-wrap: anywhere;
+}
+
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui :where(
+  #MOONSHINE-source-stg-root, #MOONSHINE-source-stg-menu-root, #MOONSHINE-source-stg-charsel-root, #MOONSHINE-source-stg-mapscreen-root,
+  #MOONSHINE-source-stg-stomach-root, #MOONSHINE-source-stg-body-root, #MOONSHINE-source-stg-lab-root, #MOONSHINE-source-stg-rest-root,
+  #MOONSHINE-source-stg-blessing-root, .MOONSHINE-source-stg-consent-overlay, .MOONSHINE-source-stg-slot-picker,
+  .MOONSHINE-source-compendium-overlay, .MOONSHINE-source-stg-panel-overlay
+) {
+  font-family: var(--stg-mobile-font) !important;
+}
+
