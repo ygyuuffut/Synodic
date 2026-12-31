@@ -41,6 +41,7 @@
  function receiveReward(card,resume){
   var c=receiving;if(!c||!card||life!==c||c.root.isConnected)return false;
   life=Object.assign({},c,{id:'card-panel-'+(++sequence),kind:'rewardDone',cards:[card],sources:null,resume:resume,consumed:false});
+  log.info('REWARD_RECEIPT_READY',{id:life.id,offer:c.id,declined:!!card.decline});
   return true;
  }
  // 034 presents a single selection. STG still purges each card through its
@@ -230,7 +231,13 @@
     return c.alignment?Object.assign(item,{family:thumbnail.family,type:card.type,cost:thumbnail.cost&&thumbnail.cost.value,revealed:true}):item;
    })};
  }
- function entry(c,key){var prefix=c.id+':',index=key&&key.startsWith(prefix)?Number(key.slice(prefix.length)):-1;return Number.isInteger(index)&&index>=0&&index<c.cards.length?index:-1;}
+ function entry(c,key){
+  var prefix=c.id+':';
+  if(typeof key!=='string'||!key.startsWith(prefix))return -1;
+  var index=Number(key.slice(prefix.length));
+  // Accept only the exact keys emitted by read(), including the NONE slot.
+  return Number.isInteger(index)&&index>=0&&index<c.cards.length&&key===prefix+index?index:-1;
+ }
  function inspect(id,key){var c=valid(id),index=c?entry(c,key):-1;return index>=0&&!c.cards[index].decline&&L.bridge.cards.inspect(c.cards[index]);}
  function submit(id,key){
   var c=valid(id),plan=null,pair=null;
@@ -266,13 +273,22 @@
    key=key[0];
   }
   var index=c&&typeof key==='string'?entry(c,key):-1;
-  if(!c||index<0||L.assets.locked()||L.bridge.pause.active()||L.bridge.cards.previewOpen())return false;
+  var blocked=!c?'stale':index<0?'selection':L.assets.locked()?'assets':
+   L.bridge.pause.active()?'paused':L.bridge.cards.previewOpen()?'preview':null;
+  if(blocked){
+   if(life&&(life.kind==='reward'||life.kind==='rewardDone'))log.debug('REWARD_REJECTED',c?{id:c.id,reason:blocked}:{reason:blocked});
+   return false;
+  }
   if(c.kind==='rewardDone'){
    c.consumed=true;life=null;
+   log.info('REWARD_CONTINUE',{id:c.id,declined:!!c.cards[0].decline,hasCallback:typeof c.resume==='function'});
    if(typeof c.resume==='function')L.bridge.pause.game(c.resume);
   }else{
    var source=c.kind==='reward'||c.gift?c.sources[index]:(c.kind==='pick'||c.kind==='tune'||c.cleanse||c.kind==='grille')?c.root.querySelector('[data-pick-index="'+index+'"]'):null;
-   if(!source||!c.root.contains(source)||source.disabled)return false;
+   if(!source||!c.root.contains(source)||source.disabled){
+    if(c.kind==='reward')log.debug('REWARD_REJECTED',{id:c.id,reason:'source'});
+    return false;
+   }
    if(c.choiceKind&&!L.bridge.choice.admit(c,index,source))return false;
    if(pair){c.pair=pair;log.info('GRILLE_CONFIRMED',{id:id,count:pair.length});}
    if(plan){

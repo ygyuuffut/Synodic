@@ -1,5 +1,7 @@
 # CSS 組裝與交付
 
+1.2.0-0004 的 18 個輸出共 450335 bytes。只有 card_thumbnail 變動，舊值保留於 tests/fixtures/css-migration-baseline.json 的 build120_0004OriginTargets。
+
 1.2.0-0003 保留 18 個輸出，共 449480 bytes。更新 source_styles、card_thumbnail 和 run_report。前值保存在 tests/fixtures/css-migration-baseline.json 的 build120_0003OriginTargets。
 
 1.2.0-0001 的 18 個輸出共 445523 bytes。詳見 tests/fixtures/css-migration-baseline.json 的 build120_0001OriginTargets 及[測試結果](../diagnostics/1.2.0-0001/static.txt)。

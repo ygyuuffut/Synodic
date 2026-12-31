@@ -11,6 +11,8 @@
 
   // A Full Version teaser never resolves the underlying card, even on resource refresh.
   var fullVersionFace = Object.freeze({ fullVersion: true, revealed: false, name: 'Available in Full Version' });
+  // Lavender Small / Default-NONE has no card family, image, price or use counter.
+  var declineFace = Object.freeze({ decline: true, revealed: true, name: 'NONE' });
 
   // VP010 Giantess Page Unlocked / Settings Navigation and Gallery / Info-Card.
   var archivePaths = Object.freeze({
@@ -52,12 +54,18 @@
     title.title = name;
     title.dataset.long = String(name.length > 45);
   }
-  function markUpgrade(own, art, decline) {
+  function declineIcon() {
+    var icon = MOONSHINE_ACTION_COMPONENTS.actionIcon('none');
+    // Both master glyphs share this contour. The Actions row fixes its icons at 16px.
+    icon.classList.remove('MOONSHINE-action-icon');
+    return icon;
+  }
+  function markUpgrade(own, art) {
     art.classList.add('MOONSHINE-card-thumbnail-upgrade-art');
     // Center the master's unit-square paths independently of their text baseline.
     if (art.getAttribute('viewBox') === '0 -.944 1 1') art.setAttribute('viewBox', '0 -1 1 1');
     own.cost.classList.add('MOONSHINE-card-thumbnail-upgrade-badge');
-    own.cost.replaceChildren(MOONSHINE_SYMBOLS.outlined(decline ? 'character_arrow_right' : 'build_circle'));
+    own.cost.replaceChildren(MOONSHINE_SYMBOLS.outlined('build_circle'));
   }
   // 011 is projected through the workspace. 023 and 027 mount the same face directly.
   function upgrade(record, art) {
@@ -69,7 +77,7 @@
     el.setAttribute('aria-label', record.title);
     setTitle(own.title, record.title);
     art = art || MOONSHINE_WORKSPACE.window.STG_MOBILE_UPGRADES.cardSymbol(record.id);
-    markUpgrade(own, art, false);
+    markUpgrade(own, art);
     el.append(art, own.rail);
     return el;
   }
@@ -97,6 +105,7 @@
   function update(el, dto) {
     var fullVersion = dto.fullVersion === true;
     if (fullVersion) dto = fullVersionFace;
+    else if (dto.decline === true && dto.revealed && !dto.boonId) dto = declineFace;
     var own = el._thumbnail;
     if (own && own.dto === dto) {
       resource(el);
@@ -126,6 +135,7 @@
     el.classList.add('MOONSHINE-card-thumbnail');
     el.dataset.revealed = String(dto.revealed);
     el.disabled = !dto.revealed && !fullVersion;
+    el.toggleAttribute('data-ms-decline', dto === declineFace);
     el.toggleAttribute('data-ms-ally', dto.revealed && dto.family === 'Ally');
     if (dto.boonId) el.style.removeProperty('--ms-card-color');
     else el.style.setProperty('--ms-card-color', dto.revealed ? color(dto.family) : '#4d4d4d');
@@ -140,14 +150,19 @@
     if (own.rewardArt) {
       own.rewardArt.remove();
       own.rewardArt = null;
-      own.cost.classList.remove('MOONSHINE-card-thumbnail-upgrade-badge');
+      own.cost.classList.remove('MOONSHINE-card-thumbnail-upgrade-badge', 'MOONSHINE-card-thumbnail-decline-badge');
       own.cost.replaceChildren();
     }
-    if (dto.decline || dto.boonId) {
-      own.rewardArt = MOONSHINE_ACTION_COMPONENTS.upgradeArt({id:dto.boonId || 'NONE'});
-      el.prepend(own.rewardArt);
-      markUpgrade(own, own.rewardArt, dto.decline);
+    if (dto === declineFace) {
+      own.rewardArt = declineIcon();
+      own.rewardArt.classList.add('MOONSHINE-card-thumbnail-decline-art');
+      own.cost.classList.add('MOONSHINE-card-thumbnail-decline-badge');
+      own.cost.replaceChildren(declineIcon());
+    } else if (dto.boonId) {
+      own.rewardArt = MOONSHINE_ACTION_COMPONENTS.upgradeArt({id:dto.boonId});
+      markUpgrade(own, own.rewardArt);
     }
+    if (own.rewardArt) el.prepend(own.rewardArt);
     // A missing display price does not make a condition playable or change sorting.
     var price = dto.revealed && !own.rewardArt ? dto.cost || {value:0, magnitude:'0', kind:'zero'} : null;
     own.cost.hidden = !price && !own.rewardArt && !fullVersion;

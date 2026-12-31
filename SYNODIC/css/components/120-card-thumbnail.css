@@ -144,6 +144,32 @@
   filter: drop-shadow(0 0 2px black);
 }
 
+/* Lavender Small / Default-NONE. The 104px inner width excludes the 2px
+   frame. The 16px and 74⅔px symbols share the master's unit-square path. */
+.MOONSHINE-card-thumbnail[data-ms-decline] .MOONSHINE-card-thumbnail-rail {
+  width: 28.846%;
+  background: #141414;
+}
+.MOONSHINE-card-thumbnail-decline-art {
+  position: absolute;
+  inset: 29.77cqw auto auto 28.53cqw;
+  width: 71.795cqw;
+  height: 71.795cqw;
+  color: #737373;
+}
+.MOONSHINE-card-thumbnail-decline-badge {
+  inset: 4.36cqw auto auto 6.28cqw;
+}
+.MOONSHINE-card-thumbnail-decline-badge svg {
+  display: block;
+  width: 15.385cqw;
+  height: 15.385cqw;
+}
+.MOONSHINE-card-thumbnail[data-ms-decline] .MOONSHINE-card-thumbnail-title-box { top: 21.08cqw; }
+.MOONSHINE-card-thumbnail[data-ms-decline] .MOONSHINE-card-thumbnail-title {
+  font: 500 12.82cqw/1 var(--SYNODIC-font-ui) !important;
+}
+
 /* 011/023/027/033 share the 32px rail and the remaining 76px artwork area. */
 [data-ms-variant="upgrade-thumbnail"] { --ms-card-color: #d9bb26; }
 [data-ms-variant="upgrade-thumbnail"] :is(.MOONSHINE-card-thumbnail-rail, [data-ms-class~="MOONSHINE-card-thumbnail-rail"]) {

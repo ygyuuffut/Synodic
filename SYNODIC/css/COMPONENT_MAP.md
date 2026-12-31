@@ -1,5 +1,9 @@
 # MOONSHINE 元件與樣式地圖
 
+## 1.2.0-0004 · 033 NONE
+
+components/120-card-thumbnail.css 的 data-ms-decline 標記只用於可拒領小卡及其 033 收據。圈叉由共用圖示提供。以卡片內容寬度換算 SVG 尺寸。商店 NONE 沿用升級元件。
+
 ## 1.2.0-0003 · [010 限定卡與 014](../design/MSD_DESIGN_INDEX.md#fix-120-0003)
 
 共用 015-confirm-fullscreen 的雙操作版式，190-run-report 處理 DEMO 結尾的收合與文案捲動，033-compendium 管理圖鑑內提示。限定縮圖由 card_thumbnail 的 data-full-version 選擇，普通未發現牌維持原樣。

@@ -116,9 +116,21 @@
  function activate(action,key){if(!v||v.leaving||api.assets.locked())return;if(action==='detail-close'){var backdrop=document.querySelector('#MOONSHINE-root [data-lunar-control-role="cards.detailBackdrop"]');if(backdrop)api.cards.dismissPopup(backdrop.getAttribute('data-lunar-source-key'));return;}if(preview)return;
   if(action==='deck-tool'){if(v.tools)v.tools.activate(key);return;}
   if(action==='card'&&v.bin){hand.choose(key);return;}
-  if(action==='card'){if(hand.selected()===key){if(api.cardPanel.inspect(model.id,key)){preview=true;v.root.inert=true;buttons();log.info('CARD_DETAIL_OPEN',{id:model.id,card:key});}}else {if(model.choice)log.info('CHOICE_SELECT',{id:model.id,key:key});hand.select(key,buttons);}return;}
+  if(action==='card'){
+   if(hand.selected()===key){
+    if(api.cardPanel.inspect(model.id,key)){preview=true;v.root.inert=true;buttons();log.info('CARD_DETAIL_OPEN',{id:model.id,card:key});}
+   }else{
+    if(model.choice)log.info('CHOICE_SELECT',{id:model.id,key:key});
+    hand.select(key,buttons);
+    if(model.kind==='reward'&&hand.selected()===key)log.info('REWARD_SELECT',{id:model.id,key:key});
+   }
+   return;
+  }
   if(action==='confirm'||action==='cancel'){if(action==='cancel'&&!model.cancellable)return;if(action==='confirm'&&v.confirm.disabled)return;var id=model.id,chosen=model.kind==='rewardDone'?model.entries[0].key:hand.selected();
    if(model.kind==='grille')log.info(action==='confirm'?'GRILLE_CONFIRM':'GRILLE_CANCEL',{id:id,count:chosen.length});
+   if(model.kind==='reward'||model.kind==='rewardDone'){
+    log.info(model.kind==='reward'?'REWARD_CONFIRM_PRESS':'REWARD_CONTINUE_PRESS',{id:id,key:chosen});
+   }
    if(model.choice){
     var panel=v;
     MOONSHINE_CHOICE.confirm(panel,id,chosen,function(){
