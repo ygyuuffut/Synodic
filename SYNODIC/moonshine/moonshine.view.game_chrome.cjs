@@ -84,21 +84,18 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     }
   }
 
-  function addMobileTutorialNote(tutorial, kind) {
+  function addMobileTutorialNote(tutorial) {
     if (!tutorial || tutorial.getAttribute("data-stg-mobile-optimized") === "1") return;
     tutorial.setAttribute("data-stg-mobile-optimized", "1");
-    var lines = tutorial.querySelectorAll(kind === "scan" ? ".stg-scan-tutorial-line" : ".stg-portrait-tut-line");
-    /* Drag, resize and reset instructions are desktop-only.  Keep the scan
-       heart/DATA or FX instruction, plus an explicit mobile explanation. */
+    var lines = tutorial.querySelectorAll(".stg-portrait-tut-line");
+    /* Drag, resize and reset instructions are desktop-only.  Keep the FX instruction, plus an explicit mobile explanation. */
     for (var i = 0; i < lines.length - 1; i += 1) lines[i].classList.add("stg-mobile-desktop-hint");
-    var inner = tutorial.querySelector(kind === "scan" ? ".stg-scan-tutorial-inner" : ".stg-portrait-tut-inner");
-    var close = tutorial.querySelector(kind === "scan" ? ".stg-scan-tutorial-close" : ".stg-portrait-tut-close");
+    var inner = tutorial.querySelector(".stg-portrait-tut-inner");
+    var close = tutorial.querySelector(".stg-portrait-tut-close");
     if (inner && close) {
       var note = viewDocument.createElement("div");
       note.className = "stg-mobile-tutorial-note";
-      note.textContent = kind === "scan"
-        ? "Mobile layout is fitted automatically. Open DATA, then swipe inside the readout to see every line."
-        : "Mobile layout is fitted and locked automatically so the combat HUD stays reachable.";
+      note.textContent = "Mobile layout is fitted and locked automatically so the combat HUD stays reachable.";
       inner.insertBefore(note, close);
     }
   }
@@ -283,83 +280,6 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
   function cleanupMobileTopHud(){closeMobileTinyInformation();}
   surface.STG_MOBILE_CHROME={openArt:openMobileCg,openInfo:openMobileTinyInformation,openMenu:function(opener){surface.STG_MOBILE_INGAME_OPTIONS.open(opener);}};
 
-  function updateMobileScanButton(overlay, button) {
-    if (!overlay || !button) return;
-    var minimized = overlay.classList.contains("stg-scan-minimized");
-    var complete = !!overlay.querySelector(".stg-scan-status--complete");
-    var label = minimized
-      ? "SCAN \u2191"
-      : (complete ? "DONE \u00b7 STORY \u2193" : "STORY \u2193");
-    if (button.textContent !== label) button.textContent = label;
-    button.setAttribute("aria-expanded", minimized ? "false" : "true");
-    var showComplete = complete && !minimized;
-    if (button.classList.contains("stg-mobile-scan-story-btn--complete") !== showComplete) {
-      button.classList.toggle("stg-mobile-scan-story-btn--complete", showComplete);
-    }
-  }
-
-  /* The scanner is deliberately non-modal on mobile.  Its transparent
-     positioning shell must not own the page; only the visible frame may
-     receive touches.  Add an explicit compact/restore action rather than
-     relying on the desktop-only minus glyph buried among header controls. */
-  function optimizeMobileScan(overlay) {
-    if (!overlay || !isMobile()) return;
-    if (overlay._stgOriginalMinimized === undefined) {
-      overlay._stgOriginalMinimized = overlay.classList.contains("stg-scan-minimized");
-    }
-    if (!overlay.classList.contains("stg-mobile-scan-window")) {
-      overlay.classList.add("stg-mobile-scan-window");
-    }
-    var header = overlay.querySelector(".stg-scan-header");
-    var button = overlay.querySelector(".stg-mobile-scan-story-btn");
-    if (header && !button) {
-      button = viewDocument.createElement("button");
-      button.type = "button";
-      button.className = "stg-mobile-scan-story-btn";
-      button.addEventListener("click", function (event) {
-        event.preventDefault();
-        event.stopPropagation();
-        overlay.classList.toggle("stg-scan-minimized");
-        updateMobileScanButton(overlay, button);
-      });
-      header.appendChild(button);
-    }
-    updateMobileScanButton(overlay, button);
-    /* The source cancels the heart's Web Animation before starting the
-       pop animation.  Its base position is left:0/top:0, so cancellation
-       otherwise makes the pop jump to the scan window's upper-left.  A
-       capture listener freezes the currently painted coordinates first. */
-    if (!overlay._stgMobileHeartAnchor) {
-      overlay._stgMobileHeartAnchor = true;
-      overlay.addEventListener("click", function (event) {
-        if (!isMobile()) return;
-        var heart = event.target && event.target.closest
-          ? event.target.closest(".stg-heart")
-          : null;
-        if (!heart || !overlay.contains(heart)) return;
-        var wrap = heart.parentElement;
-        if (!wrap) return;
-        var heartRect = heart.getBoundingClientRect();
-        var wrapRect = wrap.getBoundingClientRect();
-        heart.style.left = (heartRect.left - wrapRect.left + wrap.scrollLeft) + "px";
-        heart.style.top = (heartRect.top - wrapRect.top + wrap.scrollTop) + "px";
-        heart.style.transform = "none";
-      }, true);
-    }
-    if (!overlay._stgMobileScanObserver) {
-      overlay._stgMobileScanObserver = new MutationObserver(function () {
-        if (overlay.isConnected && isMobile()) {
-          updateMobileScanButton(overlay, overlay.querySelector(".stg-mobile-scan-story-btn"));
-        }
-      });
-      overlay._stgMobileScanObserver.observe(overlay, {
-        attributes: true,
-        subtree: true,
-        attributeFilter: ["class"]
-      });
-    }
-  }
-
   function extractBackgroundUrl(element) {
     if (!element) return "";
     var value = element.style.backgroundImage || surface.getComputedStyle(element).backgroundImage;
@@ -513,16 +433,6 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     if (surface.STG_MOBILE_SAVES) surface.STG_MOBILE_SAVES.cleanup();
     if (surface.STG_MOBILE_UPGRADES) surface.STG_MOBILE_UPGRADES.cleanup();
     closeMobileCg(false, true);
-    var scanButtons = viewDocument.querySelectorAll(".stg-mobile-scan-story-btn");
-    for (var j = 0; j < scanButtons.length; j += 1) scanButtons[j].remove();
-    var scans = viewDocument.querySelectorAll(".stg-mobile-scan-window");
-    for (var s = 0; s < scans.length; s += 1) {
-      scans[s].classList.remove("stg-mobile-scan-window");
-      if (scans[s]._stgOriginalMinimized !== undefined) {
-        scans[s].classList.toggle("stg-scan-minimized", scans[s]._stgOriginalMinimized);
-        delete scans[s]._stgOriginalMinimized;
-      }
-    }
     var tutorialNotes = viewDocument.querySelectorAll(".stg-mobile-tutorial-note");
     for (var t = 0; t < tutorialNotes.length; t += 1) tutorialNotes[t].remove();
     var tutorialHints = viewDocument.querySelectorAll(".stg-mobile-desktop-hint");
@@ -782,9 +692,7 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     installZoomGuard();
     ensureCharacterCarousel();
     clampMobileZoom();
-    addMobileTutorialNote(viewDocument.querySelector(".stg-scan-tutorial"), "scan");
-    addMobileTutorialNote(viewDocument.querySelector(".stg-portrait-tut"), "portrait");
-    optimizeMobileScan(viewDocument.getElementById("stg-scan-overlay"));
+    addMobileTutorialNote(viewDocument.querySelector(".stg-portrait-tut"));
     ensureMobileSaveButtons();
     ensureMobileTopHud();
     syncMobileCgViewer();
@@ -886,7 +794,7 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     }
   });
 
-  /* Settings and scanner windows are appended directly to body rather than
+  /* Attack windows are appended directly to body rather than
      to SugarCube's passage container.  Observe only direct body children so
      heart animations and story subtree changes do not cause global churn. */
   var chromeObserver = new MutationObserver(function (records) {
@@ -895,7 +803,6 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
       for (var j = 0; j < records[i].addedNodes.length; j += 1) {
         var node = records[i].addedNodes[j];
         if (!node || node.nodeType !== 1) continue;
-        if (node.id === "stg-scan-overlay") optimizeMobileScan(node);
         if (node.id === "stg-atk-overlay") { syncArtOverlayZoom(node); }
       }
     }

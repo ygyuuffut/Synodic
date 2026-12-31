@@ -2,4 +2,4 @@
 [build]
 version = "1.2.0"
 # Change this label when distinguishing builds of the same release.
-revision = "1.2.0-0004"
+revision = "1.2.0-0005"

@@ -145,6 +145,11 @@
   background: transparent !important;
   backdrop-filter: none !important;
 }
+/* Keep 016 accordion rows at content height when the viewport shortens.
+   The list owns overflow. Clipped rows would lose their touch targets. */
+.MOONSHINE-source-stg-msave-list[data-ms-library-list] {
+  grid-auto-rows: max-content;
+}
 #MOONSHINE-root .MOONSHINE-source-stg-msave-panel {
   position: relative;
   z-index: 1;
@@ -263,6 +268,34 @@
 }
 :is(.MOONSHINE-source-stg-msave-delete,.MOONSHINE-source-stg-msave-rename,.MOONSHINE-source-stg-msave-overwrite) svg { width: 16px; height: 16px; }
 .MOONSHINE-source-stg-msave-empty-detail { padding-block: 2px 8px; }
+
+/* Older saves use the same 016 accordion and 018 panel buttons. */
+.MOONSHINE-source-stg-msave-legacy {
+  box-sizing: border-box;
+  min-width: 0;
+  width: min(100%,286px);
+  margin-top: 6px;
+  border-top: 1px solid var(--ms-library-header);
+  padding: 10px 2px 0;
+  overflow-wrap: anywhere;
+}
+.MOONSHINE-source-stg-msave-legacy-title {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ms-library-selected);
+}
+.MOONSHINE-source-stg-msave-legacy-time {
+  display: block;
+  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+  color: var(--ms-library-ink);
+}
+.MOONSHINE-source-stg-msave-legacy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px;
+}
 
 #MOONSHINE-root:is(:has(.MOONSHINE-source-stg-mobile-slot-picker),[data-ms-mod-library-open])
   :is(.MOONSHINE-source-stg-mobile-main-menu,.MOONSHINE-source-menu-version) {

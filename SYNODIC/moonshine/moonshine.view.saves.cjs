@@ -3,7 +3,7 @@
   "use strict";
   var api = LUNAR.api.moonshine;
   var log = api.logger.scope('MOONSHINE.saves');
-  var controller, currentPanel, expanded = null, autosaveSubscription, onAutosave;
+  var controller, currentPanel, expanded = null, autosaveSubscription, onAutosave, pendingImport;
 
   function mobile() {
     return viewDocument.body && viewDocument.body.classList.contains("stg-mobile-portrait");
@@ -34,17 +34,24 @@
     if (source) source.click();
     else log.warn('SAVE_CONTROL_UNAVAILABLE',{action:action,slot:index});
   }
+  function download(filename, text) {
+    var link = viewDocument.createElement("a");
+    var url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    try {
+      link.href = url;
+      link.download = filename;
+      viewDocument.body.appendChild(link);
+      link.click();
+    } finally {
+      link.remove();
+      surface.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+  }
   function autoExport() {
     var payload = surface.stgReadAutosave && surface.stgReadAutosave();
     if (!payload) return;
-    var url = URL.createObjectURL(new Blob([JSON.stringify(payload)], { type: "application/json" }));
-    var link = viewDocument.createElement("a");
-    link.href = url;
-    link.download = "slay-the-giantess-autosave-" + new Date(payload.ts || Date.now()).toISOString().replace(/[:.]/g, "-") + ".json";
-    viewDocument.body.appendChild(link);
-    link.click();
-    link.remove();
-    surface.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    download("slay-the-giantess-autosave-" + new Date(payload.ts || Date.now()).toISOString().replace(/[:.]/g, "-") + ".json",
+      JSON.stringify(payload));
   }
   function stat(name, label, value, tone) {
     var node = element("div", "stat"), number = element("span", "value", value);
@@ -85,9 +92,8 @@
       stat("save_mouth", "Mouth", f.mouth || 0), stat("save_blossom", "P — Pussy", f.pussy || 0));
     detail.append(meta, metrics, fetishes);
   }
-  function card(payload, auto, index, mode) {
-    var key = auto ? "auto" : String(index), open = key === expanded;
-    var title = auto ? "Auto Save" : payload && String(payload.saveName || "").trim() || "Slot " + (index + 1);
+  function saveRow(key, title) {
+    var open = key === expanded;
     var article = element("article", "card"), toggle = button("", "toggle"), detail = element("div", "detail");
     article.dataset.msaveKey = key;
     article.setAttribute("data-ms-library-row", "");
@@ -100,6 +106,11 @@
     article.append(toggle, detail);
     detail.inert = !open;
     if (open) article.classList.add("MOONSHINE-action-open", "MOONSHINE-action-selected", "MOONSHINE-action-revealed");
+    return { card: article, toggle: toggle, detail: detail };
+  }
+  function card(payload, auto, index, mode) {
+    var title = auto ? "Auto Save" : payload && String(payload.saveName || "").trim() || "Slot " + (index + 1);
+    var row = saveRow(auto ? "auto" : String(index), title), detail = row.detail;
     var actions = element("div", "actions");
     if (payload) {
       var deleteButton = button("", "delete", index), renameButton = button("", "rename", index);
@@ -120,39 +131,112 @@
       }
     }
     if (actions.childNodes.length) detail.append(actions);
-    return { card: article, toggle: toggle, detail: detail };
+    return row;
+  }
+  function sourceLabel(slot) {
+    return slot === "auto" ? "Old Auto Save" : "Old Slot " + (slot + 1);
+  }
+  function legacyCard(entry, edition, target) {
+    var title = sourceLabel(entry.slot) + (entry.name ? " · " + entry.name : "");
+    var row = saveRow("legacy-" + entry.slot, title);
+    row.entry = entry;
+    var note = !entry.valid ? "This save cannot be imported. You can still back it up."
+      : target == null ? "All " + edition + " slots are full. You can still back up this save."
+      : "Import to " + edition + " Slot " + (target + 1) + ".";
+    if (entry.ts) row.detail.append(element("time", "legacy-time", new Date(entry.ts).toLocaleString()));
+    var actions = element("div", "legacy-actions");
+    actions.append(button("Back up", "exportLegacy"));
+    if (entry.valid && target != null) actions.append(button("Import", "importLegacy"));
+    row.detail.append(element("div", "empty-detail", note), actions);
+    return row;
+  }
+  function exportLegacy(entry) {
+    var file = api.saves.exportLegacy(entry.id);
+    if (file) {
+      try {
+        download(file.filename, file.text);
+        log.info('LEGACY_DOWNLOAD_REQUESTED', { slot: entry.slot });
+        return;
+      } catch (error) {
+        log.error('LEGACY_DOWNLOAD_FAILED', error, { slot: entry.slot });
+      }
+    }
+    surface.stgShowAlertModal({ title: "Backup failed", body: "Check your download settings and reopen Save and Load to try again." });
+  }
+  // Only the confirmed source and destination may be submitted. LUNAR checks
+  // both again at write time, including changes made by another tab.
+  function confirmImport(id, slot, edition, target, mode) {
+    var destination = edition + " Slot " + (target + 1);
+    var request = { slot: slot, target: target, edition: edition };
+    pendingImport = request;
+    surface.stgShowConfirmModal({
+      title: "Import to " + destination + "?",
+      body: sourceLabel(slot) + " could be from PC or DEMO. Only import it if you played it on " + edition +
+        ". This copies the save to an empty slot. The original and your Auto Save stay unchanged.",
+      okLabel: "Import", cancelLabel: "Cancel",
+      onCancel: function () {
+        if (pendingImport !== request) return;
+        pendingImport = null;
+        log.info('LEGACY_IMPORT_CANCELLED', request);
+      },
+      onConfirm: function () {
+        if (pendingImport !== request) return;
+        pendingImport = null;
+        if (!mobile() || !currentPanel || !currentPanel.isConnected) return;
+        log.info('LEGACY_IMPORT_CONFIRMED', request);
+        var imported = api.saves.importLegacy(id, target);
+        if (imported) expanded = String(target);
+        // Reopen through the same picker so native Load and slot actions refer
+        // to the new contents, including when a stale request was refused.
+        surface.stgOpenSlotPicker(mode);
+        if (imported) MOONSHINE_POPUPS.show({ title: "Save imported", icon: "scan_complete", detail: destination });
+        else surface.stgShowAlertModal({ title: "Import failed",
+          body: "Check the older save, the empty slot and available browser storage, then try again." });
+      }
+    });
+    log.info('LEGACY_IMPORT_PROMPT', request);
   }
   function clear() {
     if (controller) controller.destroy();
     if (currentPanel) currentPanel.remove();
-    controller = currentPanel = null;
+    controller = currentPanel = pendingImport = null;
   }
   function render(overlay) {
     if (!mobile() || !overlay || !overlay.querySelector(".stg-slot-modal:not(.stg-msave-panel)")) return;
-    var scroll = currentPanel && currentPanel.querySelector(".stg-msave-list").scrollTop;
+    var scroll = currentPanel && overlay.contains(currentPanel) && currentPanel.querySelector(".stg-msave-list").scrollTop;
     clear();
     overlay.classList.add("stg-mobile-slot-picker");
     var mode = surface._stgSlotPickerMode || "load";
     var autosave = surface.stgReadAutosave && surface.stgReadAutosave();
     var slots = surface.stgListSaveSlots ? surface.stgListSaveSlots() : [];
-    if (expanded !== "auto" && Number(expanded) >= slots.length) expanded = null;
+    var legacy = api.saves.legacy(), edition = legacy.edition.toUpperCase();
     var panel = element("section", "panel"), list = element("div", "list"), footer = element("footer", "footer");
     panel.setAttribute("data-ms-library-panel", "");
     panel.setAttribute("data-ms-css-layout", "");
-    overlay.setAttribute("aria-label", mode === "save" ? "Save Run" : "Load Run");
-    var title = element("h2", "header", "Save and Load");
+    overlay.setAttribute("aria-label", (mode === "save" ? "Save Run" : "Load Run") + " · " + edition);
+    var title = element("h2", "header", "Save and Load · " + edition);
     title.setAttribute("data-ms-library-header", "");
     list.setAttribute("data-ms-library-list", "");
     footer.setAttribute("data-ms-library-footer", "");
     footer.append(button("Close", "close"));
     panel.append(title, list, footer);
     var rows = new Map();
-    [card(autosave, true, -1, mode)].concat(slots.map(function (payload, index) {
-      return card(payload, false, index, mode);
-    })).forEach(function (row) {
+    function appendRow(row) {
       rows.set(row.card.dataset.msaveKey, row);
       list.append(row.card);
-    });
+    }
+    appendRow(card(autosave, true, -1, mode));
+    slots.forEach(function (payload, index) { appendRow(card(payload, false, index, mode)); });
+    if (legacy.entries.length) {
+      var older = element("div", "legacy");
+      var hint = legacy.target == null ? "All " + edition + " slots are full. You can still back up older saves."
+        : "Back up any save. Only import saves you played on " + edition + ".";
+      older.append(element("strong", "legacy-title", "Older saves · Edition unknown"),
+        element("div", "legacy-description", "PC and DEMO used to share saves. " + hint));
+      list.append(older);
+      legacy.entries.forEach(function (entry) { appendRow(legacyCard(entry, edition, legacy.target)); });
+    }
+    if (!rows.has(expanded)) expanded = null;
     overlay.append(panel);
     currentPanel = panel;
     var accordion = MOONSHINE_ACCORDION.controller(list, {
@@ -166,14 +250,24 @@
     if (surface.STG_MOBILE_UI) surface.STG_MOBILE_UI.syncZoom(overlay);
     panel.addEventListener("click", function (event) {
       var control = event.target.closest("[data-msave-action]");
-      if (!control || control.disabled || control.closest("[inert]")) return;
+      if (!control || control.disabled || control.closest("[inert]") || panel !== currentPanel || !panel.isConnected) return;
       var action = control.dataset.msaveAction, index = Number(control.dataset.index);
-      log.debug('SAVE_INPUT',{action:action,slot:index===-1?'auto':index,mode:mode});
-      if (action === "close") { clear(); surface.stgCloseSlotPicker(); return; }
-      var key = control.closest("[data-msave-key]").dataset.msaveKey, row = rows.get(key);
+      var article = control.closest("[data-msave-key]"), key = article && article.dataset.msaveKey, row = rows.get(key);
+      var slot = row && row.entry ? row.entry.slot : key === "auto" || key == null ? key : Number(key);
+      log.debug('SAVE_INPUT',{action:action,slot:slot,mode:mode,legacy:!!(row && row.entry)});
+      if (action === "close") {
+        clear();
+        surface.stgCloseSlotPicker();
+        api.saves.refreshMenu();
+        return;
+      }
       if (action === "toggle") {
         expanded = accordion.state.requested === row ? null : key;
         accordion.request(rows.get(expanded));
+      } else if (row.entry) {
+        if (action === "exportLegacy") exportLegacy(row.entry);
+        else if (action === "importLegacy" && row.entry.valid && legacy.target != null && !pendingImport)
+          confirmImport(row.entry.id, row.entry.slot, edition, legacy.target, mode);
       } else if (key === "auto") {
         if (action === "load") api.saves.loadAutosave();
         else if (action === "export") autoExport();

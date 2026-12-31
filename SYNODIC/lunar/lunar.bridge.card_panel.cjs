@@ -117,10 +117,17 @@
     if(STG_DISPLAY_CONFIG.detectMode()!=='mobile')return original.apply(this,arguments);
     // The picker invokes onPick only once its 200ms exit has finished.
     // Group only receipts emitted synchronously by this exact callback.
-    var grille=null;
+    var grille=null,cleanseSource=null;
     if((step||vent)&&typeof pick==='function'){
      arguments[2]=function(selected){
       var game=window._STG,plan=cleansePlan;
+      // STG closes the picker before it purges by ID. A loaded run can have
+      // the very same IDs, so retire the outgoing callback during that gap.
+      if(cleanseSource&&(cleanseSource!==life||cleanseSource.game!==game||
+         cleanseSource.scope!==L.buffer.getScope()||cleanseSource.passage!==passage())){
+       if(plan&&plan.first===selected)cleansePlan=null;
+       log.debug('CLEANSE_REJECTED',{id:cleanseSource.id,reason:'expired'});return;
+      }
       function choose(){return grille&&grille.pair?runGrille(grille,selected,pick):pick(selected);}
       if(!selected||!game||!Array.isArray(game.masterDeck)||STG_DISPLAY_CONFIG.detectMode()!=='mobile')return choose();
       if(vent){
@@ -151,7 +158,10 @@
     }else if(name==='stgShowCardPicker'&&options?.title==='<span class="stg-harmony-title">Intimate Tune-Up</span>'&&
               panel&&arguments[0]?.length&&typeof pick==='function'){
      publish(panel,arguments[0],'tune',{title:'Intimate Tune-Up'});
-    }else if(name==='stgShowCardPicker'&&arguments[0]&&arguments[0].length)publish(panel,arguments[0],step?'cleanse':'pick',arguments[1]||{});
+    }else if(name==='stgShowCardPicker'&&arguments[0]&&arguments[0].length){
+     publish(panel,arguments[0],step?'cleanse':'pick',arguments[1]||{});
+     if(step&&panel)cleanseSource=life;
+    }
     else if(name==='stgOpenDeckEvent')publish(panel,(window._stgCompCatalog||[]).slice(start),'deck',{});
     return result;
    };

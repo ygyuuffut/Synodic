@@ -217,7 +217,8 @@
   // its timer. Fresh mobile visits commit at the native handoff below.
   var alignment=(root.id==='stg-rest-root'||root.id==='stg-encounter-root')&&L.bridge.cardPanel.alignmentReceipt();
   var restTransition=root.id==='stg-rest-root'&&!!document.getElementById('stg-rest-mist');
-  var pendingCardReceipt=(restTransition&&!alignment)||!!document.querySelector('.stg-card-popup-scrim,#stg-panel.stg-card-picker-overlay')||!!L.bridge.cardPanel.read();
+  var cleansing=cleanserPending();
+  var pendingCardReceipt=cleansing||(restTransition&&!alignment)||!!document.querySelector('.stg-card-popup-scrim,#stg-panel.stg-card-picker-overlay')||!!L.bridge.cardPanel.read();
   if(pendingCardReceipt)ready=false;
   if(root.id==='stg-encounter-root'&&L.bridge.story.presentation().hidden)ready=false;
   var list=Array.from(root.querySelectorAll(controls+(root.id==='stg-defeat-cine'?',#cine-menu button':''))).filter(function(el){
@@ -348,6 +349,7 @@
    callbacks.clear();callbacks.set(review,{root:root,alignment:alignment});callbacks.set(alignment+':continue',{root:root,alignment:alignment,proceed:true});
   }
   var upgraded=availableGroup(group);
+  if(cleansing&&upgraded)upgraded.cardSelectionFollows=true;
   var shell=root.id==='stg-upgrade-root';
   var narrative=shell?{speaker:(root.querySelector('.upgrade-merlin-name,.arc-dlg-name')||{}).textContent||'Story',html:root.id==='stg-upgrade-root'?String(window._stgMerlinLine||''):(text||{}).innerHTML||''}:null;
   if(narrative){var latest=['stgArcTypewriter','stgArcTypewriterPaced'].map(function(source){return B.story.get(B.story.latest(source));}).filter(Boolean).sort(function(a,b){return b.order-a.order;})[0];narrative.paragraphId=context.id+':'+(root.id==='stg-upgrade-root'?narrative.html:latest?latest.paragraphId:'intro');}
@@ -366,7 +368,7 @@
  }
  function select(groupId,offerId){
   var model=read(),group=model&&model.upgrade;
-  if(!group||group.id!==groupId||group.completed||group.pending)return false;
+  if(!group||group.id!==groupId||group.completed||group.pending||cleanserPending())return false;
   var skip=offerId==='NONE'&&group.kind==='shop'&&!group.lab;
   if(!skip&&!group.offers.concat(group.purchases||[]).some(function(o){return o.id===offerId;}))return false;
   B.actions.update(groupId,{selected:offerId});
@@ -374,13 +376,44 @@
  }
  function finish(destination){
   if(!pending)return;var transaction=pending;pending=null;
-  B.actions.update(transaction.group.id,{completed:true,pending:false,receipt:transaction.offer,destination:destination||null,
-   // The native picker is scheduled after purchase, even when map travel is deferred.
-   cardSelectionFollows:transaction.group.kind==='shop'&&transaction.offer.id==='cache_cleanser'});
+  B.actions.update(transaction.group.id,{completed:true,pending:false,receipt:transaction.offer,destination:destination||null});
   L.logger.scope('LUNAR.actions').info('COMMAND_RESULT',{action:'confirm',group:groupLabel(transaction.group.id),phase:'committed'});
   if(transaction.group.kind==='fate')L.bridge.native.call('stgStomachFateRender');
   notify();
   if(transaction.payment)transaction.payment(transaction.offer);
+ }
+ // STG schedules the effect before first entry or a shop purchase returns.
+ // Only its own onDone is terminal, including when no card can be purged.
+ var cleanser=null;
+ function cleanserPending(auto){
+  if(!cleanser)return false;
+  if(cleanser.scope!==B.getScope()||cleanser.game!==window._STG||!cleanser.root.isConnected||cleanser.root.closest('.passage-out')){
+   cleanser=null;return false;
+  }
+  // The Lab shop requests a write during purchase. Keep the previous complete
+  // save until the receipt closes. Other routes keep their native save points.
+  if(auto===true)cleanser.autosave=true;
+  return true;
+ }
+ function beginCleanser(group,root){
+  var run=window.stgCacheCleanserRun,log=L.logger.scope('LUNAR.actions');
+  var tx=cleanser={root:root,scope:B.getScope(),game:window._STG,autosave:false};
+  function restore(){if(window.stgCacheCleanserRun===start)window.stgCacheCleanserRun=run;}
+  function start(count,done){
+   restore();
+   if(cleanser!==tx||!cleanserPending())return;
+   return run.call(this,count,function(){
+    if(cleanser!==tx||!cleanserPending())return;
+    cleanser=null;
+    log.info('CLEANSE_FINISHED',{group:group.kind,autosave:tx.autosave});
+    if(tx.autosave)window.stgWriteAutosave();
+    if(typeof done==='function')done.apply(this,arguments);
+    L.bridge.port.emit(['actions']);
+   });
+  }
+  Object.assign(start,run);window.stgCacheCleanserRun=start;
+  log.info('CLEANSE_PENDING',{group:group.kind,lab:!!group.lab});
+  return function(){restore();if(cleanser===tx)cleanser=null;};
  }
  // STG 0.3000 separates its timed fog and music ramps from the actual
  // heal / post-card exit. Skip only that interlude for mobile RestSite.
@@ -429,7 +462,10 @@
   var current=group.kind==='initial'?window._stgBlessingPicks:group.kind==='shop'?window._stgUpgradePicks:typeof window.stgFateBoons==='function'?stgFateBoons():[];
   if(offer.id!=='NONE'&&(!current||!current[offer.nativeIndex]||String(current[offer.nativeIndex].id)!==offer.id))return false;
   if(group.kind==='shop'&&offer.id!=='NONE'&&Number((window._stgUpgradeCosts||[])[offer.nativeIndex]||0)!==offer.price)return false;
+  var follows=offer.id==='cache_cleanser'&&(group.kind==='initial'||group.kind==='shop');
+  if(follows&&typeof window.stgCacheCleanserRun!=='function')return false;
   install();pending={group:group,offer:offer,root:root,scope:B.getScope()};B.actions.update(group.id,{pending:true});
+  var abortCleanser=follows&&beginCleanser(group,root);
   L.logger.scope('LUNAR.actions').info('COMMAND_SENT',{action:'confirm',group:groupLabel(groupId),offer:offer.id});
   try{
    L.bridge.pause.game(function(){
@@ -457,16 +493,16 @@
     B.actions.update(group.id,{pending:false,completed:true,receipt:purchased});
     var lab=scene(root);lab.group=null;
     L.logger.scope('LUNAR.actions').info('COMMAND_RESULT',{action:'confirm',group:group.id,phase:'lab-purchased'});
-    // Only this command result announces a follow-up. The new stock remains
-    // independently available after the native picker and removal receipts.
+    // The new stock becomes available after the native picker and receipts.
     var result=notify();
     if(payment)payment(offer);
-    return result&&offer.id==='cache_cleanser'?Object.assign({},result,{cardSelectionFollows:true}):result;
+    return result&&follows?Object.assign({},result,{cardSelectionFollows:true}):result;
    }
    if(pending&&!(current&&current[offer.nativeIndex]&&current[offer.nativeIndex].effectAsync)){pending=null;B.actions.update(group.id,{pending:false});
+    if(abortCleanser)abortCleanser();
     L.logger.scope('LUNAR.actions').warn('COMMAND_RESULT',{action:'confirm',group:groupLabel(group.id),phase:'uncommitted'});
     return false;}
-  }catch(error){pending=null;B.actions.update(group.id,{pending:false});L.logger.scope('LUNAR.actions').error('COMMAND_RESULT',error,{action:'confirm',group:groupLabel(groupId)});throw error;}
+  }catch(error){if(abortCleanser)abortCleanser();pending=null;B.actions.update(group.id,{pending:false});L.logger.scope('LUNAR.actions').error('COMMAND_RESULT',error,{action:'confirm',group:groupLabel(groupId)});throw error;}
   return notify();
  }
  function inspect(groupId,offerId){var model=read(),group=model&&model.upgrade;if(!group||group.id!==groupId||group.kind!=='rest'||group.pending)return false;var offer=group.offers.find(function(o){return o.id===offerId;}),pick=offer&&(window._stgMeditatePicks||[])[offer.nativeIndex];if(!pick||offer.id!==pick.key+':'+offer.nativeIndex)return false;logInspect(groupId,offerId);return L.bridge.cards.inspect((window.STG_CARD_TEMPLATES||{})[pick.key]);}
@@ -489,6 +525,7 @@
   });
  }
  function execute(id){
+  if(cleanserPending())return false;
   if(/^story-choice-/.test(id))return !ending()&&!document.querySelector('#stg-run-stats,#stg-tease,#stg-demo-end')&&L.bridge.storyChoices.execute(id);
   var model=read(),item=model&&model.items.find(function(v){return v.id===id;}),callback=callbacks.get(id);
   if(model&&model.scan){if(id===model.scan.id+':continue')return L.bridge.scan.proceed(model.scan.id);return false;}
@@ -517,6 +554,6 @@
     callback.node.click();followCinematicContinue(callback.root,callback.node);L.logger.scope('LUNAR.actions').info('COMMAND_RESULT',{action:'execute',id:id,phase:'dispatched'});return notify();}catch(error){L.logger.scope('LUNAR.actions').error('COMMAND_RESULT',error,{action:'execute',id:id});throw error;}
   });
  }
- L.bridge.actions={flags:function(keys){var wanted=new Set(keys||[]),flags=[];callbacks.forEach(function(c,id){if(c.node&&c.node.isConnected&&wanted.has(L.bridge.native.key(c.node)))flags.push({id:id,disabled:!!(c.locked||c.node.disabled)});});return flags;},inspect:inspect,state:function(groupId){return availableGroup(B.actions.group(groupId));},read:read,select:select,confirm:confirm,execute:execute,install:install};
+ L.bridge.actions={cleanserPending:cleanserPending,flags:function(keys){var wanted=new Set(keys||[]),flags=[];callbacks.forEach(function(c,id){if(c.node&&c.node.isConnected&&wanted.has(L.bridge.native.key(c.node)))flags.push({id:id,disabled:!!(c.locked||c.node.disabled)});});return flags;},inspect:inspect,state:function(groupId){return availableGroup(B.actions.group(groupId));},read:read,select:select,confirm:confirm,execute:execute,install:install};
  ['read','select','confirm','execute'].forEach(function(name){L.bridge.interfaces.register('actions.'+name,L.bridge.actions[name]);});
 })();

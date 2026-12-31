@@ -136,6 +136,13 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
         utility("mods", "Mods", function () { window.MOONSHINE_MODS.open(); }));
       marion.parentElement.appendChild(projectActions());
     }
+    // Unlabelled saves never enable Continue. Offer the ordinary 016 picker
+    // so a returning player can back them up or explicitly import a copy.
+    var play = content.querySelector('[data-lunar-menu-action="start"]');
+    if (play && !returning && !content.querySelector('[data-stg-mobile-menu-role="load"]') &&
+        LUNAR.api.moonshine.saves.hasLegacy()) {
+      play.after(utility("load", "Load", function () { surface.stgOpenSlotPicker("load"); }));
+    }
     content.classList.add("stg-mobile-main-menu");
     content.classList.toggle("stg-mobile-main-menu--returning", returning);
   }

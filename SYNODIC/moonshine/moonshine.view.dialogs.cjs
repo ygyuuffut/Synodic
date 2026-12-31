@@ -242,136 +242,84 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     }
   }
 
-  // Credits and developer shortcuts share a tall shell, but retain their
-  // original content, button nodes, close handlers and warning entry points.
-  function fitDevLabels(overlay, force) {
-    var body = overlay.querySelector(".stg-mobile-tall-body");
-    var widthKey = body.clientWidth + ":" + surface.innerWidth;
-    if (!force && overlay._stgDevFitWidth === widthKey) return;
-    overlay._stgDevFitWidth = widthKey;
-    overlay.querySelectorAll(".stg-mobile-dev-label").forEach(function (label) {
-      label.style.removeProperty("font-size");
-      var size = parseFloat(getComputedStyle(label).fontSize);
-      while (size > 10 && (label.scrollHeight > size * 2.3 + 1 || label.scrollWidth > label.clientWidth + 1)) {
-        size -= 0.5;
-        label.style.fontSize = size + "px";
-      }
-    });
-  }
-
-  function tallPanel(id, dev) {
+  // The normal Developer route owns its filter and trays inside Settings.
+  // A menu already open on desktop can arrive without that host. Keep its
+  // legend, tabs, buttons and original Close together in the reading panel.
+  function readingDialog(id, dev) {
     var overlay = viewDocument.getElementById(id);
-    if (!overlay || !mobile()) return;
+    if (!overlay || !mobile() || overlay.classList.contains("stg-ms-dev-inline")) return;
+    if (overlay._stgReadingDialog) { syncOverlay(overlay); return; }
     if (dev && surface.STG_MOBILE_SETTINGS && surface.STG_MOBILE_SETTINGS.mountDeveloperMenu(overlay)) return;
-    if (overlay.classList.contains("stg-ms-dev-inline")) return;
+    var card = overlay.firstElementChild;
+    var header = card && card.children[0];
+    var body = card && card.children[1];
+    var close = header && header.querySelector("button");
+    var title = header && header.firstElementChild;
+    if (!body || !close || !title) return;
     syncOverlay(overlay);
-    if (!overlay._stgMobileTallPanel) {
-      var card = overlay.firstElementChild;
-      var header = card && card.children[0];
-      var body = card && card.children[1];
-      var close = header && header.querySelector("button");
-      var title = header && header.firstElementChild;
-      if (!card || !body || !close || !title) return;
-      var state = { card: card, header: header, body: body, close: close, title: title,
-        buttons: [], sections: [], defaults: [] };
-      overlay._stgMobileTallPanel = state;
-      setText(title, dev ? "Dev Features" : "Credits");
-      setText(close, "Close");
-      if (dev) {
-        overlay.classList.add("stg-mobile-tall-panel", "stg-mobile-dev-panel");
-        ["card", "header", "title", "body", "close"].forEach(function (part) {
-          state[part].classList.add("stg-mobile-tall-" + part);
-        });
-        card.appendChild(close);
-        var accents = { "Logic Route": "#f4d975", "Gilly": "#628063",
-          "Avery": "#508ab5", "Avery’s Stomach": "#d55eb9" };
-        var accent = "hsl(260, 45%, 69%)";
-        var uniform = false;
-        Array.from(body.children).forEach(function (node) {
-          if (node.tagName !== "BUTTON") {
-            if (node.textContent.trim() === "Card Testing") uniform = true;
-            accent = (!uniform && accents[node.textContent.trim()]) || "hsl(260, 45%, 69%)";
-            node.classList.add("stg-mobile-dev-section");
-            state.sections.push(node);
-          } else {
-            var originalNodes = Array.from(node.childNodes);
-            var text = node.textContent.replace(/\\?U0001F41E|\u{1F41E}/giu, "").trim();
-            var label = viewDocument.createElement("span");
-            label.className = "stg-mobile-dev-label";
-            var split = text.indexOf(" (");
-            label.appendChild(viewDocument.createTextNode(split < 0 ? text : text.slice(0, split)));
-            if (split >= 0) {
-              label.appendChild(viewDocument.createElement("br"));
-              label.appendChild(viewDocument.createTextNode(text.slice(split + 1)));
-            }
-            node.replaceChildren(label);
-            node.classList.add("stg-mobile-dev-button");
-            state.buttons.push({ node: node, originalNodes: originalNodes });
-          }
-          node.style.setProperty("--stg-dev-accent", accent);
-        });
-      } else {
-        var footer = viewDocument.createElement("footer");
-        state.reading = { overlay: overlay, panel: card, layout: card, header: header,
-          title: title, copy: body, actions: footer };
-        state.copyTabIndex = body.getAttribute("tabindex");
-        body.tabIndex = 0;
-        overlay.classList.add("stg-mobile-credits-panel");
-        close.classList.add("stg-mobile-credits-close");
-        readingPanel(state.reading, true);
-        footer.appendChild(close);
-        card.appendChild(footer);
-        // Keep native names, individual accents and the final thank-you.
-        // The default heading and name colors follow the reading-panel palette.
-        body.querySelectorAll("[style]").forEach(function (node) {
-          var color = node.style.color;
-          var role = color === "rgb(255, 158, 208)" ? "heading" : color === "rgb(232, 214, 238)" ? "default" : null;
-          if (!role) return;
-          var className = "stg-mobile-credit-" + role;
-          node.classList.add(className);
-          state.defaults.push({ node: node, className: className });
-        });
-      }
+    if (dev) {
+      // 0.3000's second child may be the legend, not the action list.
+      body = viewDocument.createElement("div");
+      body.append(...Array.from(card.children).slice(1));
+      card.appendChild(body);
     }
-    if (dev) fitDevLabels(overlay);
+    var footer = viewDocument.createElement("footer");
+    var parts = { overlay: overlay, panel: card, layout: card, header: header,
+      title: title, copy: body, actions: footer };
+    var state = { parts: parts, close: close, dev: dev, defaults: [], copyTabIndex: body.getAttribute("tabindex") };
+    overlay._stgReadingDialog = state;
+    setText(title, dev ? (overlay.classList.contains("stg-pt-menu") ? "Playtester Links" : "Dev Features") : "Credits");
+    setText(close, "Close");
+    body.tabIndex = 0;
+    overlay.classList.add(dev ? "stg-mobile-dev-reading" : "stg-mobile-credits-panel");
+    readingPanel(parts, true);
+    footer.appendChild(close);
+    card.appendChild(footer);
+    if (dev) {
+      MOONSHINE_COMPONENTS.button(close, { style: "translucent", size: "regular", appearance: "panel" });
+      LUNAR.api.moonshine.logger.scope('MOONSHINE.dialogs').info('DEV_MENU_STANDALONE', {
+        playtester: overlay.classList.contains("stg-pt-menu")
+      });
+    } else {
+      close.classList.add("stg-mobile-credits-close");
+      // Keep native names, individual accents and the final thank-you.
+      body.querySelectorAll("[style]").forEach(function (node) {
+        var color = node.style.color;
+        var role = color === "rgb(255, 158, 208)" ? "heading" : color === "rgb(232, 214, 238)" ? "default" : null;
+        if (!role) return;
+        var className = "stg-mobile-credit-" + role;
+        node.classList.add(className);
+        state.defaults.push({ node: node, className: className });
+      });
+    }
   }
 
-  function restoreTallPanel(id) {
+  function restoreReadingDialog(id) {
     var overlay = viewDocument.getElementById(id);
-    var state = overlay && overlay._stgMobileTallPanel;
+    var state = overlay && overlay._stgReadingDialog;
     if (!state) return;
-    state.header.appendChild(state.close);
+    var parts = state.parts;
+    parts.header.appendChild(state.close);
     restoreText(state.close);
-    restoreText(state.title);
-    state.buttons.forEach(function (item) {
-      item.node.replaceChildren.apply(item.node, item.originalNodes);
-      item.node.classList.remove("stg-mobile-dev-button");
-      item.node.style.removeProperty("--stg-dev-accent");
-    });
-    state.sections.forEach(function (node) {
-      node.classList.remove("stg-mobile-dev-section");
-      node.style.removeProperty("--stg-dev-accent");
-    });
-    state.defaults.forEach(function (item) { item.node.classList.remove(item.className); });
-    if (state.reading) {
-      readingPanel(state.reading, false);
-      state.reading.actions.remove();
+    restoreText(parts.title);
+    readingPanel(parts, false);
+    parts.actions.remove();
+    if (state.dev) {
+      parts.copy.replaceWith(...Array.from(parts.copy.childNodes));
+    } else {
+      state.defaults.forEach(function (item) { item.node.classList.remove(item.className); });
       state.close.classList.remove("stg-mobile-credits-close");
-      if (state.copyTabIndex === null) state.body.removeAttribute("tabindex");
-      else state.body.setAttribute("tabindex", state.copyTabIndex);
+      if (state.copyTabIndex === null) parts.copy.removeAttribute("tabindex");
+      else parts.copy.setAttribute("tabindex", state.copyTabIndex);
     }
-    ["card", "header", "title", "body", "close"].forEach(function (part) {
-      state[part].classList.remove("stg-mobile-tall-" + part);
-    });
-    overlay.classList.remove("stg-mobile-tall-panel", "stg-mobile-dev-panel", "stg-mobile-credits-panel");
+    overlay.classList.remove("stg-mobile-dev-reading", "stg-mobile-credits-panel");
     restoreOverlay(overlay);
-    delete overlay._stgDevFitWidth;
-    delete overlay._stgMobileTallPanel;
+    delete overlay._stgReadingDialog;
   }
 
   function restore() {
-    restoreTallPanel("stg-credits");
-    restoreTallPanel("stg-dev-menu");
+    restoreReadingDialog("stg-credits");
+    restoreReadingDialog("stg-dev-menu");
     var fs = viewDocument.getElementById("stg-fs-prompt");
     if (fs) {
       fs.classList.remove("stg-mobile-fs-dialog");
@@ -442,21 +390,14 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     wrap("stgShowAlertModal", confirm);
     wrap("stgShowPromptModal", confirm);
     wrap("stgShowConsentOverlay", age);
-    wrap("stgOpenCredits", function () { tallPanel("stg-credits", false); });
-    wrap("stgShowDevMenu", function () { tallPanel("stg-dev-menu", true); });
+    wrap("stgOpenCredits", function () { readingDialog("stg-credits", false); });
+    wrap("stgShowDevMenu", function () { readingDialog("stg-dev-menu", true); });
     fullscreen();
     confirm();
     confirm(null, true);
     age();
-    tallPanel("stg-credits", false);
-    tallPanel("stg-dev-menu", true);
-  }
-  {
-    LUNAR.api.moonshine.fonts.subscribe(function (value) {
-    if(!["ui", "symbol"].includes(value.role))return;
-      var overlay = viewDocument.querySelector(".stg-mobile-dev-panel");
-      if (overlay && mobile()) fitDevLabels(overlay, true);
-    });
+    readingDialog("stg-credits", false);
+    readingDialog("stg-dev-menu", true);
   }
   surface.STG_MOBILE_DIALOGS = { mount: mount, cleanup: restore };
 })();

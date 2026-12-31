@@ -25,7 +25,7 @@
  function isolateMoment(){
   var engine=window.SugarCube,session=engine&&engine.session;
   if(!session)return 'unavailable';
-  if(session.name==='sessionStorage'&&engine.Story&&engine.Story.id){
+  if(session.name==='sessionStorage'&&engine.Story&&engine.Story.id&&!L.bridge.saves?.scopedStore?.(session)){
    var key=engine.Story.id+'.state',copy='SYNODIC-recovery.'+key,raw=sessionStorage.getItem(key);
    if(raw===null)return 'empty';
    sessionStorage.setItem(copy,raw);

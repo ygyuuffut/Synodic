@@ -284,9 +284,16 @@
   if(intent==='topic'){switchTopic(button);return;}
   if(intent==='close'){closeTop();return;}if(intent==='open'){open();return;}if(intent==='art'){api.action('art.view');return;}
   if(intent==='confirm'){
-   var before=model.upgrade.id,result=api.actions.confirm(before);refresh();
+   var before=model.upgrade.id,result=api.actions.confirm(before);
+   // Release both menu layers and their pause before STG's scheduled picker.
+   if(result?.cardSelectionFollows||result?.upgrade?.cardSelectionFollows){
+    close();
+    api.logger.scope('MOONSHINE.actions').info('CARD_SELECTION_HANDOFF',{scene:scene});
+    refresh();return;
+   }
+   refresh();
    if(result===false){button.title='The selection is no longer available or affordable.';}
-   else if(result?.cardSelectionFollows||model&&model.upgrade&&(model.upgrade.pending||model.upgrade.cardSelectionFollows||
+   else if(model&&model.upgrade&&(model.upgrade.pending||
     model.upgrade.id!==before&&!model.upgrade.lab))close();
    return;
   }

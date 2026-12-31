@@ -170,7 +170,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 10px;
 }
-.MOONSHINE-source-menu-buttons:has([data-stg-mobile-menu-role="marion"]) > :not([data-menu-utility]) {
+.MOONSHINE-source-menu-buttons:has([data-stg-mobile-menu-role="marion"]) > :is(:not([data-menu-utility]),[data-stg-mobile-menu-role="load"]) {
   grid-column: 1 / -1;
 }
 .MOONSHINE-document-body.MOONSHINE-source-stg-mobile-short .MOONSHINE-source-stg-mobile-main-menu--returning .MOONSHINE-source-menu-buttons:has([data-synodic-links]) > :is([data-stg-mobile-menu-role="new-run"],[data-stg-mobile-menu-role="load"],[data-stg-mobile-menu-role="compendium"],[data-stg-mobile-menu-role="settings"]) {

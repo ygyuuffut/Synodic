@@ -53,5 +53,28 @@
   }
   return copy;
  }
- L.adapter.saves={intent:intent,named:named,location:location,cardPlays:cardPlays};
+ function parse(raw){
+  try{return raw===null?null:JSON.parse(raw);}catch(_){return null;}
+ }
+ function compatible(payload,edition){
+  return !!payload&&(!Object.hasOwn(payload,'synodicEdition')||payload.synodicEdition===edition);
+ }
+ // Imported globals are assigned to window by STG. A file may restore run
+ // fields, never the active edition, storage keys or command functions.
+ function importable(payload,edition,version,globals){
+  function record(value){return !!value&&typeof value==='object'&&!Array.isArray(value);}
+  return compatible(payload,edition)&&payload.v===version&&record(payload.state)&&record(payload.state.player)
+   &&(!Object.hasOwn(payload,'saveName')||typeof payload.saveName==='string')
+   &&(!Object.hasOwn(payload,'resume')||['MapScreen','RestSite','Blessing','StomachMap','StomachFate','Lab'].includes(payload.resume))
+   &&(!Object.hasOwn(payload,'globals')||record(payload.globals)&&Object.keys(payload.globals).every(function(key){
+    return key==='_stgLabView'||globals.includes(key);
+   }));
+ }
+ function legacyEntry(id,slot,payload,valid){
+  return Object.freeze({id:id,slot:slot,valid:valid,
+   name:typeof payload?.saveName==='string'?payload.saveName.trim():'',
+   ts:Number.isFinite(payload?.ts)&&payload.ts>0&&payload.ts<=8640000000000000?payload.ts:0});
+ }
+ L.adapter.saves={intent:intent,named:named,location:location,cardPlays:cardPlays,
+  parse:parse,compatible:compatible,importable:importable,legacyEntry:legacyEntry};
 })();

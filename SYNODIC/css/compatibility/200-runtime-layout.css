@@ -11,7 +11,7 @@
 #MOONSHINE-root#MOONSHINE-root [data-ms-class~="stg-story-actions"] {justify-self:end;max-width:100%;}
 #MOONSHINE-root#MOONSHINE-root [data-ms-class~="stg-story-status"] {position:static !important;grid-column:2;left:auto;top:auto;transform:none !important;justify-self:center;}
 #MOONSHINE-root#MOONSHINE-root [data-ms-class~="stg-story-panel"] {bottom:calc(10px + var(--ms-visual-bottom,0px) + var(--ms-safe-bottom)) !important;max-height:calc(var(--stg-mobile-vh,100dvh) - var(--ms-safe-top) - var(--ms-safe-bottom) - 100px) !important;}
-#MOONSHINE-root#MOONSHINE-root [data-ms-class~="stg-ig-panel"],#MOONSHINE-root#MOONSHINE-root [data-ms-class~="stg-msave-panel"],#MOONSHINE-root#MOONSHINE-root [data-ms-class~="stg-mobile-tall-card"] {max-height:calc(var(--stg-mobile-vh,100dvh) - var(--ms-safe-top) - var(--ms-safe-bottom) - 16px) !important;min-height:0;}
+#MOONSHINE-root#MOONSHINE-root [data-ms-class~="stg-ig-panel"],#MOONSHINE-root#MOONSHINE-root [data-ms-class~="stg-msave-panel"] {max-height:calc(var(--stg-mobile-vh,100dvh) - var(--ms-safe-top) - var(--ms-safe-bottom) - 16px) !important;min-height:0;}
 #MOONSHINE-root#MOONSHINE-root [data-ms-class~="stg-story-root"] {min-height:var(--stg-mobile-vh,100dvh) !important;}
 #MOONSHINE-root#MOONSHINE-root [data-ms-class~="stg-mobile-top-hud"] {position:fixed !important;top:calc(var(--ms-hud-top) + 6px) !important;left:var(--ms-hud-left) !important;right:var(--ms-hud-right) !important;width:auto !important;max-width:none !important;}
 #MOONSHINE-root#MOONSHINE-root [data-ms-component="card"] {min-width:0;}

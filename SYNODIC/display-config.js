@@ -4,6 +4,7 @@
 (function () {
   "use strict";
 
+  var lastMode;
   var config = {
     mode: "auto", // auto | mobile | desktop
     mobile: {
@@ -51,6 +52,15 @@
     },
 
     detectMode: function () {
+      var requested = this.requestedMode();
+      // A desktop scan has its own live callbacks. Let the game finish it
+      // before mounting a different renderer. Never change the preference.
+      if (lastMode === "desktop" && requested === "mobile" &&
+          window.LUNAR?.bridge?.scan?.retainDesktop?.()) return lastMode;
+      return lastMode = requested;
+    },
+
+    requestedMode: function () {
       if (this.mode === "mobile" || this.mode === "desktop") return this.mode;
       var touchPointer = window.matchMedia(this.mobile.pointerQuery).matches;
       var mobileHint = !!(navigator.userAgentData && navigator.userAgentData.mobile);

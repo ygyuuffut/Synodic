@@ -90,7 +90,15 @@
       storyDisplay:L.bridge.resources.storyDisplay,cycleStory:command('media.cycleStory',L.bridge.resources.cycleStory),
       source:L.bridge.resources.videoSource,background:L.bridge.resources.storyVideo,subscribe:L.bridge.resources.mediaSubscribe,
       replay:L.bridge.resources.replay,control:command('media.control',L.bridge.resources.controlReplay),viewport:L.bridge.resources.replayViewport}),
-    saves:Object.freeze({subscribeAutosave:L.bridge.saves.subscribeAutosave,loadAutosave:command('saves.loadAutosave',L.bridge.saves.loadAutosave)}),
+    saves:Object.freeze({
+      edition:L.bridge.saves.edition,hasSave:L.bridge.saves.hasSave,hasLegacy:L.bridge.saves.hasLegacy,
+      legacy:L.bridge.saves.legacy,
+      exportLegacy:command('saves.exportLegacy',L.bridge.saves.exportLegacy),
+      importLegacy:command('saves.importLegacy',L.bridge.saves.importLegacy),
+      refreshMenu:command('saves.refreshMenu',L.bridge.main_menu.refreshSaves),
+      subscribeAutosave:L.bridge.saves.subscribeAutosave,
+      loadAutosave:command('saves.loadAutosave',L.bridge.saves.loadAutosave)
+    }),
     map:Object.freeze({read:L.bridge.map.read,enter:command('map.enter',L.bridge.map.enter)}),
     location:Object.freeze({context:L.bridge.location.context,read:L.bridge.location.read,storyProfile:function(kind){return immutable(L.bridge.location.storyProfile(kind));},storyUpgrades:function(){return immutable(L.bridge.location.storyUpgrades());}}),
     mainMenu:Object.freeze({read:L.bridge.main_menu.read,watermark:L.bridge.main_menu.watermark}),
@@ -125,7 +133,7 @@
     // Native-symbol compatibility is a translation adapter, not a native object.
     port:Object.freeze({read:L.bridge.port.read,write:L.bridge.port.write,invoke:L.bridge.port.invoke,route:L.bridge.port.route}),
     storage:Object.freeze({getItem:function(key){return localStorage.getItem(key);},setItem:function(key,value){localStorage.setItem(key,value);},removeItem:function(key){localStorage.removeItem(key);}}),
-    resetStorage:function(){L.bridge.development.set(false);L.bridge.resources.setVideoMode('off');[localStorage,sessionStorage].forEach(function(store){var keys=Array.from({length:store.length},function(_,i){return store.key(i);});keys.filter(function(key){return key&&key.indexOf('stg_')===0;}).forEach(function(key){store.removeItem(key);});});if(window.SugarCube){if(SugarCube.storage)SugarCube.storage.clear();if(SugarCube.session)SugarCube.session.clear();}},
+    resetStorage:command('saves.resetStorage',L.bridge.saves.resetStorage),
     nativeAlert:function(message){return (window._stgNativeAlert||window.alert)(message);}
   });
 })();

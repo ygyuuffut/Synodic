@@ -1,5 +1,9 @@
 # MOONSHINE 元件與樣式地圖
 
+## 1.2.0-0005 · 存檔與獨立視窗
+
+014-main-menu.css 和 036-saves.css 處理僅有舊存檔的入口、版別及備份列。016-reading-panel.css 承接獨立開發者視窗，005 設定內仍用原分組。017 和 200 移除舊高面板規則。022-scanner-source.css 只保留非掃描的原生相容樣式。手機掃描沿用 026。
+
 ## 1.2.0-0004 · 033 NONE
 
 components/120-card-thumbnail.css 的 data-ms-decline 標記只用於可拒領小卡及其 033 收據。圈叉由共用圖示提供。以卡片內容寬度換算 SVG 尺寸。商店 NONE 沿用升級元件。

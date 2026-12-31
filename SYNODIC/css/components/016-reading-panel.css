@@ -88,3 +88,59 @@
 .MOONSHINE-reading-panel .MOONSHINE-reading-actions [data-ms-button-size="regular"] {
   --ms-button-width: 80px;
 }
+
+/* Page Guide 004. Keep the native credits content and exit. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-portrait :is(.MOONSHINE-source-stg-mobile-credits-panel, .MOONSHINE-source-stg-mobile-dev-reading) {
+  --ms-reading-surface: #171320;
+  --ms-reading-strip: #422e6b;
+  --ms-reading-line: #7e57db;
+  --ms-reading-heading: #c0adeb;
+  --ms-reading-ink: #9f81e4;
+  background: rgb(0 0 0 / 30%) !important;
+}
+.MOONSHINE-source-stg-mobile-credits-panel .MOONSHINE-source-stg-mobile-reading-copy :where(div, span, strong, em, b, i) {
+  font-family: inherit !important;
+  overflow-wrap: anywhere;
+}
+.MOONSHINE-source-stg-mobile-credits-panel .MOONSHINE-source-stg-mobile-reading-copy div {
+  font-size: inherit !important;
+  line-height: inherit !important;
+}
+.MOONSHINE-source-stg-mobile-credits-panel .MOONSHINE-source-stg-mobile-credit-default {
+  color: var(--ms-reading-ink) !important;
+}
+.MOONSHINE-source-stg-mobile-credits-panel .MOONSHINE-source-stg-mobile-credit-heading {
+  color: var(--ms-reading-heading) !important;
+  font-weight: 600;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  text-shadow: none !important;
+}
+.MOONSHINE-source-stg-mobile-credits-panel .MOONSHINE-source-stg-mobile-reading-actions .MOONSHINE-source-stg-mobile-credits-close,
+.MOONSHINE-source-stg-mobile-dev-reading .MOONSHINE-source-stg-mobile-reading-actions button {
+  --ms-button-text-default: #c0adeb;
+  --ms-button-text-hover: #dfd6f5;
+  --ms-button-text-pressed: #dfd6f5;
+  margin: 0;
+}
+
+/* Only the standalone developer menu. The 005 trays use 032-settings. */
+.MOONSHINE-source-stg-mobile-dev-reading #MOONSHINE-source-stg-dev-legend,
+.MOONSHINE-source-stg-mobile-dev-reading #MOONSHINE-source-stg-dev-body {
+  overflow: visible !important;
+  padding: 0 !important;
+  font: inherit !important;
+  color: inherit !important;
+}
+.MOONSHINE-source-stg-mobile-dev-reading #MOONSHINE-source-stg-dev-body > button {
+  --ms-button-layout-width: 100%;
+}
+.MOONSHINE-source-stg-mobile-dev-reading #MOONSHINE-source-stg-dev-body > div:has(> button) {
+  flex-wrap: wrap;
+}
+.MOONSHINE-source-stg-mobile-dev-reading .MOONSHINE-source-stg-dev-head {
+  font: inherit !important;
+  font-weight: 600 !important;
+  letter-spacing: normal !important;
+  text-shadow: none !important;
+}

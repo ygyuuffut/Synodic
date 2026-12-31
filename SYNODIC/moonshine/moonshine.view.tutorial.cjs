@@ -14,15 +14,15 @@
     ["Start", "profile_home", "Your first run", "Tap a gold circle or its control for help. Swipe the picture left or right past halfway to turn the page. Slide the top bar to find more tabs. In a run, tap the person icon, then the bookmark to reopen this guide.", [
       [258, 184, "Play", "Tap Play on the home screen. The first time, choose Yes for this guide or Later to go straight to character selection. Close the guide to continue.", [14, 164, 300, 40]],
       [214, 292, "Deploy", "Use the arrows on Select Your Tiny to choose an unlocked character. Tap Deploy at the bottom right to meet Professor Arc.", [233, 273, 96, 41]],
-      [246, 345, "Continue Run", "Continue Run loads your newest save. If you see Run Interrupted after reloading the map, tap OK and use Continue Run, or use Load to choose a specific save.", [35, 327, 260, 37]],
-      [84, 386, "New Run", "Start over with a new character. Check the prompt before confirming. Cancel takes you back without starting over.", [35, 368, 260, 37]],
-      [232, 428, "Load", "Open the saved runs and choose a slot. Check its location before loading. To make a save, look for the gear on the map.", [35, 410, 260, 37]]
+      [246, 345, "Continue Run", "Resume the newest save for this edition (PC or DEMO). If you see Run Interrupted after reloading the map, tap OK, then choose Continue Run or Load.", [35, 327, 260, 37]],
+      [84, 386, "New Run", "The next Auto Save replaces only this edition’s previous Auto Save. You keep your manual slots and the other edition’s saves. Tap Cancel to go back.", [35, 368, 260, 37]],
+      [232, 428, "Load", "Choose a slot to load. If you see Older saves, back them up first. Only import a save if you played it in this edition.", [35, 410, 260, 37]]
     ]],
-    ["Upgrade", "manufacturing", "Your first upgrade", "At Professor Arc, open Actions and choose an upgrade. The top row opens the offers. The bottom two choices become available after you confirm.", [
+    ["Upgrade", "manufacturing", "Your first upgrade", "At Professor Arc, open Actions and choose Upgrade. Finish any card removal before you choose Explore Lab or Embark.", [
       [245, 56, "Upgrade", "Tap the gold row to highlight it, then tap it again to see the offers. If it’s already highlighted, tap once.", [15, 37, 290, 36]],
       [137, 180, "Compare the offers", "Tap a card to select it. Tap it again to read its effect. Tap outside the preview to return and compare another card.", [75, 100, 178, 207]],
-      [214, 312, "Confirm", "Confirm the selected upgrade. If Cache Cleanser asks you to remove cards, select the requested number and confirm before leaving.", [196, 326, 65, 30]],
-      [258, 389, "Explore Lab", "Visit the Lab to look around before setting out. Tap Embark via Vent when you’re ready.", [17, 371, 285, 34]],
+      [214, 312, "Confirm", "If you have removable cards, confirming Cache Cleanser opens card selection right away. Pick the number shown, tap Confirm, then tap outside the receipt to close it.", [196, 326, 65, 30]],
+      [258, 389, "Explore Lab", "After Cache Cleanser, reopen Actions and choose Explore Lab. Entering the Lab saves your updated deck. Tap Embark via Vent when you’re ready.", [17, 371, 285, 34]],
       [182, 427, "Embark", "Leave directly from Arc’s room. At “Begin the Run?” tap Embark to start, or Not yet to stay. If the exit is dim, check your upgrade.", [17, 411, 285, 34]]
     ]],
     ["Story", "dev_talk", "Read and choose", "Swipe up inside a passage to read more. Continue turns the page. When it changes to Actions, open the list. These are examples from different scenes.", [
@@ -79,13 +79,15 @@
       [300, 207, "Accept", "Collect the listed rewards. If a card notice has a page count, swipe to review the cards before tapping outside to continue.", [241, 191, 80, 31]],
       [207, 421, "After a defeat", "Tap Continue to follow the outcome. If a run report appears, scroll through the results, then use its Continue button.", [243, 408, 79, 34]]
     ]],
-    ["Save", "save", "Save or resume", "On the map, tap the gear and open Save and Load. In other places, tapping a grey save disk shows the reminder below.", [
+    ["Save", "save", "Save or resume", "On the map, tap the gear and open Save and Load. Check the edition in the title. These examples show an older save, a manual slot and a grey save disk.", [
       [298, 51, "In-Game Settings", "From the map, tap the gear. In Ingame Options, tap the disk at the top right to open Save and Load.", [290, 12, 34, 37]],
-      [260, 125, "Auto Save", "The game updates this checkpoint as you travel. Continue Run opens the newest save, including Auto Save. Use a separate slot to keep a particular moment.", [27, 103, 277, 41]],
+      [260, 125, "Auto Save", "PC and DEMO keep separate saves. Continue Run opens the newest manual or automatic save for this edition. Use a manual slot to keep a particular moment.", [27, 103, 277, 41]],
       [138, 330, "Save in a slot", "Expand a manual slot and tap the disk at the bottom to save. In a filled slot it sits between LOAD and EXPORT. Check the slot before confirming Overwrite.", [122, 310, 84, 38]],
       [47, 330, "Load a specific save", "Choose Load on the home screen, open the slot you want, then tap LOAD.", [30, 309, 92, 38]],
-      [286, 330, "Keep a backup", "Choose EXPORT to download a copy of a saved run. To restore a file, open Load on the home screen and choose Import in an empty slot.", [210, 309, 94, 38]],
-      [139, 381, "Cannot save here", "A grey save disk in a story or battle means you can’t write to this slot here. Tap it for a reminder. Return to the map and open Save and Load to try again.", [37, 357, 256, 97]]
+      [286, 330, "Keep a backup", "Tap EXPORT to download a copy of a saved run. To restore a file from this edition, open Load and tap Import in an empty manual slot.", [210, 309, 94, 38]],
+      [139, 381, "Cannot save here", "Tap a grey save disk during a story or battle for a reminder. Return to the map to save. In Load, the Import button beside a grey disk lets you restore a file.", [37, 357, 256, 97]],
+      [112, 217, "Back up an older save", "In Load, open a row under Older saves and tap Back up to download the original. You can still back it up when all your slots are full.", [30, 224, 96, 40]],
+      [218, 217, "Import an older save", "Only import saves you played in this edition. Tap Import and confirm the first empty manual slot. The original and Auto Save stay intact. Tap LOAD on the copy to resume.", [204, 224, 96, 40]]
     ]],
     ["Report", "download", "Finish a run", "Scroll down past Final Upgrades. If this ending brings resources back to the Lab, Statistics Recovery lists them there. Tap Continue to follow your ending.", [
       [272, 31, "Download the report", "Tap the download icon to keep a picture of your results, including any recovered resources. Use EXPORT in Save and Load for a playable backup.", [286, 15, 38, 30]],
@@ -138,7 +140,7 @@
       [105, 53, "Read the title", "New Cards Gained! means your deck has already changed. The preview lets you check the result.", [38, 18, 191, 30]],
       [211, 30, "Other card types", "The top counter is your place in the list. Here page 1/2 shows the first of two card types. Swipe past halfway to see the other. Tap outside to dismiss the entire notice.", [230, 18, 62, 30]],
       [206, 174, "Count copies", "The × 2 at the bottom means two copies of Taunt were added. The 1/2 at the top means the first of two types.", [38, 156, 254, 40]],
-      [206, 369, "Cards lost", "A VOID choice can remove every copy of the named card. This receipt shows two copies of Taunt lost. Closing it does not remove any more.", [38, 347, 254, 38]],
+      [206, 369, "Cards lost", "The VOID can remove every copy of a card. Here you lost two Taunts. Cache Cleanser shows only the cards you chose. Tap outside the receipt to continue.", [38, 347, 254, 38]],
       [147, 414, "Most Played Card", "Each card you play counts toward your favourite. New saves keep the history used by the run report and the VOID. Looking at a card never counts as playing it.", [5, 398, 320, 32]]
     ]]
   ];
@@ -159,10 +161,10 @@
       [255, 421, "Leave the preview", "Return to Main Menu stays available while the message is hidden. Tap it to finish watching and go home.", [44, 404, 242, 35]]
     ]]
   ];
-  function diagram(view,lesson,explain){
+  function diagram(view,lesson,demo,explain){
     var art=node('img','drawing'),active=null;
     art.alt='';art.draggable=false;
-    art.src=MOONSHINE_TUTORIAL_ART[lesson[0].toLowerCase()];
+    art.src=MOONSHINE_TUTORIAL_ART[demo&&lesson[0]==='Save'?'saveDemo':lesson[0].toLowerCase()];
     view.append(art);
     var controls=lesson[4].map(function(point,index){
       var b=node('button');b.type='button';b.className='MOONSHINE-scan-region';
@@ -191,7 +193,7 @@
 
   function mount(panel){
     // STG may still be starting when this module is evaluated.
-    var lessons=api.compendium.demo()?commonLessons.concat(demoLessons):commonLessons;
+    var demo=api.compendium.demo(),lessons=demo?commonLessons.concat(demoLessons):commonLessons;
     var title=node('div','title','Synodic Tutorials'),nav=node('div');
     nav.className='MOONSHINE-mc-nav';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Tutorials');
     var viewport=node('div','viewport'),track=node('div','track');
@@ -207,7 +209,7 @@
       var heading=node('strong','heading',lesson[2]),text=node('div','text',lesson[3]);
       example.dataset.lesson=String(i);
       copy.id='MOONSHINE-tut-copy-'+i;copy.setAttribute('aria-live','polite');text.tabIndex=0;
-      diagram(example,lesson,function(name,detail){
+      diagram(example,lesson,demo,function(name,detail){
         if(page!==active||preview||disposed)return;
         heading.textContent=name;text.textContent=detail;text.scrollTop=0;
         if(description)description.cancel();

@@ -167,6 +167,24 @@
    return result;
   };
  }
+ // Hand off only after the original desktop overlay has finished leaving.
+ // The game drops its id at fade-out start, before removing the node.
+ var desktopScan=null;
+ function retainDesktop(){
+  if(desktopScan)return true;
+  var node=document.getElementById('stg-scan-overlay');
+  if(!node||!node.parentNode)return false;
+  desktopScan=node;
+  log.info('DESKTOP_SCAN_HANDOFF_DEFERRED');
+  var observer=new MutationObserver(function(){
+   if(node.isConnected)return;
+   observer.disconnect();desktopScan=null;
+   log.info('DESKTOP_SCAN_HANDOFF_READY');
+   window.dispatchEvent(new Event('stg-display-config-change'));
+  });
+  observer.observe(node.parentNode,{childList:true});
+  return true;
+ }
  function install(){
   installInteractive();
   // Read-only legacy gallery dismissal must not discard a pending story scan.
@@ -174,7 +192,7 @@
   [['stgBodyExplorationChoose','body'],['stgEncounterEventChoose','encounter']].forEach(function(entry){var original=window[entry[0]];if(typeof original!=='function'||original._lunarScan)return;var wrapped=function(){return capture(entry[1],original,this,arguments);};Object.assign(wrapped,original);wrapped._lunarScan=true;window[entry[0]]=wrapped;});
   var show=window.stgShowScanOverlay;if(typeof show==='function'&&!show._lunarScan){var wrapper=function(){try{if(mobile()&&replaying)return;return show.apply(this,arguments);}catch(error){if(L.recovery)L.recovery.remember(error);throw error;}};Object.assign(wrapper,show);wrapper._lunarScan=true;window.stgShowScanOverlay=wrapper;}
  }
- L.bridge.scan=Object.freeze({install:install,source:source,interactive:interactive,part:part,angle:angle,gillyComplete:gillyComplete,hasBodyScan:hasBodyScan,read:read,inspection:inspection,token:token,release:release,hit:hit,freeze:freeze,suspend:suspend,proceed:proceed,cancel:cancel});
+ L.bridge.scan=Object.freeze({install:install,retainDesktop:retainDesktop,source:source,interactive:interactive,part:part,angle:angle,gillyComplete:gillyComplete,hasBodyScan:hasBodyScan,read:read,inspection:inspection,token:token,release:release,hit:hit,freeze:freeze,suspend:suspend,proceed:proceed,cancel:cancel});
  window.addEventListener('LUNAR-navigation',function(e){if(e.detail&&e.detail.type===':passageinit')cancel('navigation');});
  window.addEventListener('stg-display-config-change',function(){if(!mobile())cancel('mode-change');});
 })();

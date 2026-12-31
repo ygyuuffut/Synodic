@@ -135,7 +135,7 @@ var settingsLog=LUNAR.api.moonshine.logger.scope('MOONSHINE.settings');
       + action("tutorials", "Tutorials", true, false, "Reset Tutorials")
       + action("compendium", "Compendium", true, false, "Reset Compendium")
       + action("age", "Age Confirmation", true, !consentStored(), "Reset Age Confirmation")
-      + action("factory", "ALL", true, false, "Reset All to Default") + '</div>';
+      + action("factory", "ALL", true, false, "Reset All Saves") + '</div>';
   }
   function expand(button, body, open) {
     button.setAttribute("aria-expanded", String(open));
@@ -263,7 +263,7 @@ var settingsLog=LUNAR.api.moonshine.logger.scope('MOONSHINE.settings');
   }
   function resetAllToDefault() {
     try {
-      LUNAR.api.moonshine.resetStorage();
+      if(!LUNAR.api.moonshine.resetStorage())throw new Error('Reset unavailable');
     } catch (error) {
       settingsLog.error('SETTINGS_RESET_FAILED',error);
       surface.stgShowAlertModal({ title: "Reset Failed", body: "Browser storage could not be cleared.", danger: true });
@@ -299,10 +299,13 @@ var settingsLog=LUNAR.api.moonshine.logger.scope('MOONSHINE.settings');
     else if (id === "tutorials") call("stgResetTutorials");
     else if (id === "compendium") { call("stgResetCompendium"); return; }
     else if (id === "factory") {
-      var title = "Reset All to Default?";
-      var body = "This will delete all saved runs, Compendium discoveries, settings, and acknowledged warnings. This cannot be undone.";
+      var edition = LUNAR.api.moonshine.saves.edition().toUpperCase();
+      var title = "Reset All " + edition + " Saves?";
+      var body = "Delete the " + edition + " autosave, all three " + edition + " slots and this edition’s session? This cannot be undone. The other edition, older saves, shared settings and Compendium are kept.";
+      settingsLog.info('SETTINGS_RESET_PROMPT',{edition:edition});
       surface.stgShowConfirmModal({ title: title, body: body, danger: true,
-        okLabel: "Reset All", cancelLabel: "Cancel", onConfirm: resetAllToDefault });
+        okLabel: "Reset All", cancelLabel: "Cancel", onConfirm: resetAllToDefault,
+        onCancel: function(){settingsLog.info('SETTINGS_RESET_CANCELLED',{edition:edition});} });
       return;
     }
     else if (id === "age") {
