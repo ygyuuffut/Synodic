@@ -7,7 +7,22 @@
    // already normalized CRLF to LF; BR, paragraphs and inline markup survive.
    html:String(source.html||''),blocks:[],background:source.background,
    actionsAvailable:!source.consumed,viewArtAvailable:false,
-   items:source.items.map(function(item){var label=L.adapter.storyActions.label(item.text);return {id:item.id,label:label,summary:label,html:String(item.html||''),category:'dialogue',activation:item.role==='menu'?'direct':item.role.startsWith('vision-')?null:'accordion',disabled:!!(source.consumed||item.disabled)};})
+   items:source.items.map(function(item){
+    var label=L.adapter.storyActions.label(item.text);
+    var result={id:item.id,label:label,summary:label,html:String(item.html||''),
+     category:item.role.startsWith('inside-')?'decision':'dialogue',
+     activation:item.role==='menu'?'direct':item.role==='warning'?'prompt':item.role.startsWith('vision-')?null:'accordion',
+     disabled:!!(source.consumed||item.disabled)};
+    if(item.spent)result.spent=true;
+    if(item.slay)result.category='slay';
+    if(item.deadEnd)result.affiliation='void';
+    if(item.deal)result.commitOnConfirm=true;
+    if(item.blockedReason)result.blockedReason=item.blockedReason;
+    if(item.requirement)result.requirement=item.requirement;
+    if(item.hoverTip)result.hoverTip=item.hoverTip;
+    if(item.deadEnd)result.deadEnd=true;
+    return result;
+   })
   };}
  };
 })();

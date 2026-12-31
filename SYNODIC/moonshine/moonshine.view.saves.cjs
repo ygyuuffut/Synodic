@@ -2,6 +2,7 @@
 (function (surface, viewDocument) {
   "use strict";
   var api = LUNAR.api.moonshine;
+  var log = api.logger.scope('MOONSHINE.saves');
   var controller, currentPanel, expanded = null, autosaveSubscription, onAutosave;
 
   function mobile() {
@@ -31,6 +32,7 @@
     var original = overlay.querySelector(".stg-slot-modal:not(.stg-msave-panel)");
     var source = original && original.querySelector('[data-action="' + action + '"][data-slot="' + index + '"]');
     if (source) source.click();
+    else log.warn('SAVE_CONTROL_UNAVAILABLE',{action:action,slot:index});
   }
   function autoExport() {
     var payload = surface.stgReadAutosave && surface.stgReadAutosave();
@@ -58,7 +60,13 @@
     var control = button("", "overwrite", index);
     control.dataset.msGuideControl = "";
     control.setAttribute("aria-label", auto ? "Save to Auto Save" : (filled ? "Overwrite Slot " : "Save to Slot ") + (index + 1));
-    control.disabled = auto || !canWrite(mode);
+    // A manual disk opened from an unsafe passage still explains the lock.
+    // Auto Save and the home Load picker have no manual write action at all.
+    var locked = !canWrite(mode);
+    if (locked && !auto && viewDocument.getElementById("stg-mobile-ingame-options")) {
+      control.setAttribute("aria-disabled","true");
+      control.dataset.saveUnavailable = "";
+    } else control.disabled = auto || locked;
     control.append(icon("profile_save"));
     return control;
   }
@@ -160,6 +168,7 @@
       var control = event.target.closest("[data-msave-action]");
       if (!control || control.disabled || control.closest("[inert]")) return;
       var action = control.dataset.msaveAction, index = Number(control.dataset.index);
+      log.debug('SAVE_INPUT',{action:action,slot:index===-1?'auto':index,mode:mode});
       if (action === "close") { clear(); surface.stgCloseSlotPicker(); return; }
       var key = control.closest("[data-msave-key]").dataset.msaveKey, row = rows.get(key);
       if (action === "toggle") {
@@ -169,7 +178,11 @@
         if (action === "load") api.saves.loadAutosave();
         else if (action === "export") autoExport();
       } else {
-        if (action === "overwrite" && !canWrite(mode)) return;
+        if (action === "overwrite" && (control.hasAttribute("data-save-unavailable") || !canWrite(mode))) {
+          MOONSHINE_POPUPS.show({scope:"save-unavailable",icon:"save_unavailable",
+            title:"You cannot Save here!",detail:"Try again when back in the map"});
+          return;
+        }
         nativeAction(overlay, action, index);
       }
     });
@@ -189,6 +202,7 @@
         if (!viewDocument.getElementById("stg-slot-picker")) expanded = null;
         var result = nativeOpen.apply(this, arguments);
         render(viewDocument.getElementById("stg-slot-picker"));
+        if (currentPanel) log.info('SAVE_PICKER_OPEN',{mode:arguments[0]==='save'?'save':'load'});
         return result;
       };
       hookedOpen._stgMobileSaves = true;

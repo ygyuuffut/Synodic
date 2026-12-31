@@ -8,6 +8,41 @@
   cancel.textContent=model.kind==='deck'||model.alignment||model.title==='Reverse Alignment'?'Close':'Cancel';
   confirm.dataset.cardPanelAction='confirm';confirm.textContent='Confirm';confirm.disabled=true;confirm.hidden=model.kind==='deck';
   var header=null,overlay=document.createElement('div');overlay.id='MOONSHINE-card-overlay';overlay.setAttribute('data-MOONSHINE-owned','');
+  if(model.kind==='cleanse'||model.kind==='grille'||model.kind==='tune'){
+   root.dataset.msCleanse='';
+   overlay.dataset.msCleanseOverlay='';
+   if(model.kind==='tune'){
+    root.dataset.msTune='';overlay.dataset.msTuneOverlay='';
+   }
+   if(model.kind==='grille'){
+    // 038 keeps Confirm as its only footer action. The backdrop is the
+    // native cancel route, also available by Escape inside the dialog.
+    root.dataset.msGrille='';overlay.dataset.msGrilleOverlay='';
+    cancel.dataset.msGrilleCancel='';cancel.tabIndex=-1;
+    cancel.setAttribute('aria-label',cancel.textContent);cancel.textContent='';
+    overlay.append(cancel);
+   }
+   header=document.createElement('header');
+   var heading=document.createElement('h2'),count=document.createElement('span');
+   heading.textContent=model.title;count.setAttribute('aria-live','polite');
+   header.append(heading,count);
+   var prompt=document.createElement('div'),discard=document.createElement('div');
+   var up=document.createElement('span'),down=document.createElement('span');
+   up.textContent='Select';down.textContent='Remove';
+   up.append(MOONSHINE_SYMBOLS.outlined('expand_more'));
+   down.append(MOONSHINE_SYMBOLS.outlined('expand_more'));
+   prompt.className='MOONSHINE-cleanse-hint';
+   prompt.append(up,' '+model.required+(model.kind==='tune'?' Condition':model.required===1?' Card':' Cards')+' from the Deck to ',down);
+   scroll.className=discard.className='MOONSHINE-cleanse-row';
+   scroll.setAttribute('aria-label','Deck');discard.setAttribute('aria-label','Cards to remove');
+   scroll.setAttribute('role','group');discard.setAttribute('role','group');
+   track.className='MOONSHINE-cleanse-track';
+   var bin=document.createElement('div');bin.className=track.className;discard.append(bin);
+   MOONSHINE_COMPONENTS.button(confirm,{size:'regular',style:'solid',appearance:'panel'});
+   footer.append(confirm);
+   root.append(header,scroll,prompt,discard,footer);overlay.append(root);
+   return {overlay:overlay,root:root,track:track,bin:bin,count:count,confirm:confirm,cancel:cancel};
+  }
   if(reward){
    root.dataset.msReward=model.kind==='rewardDone'?'finished':'pick';
    overlay.dataset.msRewardOverlay='';

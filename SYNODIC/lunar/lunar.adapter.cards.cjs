@@ -10,5 +10,13 @@
    cost:cost===null?null:{value:cost,magnitude:String(Math.abs(cost)),kind:cost<0?'negative':cost===0?'zero':'positive'},
    uses:max===null?{kind:'unlimited',remaining:null,maximum:null}:{kind:'limited',remaining:remaining,maximum:max},image:image||null};
  }
- L.adapter.cards=Object.freeze({family:family,thumbnail:thumbnail});
+ function detailEntry(raw){
+  var subtype=raw.subtype.replace(/^\s*·\s*/,'').trim();
+  var face=thumbnail({name:raw.name,type:raw.tool?'tool':raw.type,subtype:subtype,
+   cost:raw.cost},null,true,raw.image);
+  var count=/^\s*(\d+)\s*\/\s*(\d+)\s*$/.exec(raw.badge);
+  if(count)face.uses={kind:raw.health?'ally-health':'limited',remaining:Number(count[1]),maximum:Number(count[2])};
+  return {face:face,type:raw.type,subtype:subtype,desc:raw.desc,flavor:raw.flavor,note:''};
+ }
+ L.adapter.cards=Object.freeze({family:family,thumbnail:thumbnail,detailEntry:detailEntry});
 })();

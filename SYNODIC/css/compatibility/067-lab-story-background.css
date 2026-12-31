@@ -26,3 +26,70 @@
 @media (prefers-reduced-motion:reduce) {
   #MOONSHINE-root #MOONSHINE-stg-void-black {transition:none !important;}
 }
+
+/* Keep the same shade density through a black beat without tinting black. */
+[data-ms-black-plate] > .MOONSHINE-story-background-shade {filter:brightness(0)}
+
+/* 020 fit: inherit each decoded plate independently, including during a
+   crossfade. Neither the animated foreground nor the shade is filtered. */
+[data-ms-story-fit] > .MOONSHINE-story-fit {
+  position:absolute;inset:0;overflow:hidden;pointer-events:none;
+  background-image:inherit;background-size:0 0;background-repeat:no-repeat;
+}
+.MOONSHINE-story-fit::before,.MOONSHINE-story-fit::after {
+  content:"";position:absolute;inset:0;background-image:inherit;
+  background-repeat:no-repeat;background-position:center;background-size:contain;
+}
+.MOONSHINE-story-fit::before {inset:-42px;filter:blur(14px);background-size:cover}
+/* 020 · centre the contained foreground above the HUD. Position percentages
+   resolve against the leftover space of each image or clip, so a tall frame
+   never shifts offscreen. Match the dialogue and launcher in 038-story-shell. */
+#MOONSHINE-root:has(#MOONSHINE-story-box[data-ms-story-guide]) {
+  --ms-fit-top: calc((var(--ms-visual-top,0px) + var(--ms-safe-top,0px)) / var(--ms-native-scale,1));
+  --ms-fit-bottom: calc((264px + 9px + 44px + 9px + var(--ms-visual-bottom,0px) + var(--ms-safe-bottom,0px)) / var(--ms-native-scale,1));
+  --ms-story-fit-y: min(100%, max(var(--ms-fit-top), 50% + (var(--ms-fit-top) - var(--ms-fit-bottom)) / 2));
+}
+.MOONSHINE-story-fit::after {background-position-y:var(--ms-story-fit-y,50%)}
+/* A clip may have a wider frame than its poster. Fade the sharp poster
+   only once playback starts, keeping the blurred static cover at all times.
+   Restore the still immediately if the video fails or is removed. */
+[data-ms-story-fit]:has(> [data-ms-story-video="visible"]) > .MOONSHINE-story-fit::after {opacity:0}
+@media (prefers-reduced-motion:no-preference) {
+  [data-ms-story-fit]:has(> [data-ms-story-video="visible"]) > .MOONSHINE-story-fit::after {transition:opacity 180ms linear}
+}
+
+/* 020 keeps the same fit anchor during textless beats. Preserve the
+   native sound cue's duration, colour, placement and keyframes. */
+body:has(#MOONSHINE-persistent-chrome[data-ms-cutaway]) > .stg-enc-sfx {
+  font-family:var(--SYNODIC-font-ui) !important;
+  font-size:clamp(24px,10vw,60px);
+  max-width:90vw;
+  text-align:center;
+  z-index:2147483647;
+  pointer-events:none;
+}
+#MOONSHINE-root #MOONSHINE-story-box[data-ms-exchanging],
+#MOONSHINE-root #MOONSHINE-story-box[data-ms-exchanging] * {pointer-events:none !important}
+#MOONSHINE-root [data-ms-ending-caption] {
+  position:absolute;left:50%;top:clamp(80px,50% - 163px,44%);transform:translate(-50%,-50%);z-index:902;
+  zoom:calc(1 / var(--ms-native-scale,1));
+  width:94vw;white-space:pre-line;text-align:center;pointer-events:none;
+  font:700 min(48px,10vh,var(--ms-ending-width,9vw))/1.08 var(--SYNODIC-font-ui);
+  color:#eee5ff;text-shadow:0 2px 6px #000;letter-spacing:.07em;
+}
+#MOONSHINE-root [data-ms-ending-caption] > span {
+  display:block;visibility:hidden;overflow-wrap:anywhere;
+}
+#MOONSHINE-root [data-ms-ending-caption] > [data-ms-whole-word] {
+  white-space:nowrap;word-break:normal;overflow-wrap:normal;hyphens:none;
+}
+#MOONSHINE-root [data-ms-ending-caption] > [data-ms-revealed] {visibility:visible}
+@media (prefers-reduced-motion:no-preference) {
+  #MOONSHINE-root [data-ms-ending-caption] > [data-ms-revealed] {
+    animation:ms-ending-word 150ms cubic-bezier(.18,.9,.22,1.05);
+  }
+}
+@keyframes ms-ending-word {
+  from {opacity:0;transform:scale(2.7)}
+  to {opacity:1;transform:scale(1)}
+}

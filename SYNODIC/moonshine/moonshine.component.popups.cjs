@@ -2,6 +2,7 @@
 (function () {
   "use strict";
   var api = LUNAR.api.moonshine;
+  var log = api.logger.scope('MOONSHINE.popups');
   var entries = new Map();
   var pending = [];
   var capacity = 3;
@@ -100,6 +101,7 @@
     if (entry.closing === "tap" || entry.closing && !tapped) return;
     clearTimeout(entry.timer);
     entry.closing = tapped ? "tap" : "timeout";
+    if (tapped) log.debug('POPUP_DISMISSED',{tone:entry.notice.tone});
     var style = getComputedStyle(entry.element);
     var start = { opacity: style.opacity, transform: style.transform };
     if (entry.animation) entry.animation.cancel();
@@ -114,6 +116,15 @@
 
   function entryFor(event) {
     return entries.get(event.target.closest(".MOONSHINE-popup"));
+  }
+
+  // The scene curtain uses the browser top layer, which ignores z-index.
+  // Reorder the host only. Keep the active notices, animations and deadlines.
+  function aboveCurtain() {
+    if (!root || !entries.size) return;
+    if (!root.showPopover) { document.body.append(root); return; }
+    if (root.matches(':popover-open')) root.hidePopover();
+    root.showPopover();
   }
 
   function mount() {
@@ -150,22 +161,25 @@
   }
 
   function show(options) {
-    if (api.mode() !== "mobile" || api.chrome.presentation().mode === "COMBAT") return;
+    if (api.mode() !== "mobile" || (api.chrome.presentation().mode === "COMBAT" && options.scope !== "save-unavailable")) return;
     var notice = Object.assign({ tone: "info" }, options);
     notice.key = keyFor(notice);
-    if (Array.from(entries.values()).some(function (entry) { return entry.notice.key === notice.key; }) ||
-        pending.some(function (queued) { return queued.key === notice.key; })) return;
+    if (!(notice.statistic && notice.statistic.locked) && (Array.from(entries.values()).some(function (entry) { return entry.notice.key === notice.key; }) ||
+        pending.some(function (queued) { return queued.key === notice.key; }))) return;
 
     var tail = pending[pending.length - 1];
     var next = notice.statistic, previous = tail && tail.statistic;
-    if (next && previous && next.kind === previous.kind && next.subject === previous.subject &&
+    if (next && !next.locked && !next.purchase && previous && !previous.locked && !previous.purchase && next.kind === previous.kind && next.subject === previous.subject &&
         next.value - next.delta === previous.value && Math.sign(previous.delta) === Math.sign(next.delta)) {
       tail.statistic = Object.assign({}, next, { delta: previous.delta + next.delta });
       tail.key = keyFor(tail);
+      log.debug('POPUP_MERGED',{kind:next.kind});
     } else pending.push(notice);
     if (!root) mount();
     else {
-      if (!root.showPopover && entries.size < capacity) document.body.append(root);
+      // A station or store may have entered the top layer after an earlier notice.
+      if (next && next.kind === 'data' && next.delta < 0) aboveCurtain();
+      else if (!root.showPopover && entries.size < capacity) document.body.append(root);
       fillAvailable();
     }
   }
@@ -194,8 +208,10 @@
       var detail = document.createElement("span");
       var delta = document.createElement("span");
       delta.dataset.sign = change.delta > 0 ? "gain" : "loss";
-      delta.textContent = (change.delta > 0 ? "+" : "") + change.delta;
-      detail.append(notice.statLabel + " ", delta, " (now: " + change.value + ")");
+      var unit = change.kind === "power" ? "%" : "";
+      delta.textContent = (change.delta > 0 ? "+" : "") + change.delta + unit;
+      var status = change.locked ? notice.statLabel + " is Locked at " : "now: ";
+      detail.append(notice.statLabel + " ", delta, " (" + status + change.value + unit + ")");
       copy.append(detail);
     } else if (notice.detail) {
       var description = document.createElement("span");
@@ -205,6 +221,7 @@
     button.append(mark, copy);
     var entry = { element: button, notice: notice };
     entries.set(button, entry);
+    log.debug('POPUP_SHOWN',{tone:tone,kind:notice.statistic ? notice.statistic.kind : 'notice',purchase:!!notice.statistic?.purchase,visible:entries.size});
     list.append(button);
     entry.animation = animate(button, [{ opacity: 0, transform: offscreen },
       { opacity: 1, transform: "none" }], 180, "ease-out");
@@ -213,9 +230,17 @@
     });
   }
 
+  var losses = {
+    power: "Power Expended!", data: "Data Expended!", dataCap: "Data Cap Decreased!",
+    chaos: "Chaos Expended!", grace: "Grace Expended!",
+    feet: "Fetish Expended!", mouth: "Fetish Expended!", butt: "Fetish Expended!", pussy: "Fetish Expended!"
+  };
   var gains = {
+    power: ["Power Recharged!", "Power", "popup_power"],
+    dataCap: ["Data Cap Increased!", "Data Cap", "save_data"],
     data: ["Data Acquired!", "Data", "save_data"],
     chaos: ["Alignment Shift Towards Chaos!", "Chaos", "profile_chaos"],
+    logic: ["Alignment Shift Towards Logic!", "Logic", "profile_logic"],
     grace: ["Alignment Shift Towards Grace!", "Grace", "profile_grace"],
     feet: ["Fetish Gained!", "Feet", "save_butt"],
     mouth: ["Fetish Gained!", "Mouth", "save_mouth"],
@@ -225,7 +250,21 @@
 
   function showStatistic(change) {
     var title, label, icon, tone = "info";
-    if (change.kind === "affinity") {
+    if (change.kind === "development") {
+      show({ scope: statisticsScope, tone: "development", icon: "logo_dev",
+        title: "Development Mode Enabled", detail: "To change: Home - Settings - Developer" });
+      return;
+    }
+    if (change.kind === "data" && change.purchase) {
+      title = "Upgrade Purchased!";
+      label = "Data";
+      icon = "manufacturing";
+    } else if (change.locked) {
+      label = { grace: "Grace", chaos: "Chaos", data: "Data", health: "Health", power: "Power" }[change.kind];
+      if (!label || !change.delta) return;
+      title = (label === "Grace" || label === "Chaos" ? "Alignment" : label) + " Change Detected";
+      tone = "development"; icon = "logo_dev";
+    } else if (change.kind === "affinity") {
       title = change.subject + (change.delta > 0 ? " Affinity Gained!" : " Affinity Lost!");
       label = "Affinity";
       icon = "profile_affinity";
@@ -236,9 +275,11 @@
       icon = "popup_health";
     } else {
       var gain = gains[change.kind];
-      if (!gain || change.delta <= 0) return;
-      title = gain[0]; label = gain[1]; icon = gain[2];
-      if (change.kind === "chaos" || change.kind === "grace") tone = change.kind;
+      if (!gain || !change.delta) return;
+      title = change.delta > 0 ? gain[0] : losses[change.kind];
+      if (!title) return;
+      label = gain[1]; icon = gain[2];
+      if (change.kind === "chaos" || change.kind === "grace" || change.kind === "logic") tone = change.kind;
     }
     show({ scope: statisticsScope, tone: tone, title: title, statLabel: label, icon: icon, statistic: change });
   }
@@ -248,11 +289,15 @@
     batch.changes.forEach(showStatistic);
   });
   api.chrome.subscribe(function (presentation) {
-    if (presentation.mode === "COMBAT") clear();
+    if (presentation.mode === "COMBAT") {
+      // A save lock is prompted by a tap inside the options overlay.
+      pending = pending.filter(function(notice){return notice.scope === "save-unavailable";});
+      entries.forEach(function(entry){if (entry.notice.scope !== "save-unavailable") remove(entry);});
+    }
     else if (root) resize();
   });
 
-  window.MOONSHINE_POPUPS = Object.freeze({ show: show, clear: clear, showStatistic: showStatistic });
+  window.MOONSHINE_POPUPS = Object.freeze({ show: show, clear: clear, aboveCurtain: aboveCurtain, showStatistic: showStatistic });
 })();
 
 /* Keep the native reset operation and adapt its synchronous completion notice. */

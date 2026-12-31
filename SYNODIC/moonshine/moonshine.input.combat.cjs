@@ -29,6 +29,7 @@
   if (!combat || !(target instanceof Element) || combat.inspection()?.contains(target)) return;
   var activation = event.key==='Enter'||event.key===' ';
   if (combat.preview()) {
+   if(target.closest('[data-lunar-deck-change="container"]'))return;
    if (activation) stop(event);
    if (event.key==='Escape') {
     var overlay = document.querySelector('#MOONSHINE-root [data-lunar-control-role="cards.detailBackdrop"]');
@@ -41,6 +42,9 @@
   var owned = target.closest('#MOONSHINE-combat,#MOONSHINE-combat-dialog');
   if (!dialog && !owned && target.closest('button,input,select,textarea,[role="dialog"]')) return;
   if (event.key==='Escape' && combat.escape()) { stop(event);return; }
+  if (dialog && dialog.querySelector('[data-combat-action="info-next"]') && (event.key==='ArrowLeft'||event.key==='ArrowRight')) {
+   combat.activate(event.key==='ArrowRight'?'info-next':'info-prev');stop(event);return;
+  }
   if (dialog && event.key==='Tab') {
    var controls = Array.from(dialog.querySelectorAll('button:not(:disabled),[tabindex="0"]')).filter(function (n) { return !n.closest('[inert],[hidden]'); });
    if (controls.length) {

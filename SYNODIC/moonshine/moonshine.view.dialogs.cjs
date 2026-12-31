@@ -75,6 +75,7 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     if (overlay._stgPromptFade) return;
     function forward() {
       if (overlay !== viewDocument.getElementById(overlay.id) || !overlay.contains(target)) return;
+      LUNAR.api.moonshine.logger.scope('MOONSHINE.dialogs').debug('PROMPT_FORWARD',{kind:overlay.id,backdrop:target===overlay});
       overlay._stgPromptForwarding = true;
       try { target.click(); } finally { delete overlay._stgPromptForwarding; }
       return MOONSHINE_RUNTIME.refresh({ domains: [] });
@@ -94,6 +95,7 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
   function bindPromptFade(overlay) {
     if (overlay._stgPromptBound) return;
     overlay._stgPromptBound = true;
+    LUNAR.api.moonshine.logger.scope('MOONSHINE.dialogs').debug('PROMPT_OPEN',{kind:overlay.id});
     overlay.addEventListener("click", function (event) {
       if (!mobile()) return;
       var target = event.target === overlay ? overlay : event.target.closest("button");
@@ -105,19 +107,21 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
   // Fullscreen acceptance is dispatched by the native button's user gesture.
   window.addEventListener("keydown", function (event) {
     if ((event.key !== "Escape" && event.key !== "Enter") || event.isComposing || event.defaultPrevented) return;
-    var overlay = viewDocument.querySelector(".stg-mobile-confirm-dialog")
+    var overlay = viewDocument.getElementById("stg-cw")
+      || viewDocument.querySelector(".stg-mobile-confirm-dialog")
       || viewDocument.querySelector(".stg-mobile-fs-dialog");
     if (!overlay || !mobile() || event.target.closest && event.target.closest("#MOONSHINE-text-prompt")) return;
     var focused = event.target.closest && event.target.closest("button[data-ms-id]");
     var button = focused && event.key === "Enter" && overlay.querySelector("#" + CSS.escape(focused.dataset.msId));
+    if (!button && overlay.id === "stg-cw") button = overlay.querySelector("#stg-cw-back");
     if (!button) button = overlay.querySelector(event.key === "Escape"
       ? "#stg-confirm-cancel, #stg-alert-ok, #stg-prompt-cancel, .stg-fs-no"
       : "#stg-confirm-ok, #stg-alert-ok, #stg-prompt-ok, .stg-fs-yes");
     fadePrompt(overlay, button, event);
   }, true);
 
-  function confirm(options) {
-    var overlay = viewDocument.getElementById("stg-confirm-modal");
+  function confirm(options, contentWarning) {
+    var overlay = viewDocument.getElementById(contentWarning ? "stg-cw" : "stg-confirm-modal");
     if (!overlay || !mobile()) return;
     if (options) {
       overlay._stgMobileDialogTitleOnly = !!options.title && !options.body;
@@ -134,7 +138,7 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     var content = children.filter(function (child) { return child !== actions && child !== input; });
     syncOverlay(overlay);
     overlay.classList.add("stg-mobile-confirm-dialog");
-    var danger = !!overlay._stgMobileWarning;
+    var danger = !contentWarning && !!overlay._stgMobileWarning;
     overlay.classList.toggle("stg-ms-warning", danger);
     bindPromptFade(overlay);
     card.classList.add("stg-mobile-confirm-card");
@@ -144,7 +148,7 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     if (title) {
       if (input) setText(title, "Renaming Current Save");
       if (options && options.okLabel === "Delete" && saves) setText(title, "Deleting Save");
-      title.id = "stg-mobile-confirm-title";
+      title.id = contentWarning ? "stg-cw-title" : "stg-mobile-confirm-title";
       title.classList.add("stg-mobile-confirm-title");
       overlay.setAttribute("aria-labelledby", title.id);
     } else {
@@ -152,7 +156,7 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     }
     if (body) {
       body.classList.add("stg-mobile-confirm-body");
-      body.id = "stg-mobile-confirm-copy";
+      body.id = contentWarning ? "stg-cw-copy" : "stg-mobile-confirm-copy";
       overlay.setAttribute("aria-describedby", body.id);
       if (!body.querySelector(":scope > .stg-mobile-confirm-copy")) {
         var copy = viewDocument.createElement("div");
@@ -163,7 +167,17 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     }
     if (actions) {
       actions.classList.add("stg-mobile-confirm-actions");
-      promptButtons(actions, danger, "#stg-confirm-ok, #stg-alert-ok, #stg-prompt-ok");
+      if (contentWarning) {
+        // 014 content advisory keeps native tab order, with the safe exit last.
+        overlay.setAttribute("aria-modal", "true");
+        var back = actions.querySelector(".stg-cw-btn:not(.stg-cw-btn--go):not(.stg-cw-btn--soft)");
+        actions.querySelectorAll("button").forEach(function (button, index) {
+          button.id = button === back ? "stg-cw-back" : "stg-cw-option-" + index;
+        });
+        promptButtons(actions, danger, ".stg-cw-btn--go, .stg-cw-btn--soft");
+      } else {
+        promptButtons(actions, danger, "#stg-confirm-ok, #stg-alert-ok, #stg-prompt-ok");
+      }
     }
     if (input) {
       card.classList.add("stg-mobile-confirm-with-input");
@@ -366,8 +380,9 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
       });
       restoreOverlay(fs);
     }
-    var dialog = viewDocument.getElementById("stg-confirm-modal");
-    if (dialog) {
+    ["stg-confirm-modal", "stg-cw"].forEach(function (id) {
+      var dialog = viewDocument.getElementById(id);
+      if (!dialog) return;
       dialog.classList.remove("stg-mobile-confirm-dialog", "stg-ms-warning");
       dialog.querySelectorAll(".stg-mobile-confirm-copy").forEach(function (copy) {
         copy.replaceWith.apply(copy, Array.from(copy.childNodes));
@@ -378,7 +393,7 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
           "stg-mobile-confirm-body", "stg-mobile-confirm-actions", "stg-mobile-confirm-with-input");
       });
       restoreOverlay(dialog);
-    }
+    });
     var consent = viewDocument.getElementById("stg-consent-overlay");
     if (consent) {
       consent.classList.remove("stg-mobile-age-dialog");
@@ -407,8 +422,15 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     var original = surface[name];
     if (typeof original !== "function" || original._stgMobileDialogHook) return;
     var hooked = function () {
-      var result = original.apply(this, arguments);
-      adapt(arguments[0]);
+      var options = arguments[0], owner = surface.STG_MOBILE_INGAME_OPTIONS;
+      var exit = name === "stgShowConfirmModal" && owner && owner.takeExitConfirmation(options);
+      var scoped = exit && exit !== options;
+      var result = original.apply(this, scoped ? [exit] : arguments);
+      adapt(scoped ? exit : options);
+      if (scoped) {
+        var dialog = viewDocument.getElementById("stg-confirm-modal");
+        if (dialog) dialog.classList.add("stg-ig-confirm");
+      }
       return result;
     };
     hooked._stgMobileDialogHook = true;
@@ -424,6 +446,7 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     wrap("stgShowDevMenu", function () { tallPanel("stg-dev-menu", true); });
     fullscreen();
     confirm();
+    confirm(null, true);
     age();
     tallPanel("stg-credits", false);
     tallPanel("stg-dev-menu", true);

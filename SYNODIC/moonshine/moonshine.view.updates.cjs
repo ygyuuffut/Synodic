@@ -25,11 +25,13 @@
   else if(domains.includes('viewport'))MOONSHINE_MAP.geometry();
   if(domains.includes('viewport'))MOONSHINE_RUN_REPORT.geometry();
   if(domains.includes('viewport'))MOONSHINE_LAB_NOTICE.geometry();
+  if(domains.includes('viewport'))MOONSHINE_NEURA.geometry();
+  if(domains.includes('neura')){used.push('neura');MOONSHINE_NEURA.refresh();}
   if(domains.includes('labNotice')){used.push('labNotice');MOONSHINE_LAB_NOTICE.refresh();}
   if(domains.includes('runReport')){used.push('runReport');MOONSHINE_RUN_REPORT.refresh();MOONSHINE_PRESENTATION.refresh();}
   if(domains.includes('mods')){used.push('mods');MOONSHINE_MODS.refresh();}api.logger.scope('MOONSHINE.runtime').debug('VIEW_DISPATCH',{domains:domains,views:used});if(hp||enemy||hud)api.logger.scope('MOONSHINE.combat').debug('DOM_PATCH',{views:used,kind:'scalars'});return used;
  }
  function indexPart(scope,domain){var names=/^enemy/.test(domain)?['enemyFill','enemyText']:/^player/.test(domain)?['playerFill','playerText','hp']:/hud|top-hud/.test(domain)?['hp','data','chaos','grace']:[];names.forEach(function(k){cache[k]=(cache[k]||[]).filter(function(el){return el.isConnected&&!scope.contains(el);});if(scope.matches(selectors[k]))cache[k].push(scope);cache[k].push.apply(cache[k],Array.from(scope.querySelectorAll(selectors[k])));});}
- function local(records){var targets=new Set(),full=false,viewport=false;records.forEach(function(r){var el=r.target.nodeType===1?r.target:r.target.parentElement;if(!el)return;if(el===MOONSHINE_WORKSPACE.body||el===MOONSHINE_WORKSPACE.html){if(r.type==='attributes'){viewport=true;}else full=true;return;}var unit=el.closest('.stg-mobile-top-hud,.hand,#arc-dlg-text,#enc-text,#ev-text,#body-sense-host,.arc-dlg-opts,.blessing-actions,.enemy-stats-hp-row,[id]');if(unit)targets.add(unit);else full=true;});return {domains:full?['compatibility']:(viewport?['viewport','workspace']:['workspace']),localTargets:Array.from(targets)};}
+ function local(records){var targets=new Set(),full=false,viewport=false;records.forEach(function(r){var el=r.target.nodeType===1?r.target:r.target.parentElement;if(!el)return;if(el===MOONSHINE_WORKSPACE.body||el===MOONSHINE_WORKSPACE.html){if(r.type==='attributes'){viewport=true;}else full=true;return;}var unit=el.closest('.stg-mobile-top-hud,.hand,#arc-dlg-text,#enc-text,#ev-text,#body-sense-host,#enc-sense-text,.arc-dlg-opts,.blessing-actions,.enemy-stats-hp-row,[id]');if(unit)targets.add(unit);else full=true;});return {domains:full?['compatibility']:(viewport?['viewport','workspace']:['workspace']),localTargets:Array.from(targets)};}
  window.MOONSHINE_UPDATE_VIEWS={index:index,indexPart:indexPart,dispatch:dispatch,local:local};
 })();

@@ -143,3 +143,44 @@
     animation: none !important;
   }
 }
+
+/* 014 · 0.3000 Content Warning 2/3 Option. Native choices stack in
+   source order. Allow translation to grow buttons without losing the exit. */
+#MOONSHINE-root #MOONSHINE-source-stg-cw {
+  z-index: 2147483647;
+  padding-block-start: max(12px,var(--ms-safe-top,env(safe-area-inset-top))) !important;
+}
+#MOONSHINE-root #MOONSHINE-source-stg-cw .MOONSHINE-source-stg-mobile-confirm-card,
+#MOONSHINE-root .MOONSHINE-combat-aftermath.MOONSHINE-prompt-panel,
+#MOONSHINE-run-report[data-variant="demo-teaser"] .MOONSHINE-prompt-panel,
+#MOONSHINE-lab-notice.MOONSHINE-entry .MOONSHINE-prompt-panel {
+  height: min(320px,100%);
+  /* 014 shares the 8px corners and regular heading of the base prompt. */
+  grid-template-rows: auto minmax(0,1fr) fit-content(65%);
+}
+#MOONSHINE-root #MOONSHINE-source-stg-cw .MOONSHINE-source-stg-cw-actions,
+#MOONSHINE-root .MOONSHINE-combat-aftermath .MOONSHINE-prompt-actions,
+#MOONSHINE-run-report[data-variant="demo-teaser"] .MOONSHINE-prompt-actions,
+#MOONSHINE-lab-notice.MOONSHINE-entry .MOONSHINE-prompt-actions {
+  flex-flow: column nowrap;
+  align-items: center;
+  justify-content: flex-start !important;
+  gap: 4px !important;
+  padding: 5px 6px;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+#MOONSHINE-root #MOONSHINE-source-stg-cw .MOONSHINE-source-stg-cw-actions [data-ms-button],
+#MOONSHINE-root .MOONSHINE-combat-aftermath .MOONSHINE-prompt-actions [data-ms-button],
+#MOONSHINE-run-report[data-variant="demo-teaser"] .MOONSHINE-prompt-actions [data-ms-button],
+#MOONSHINE-lab-notice.MOONSHINE-entry .MOONSHINE-prompt-actions [data-ms-button] {
+  --ms-button-layout-width: 100%;
+}
+#MOONSHINE-root #MOONSHINE-source-stg-cw .MOONSHINE-source-stg-cw-title {
+  text-transform: none;
+}
+
+#MOONSHINE-root .MOONSHINE-combat-aftermath .MOONSHINE-prompt-body {
+  white-space: pre-line;
+}

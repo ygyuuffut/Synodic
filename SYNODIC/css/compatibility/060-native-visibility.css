@@ -6,3 +6,11 @@ body:has(#MOONSHINE-root),body:has(#MOONSHINE-root) [data-MOONSHINE-owned] {touc
 #MOONSHINE-root [data-ms-story-held] {visibility:hidden !important;opacity:0 !important;pointer-events:none !important;}
 body:has(#MOONSHINE-root) [data-lunar-source] {visibility:hidden !important;pointer-events:none !important;}
 
+/* Suppress a native fog layer already in flight on mobile takeover. */
+body:has(#MOONSHINE-root) > #stg-rest-mist { display:none !important; }
+
+/* 020 uses inline labels and a static unread icon. The hidden source
+   remains intact when switching back to desktop. */
+body:has(#MOONSHINE-root) .enc-choice > :is(.stg-choice-tip,.stg-choice-fx),
+body:has(#MOONSHINE-root) .arc-dlg-opt-new::after {display:none !important;}
+body:has(#MOONSHINE-root) .arc-dlg-opt-new {animation:none !important;}

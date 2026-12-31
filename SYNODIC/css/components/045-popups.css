@@ -89,3 +89,8 @@
 .MOONSHINE-popup[data-tone="grace"] .MOONSHINE-popup-mark { color: #9cc9fd; }
 .MOONSHINE-popup-copy [data-sign="gain"] { color: #4fbf60; }
 .MOONSHINE-popup-copy [data-sign="loss"] { color: #e05252; }
+#MOONSHINE-popups .MOONSHINE-popup[data-tone="logic"] { border-color: #e5b919; }
+.MOONSHINE-popup[data-tone="logic"] .MOONSHINE-popup-mark { color: #e5b919; }
+
+#MOONSHINE-popups .MOONSHINE-popup[data-tone="development"] { border-color: #e5b919; padding-inline-end: 5px; }
+.MOONSHINE-popup[data-tone="development"] .MOONSHINE-popup-mark { color: #e5b919; }

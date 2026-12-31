@@ -90,7 +90,8 @@
   content:"";position:fixed;inset:0;z-index:901;pointer-events:none;background:rgb(0 0 0 / var(--ms-story-veil-alpha,.1));
 }
 #MOONSHINE-root#MOONSHINE-root #MOONSHINE-story-box[data-ms-story-guide] {
-  --ms-story-copy-size:10.667px;--ms-story-copy-leading:1.15;
+  /* 020 prose and extensions inherit one baseline before player scaling. */
+  --ms-story-copy-size:calc(10.667px * 1.15);--ms-story-copy-leading:1.15;
   --ms-story-copy-padding:6px 5px 8px;--ms-story-copy-ink:#9f81e4;
   left:max(10px,var(--ms-safe-left,0px)) !important;right:max(9px,var(--ms-safe-right,0px)) !important;width:auto !important;
   bottom:calc(9px + var(--ms-visual-bottom,0px) + var(--ms-safe-bottom,0px)) !important;
@@ -108,6 +109,14 @@
 #MOONSHINE-root #MOONSHINE-story-box[data-ms-story-guide] .MOONSHINE-story-profile-launchers:not([hidden]) {
   position:absolute;inset:auto 0 calc(100% + 9px);height:44px;
 }
+/* 020: five icons retain a 60px pitch. Six icons share the available
+   width, preserving the outermost 44px hit areas on narrow phones. */
+#MOONSHINE-root #MOONSHINE-story-box[data-ms-story-guide] .MOONSHINE-story-profile-launchers[data-hud-count="6"] {
+  gap:clamp(0px,calc((100% - 264px) / 5),13px);
+}
+#MOONSHINE-root #MOONSHINE-story-box .MOONSHINE-story-profile-launchers[data-hud-count="6"] > button {
+  max-width:calc(100% / 6);
+}
 #MOONSHINE-root #MOONSHINE-story-box[data-ms-story-guide] :is(.MOONSHINE-story-hp,.MOONSHINE-story-love,[data-ms-class~="stg-story-status"]) {display:none !important;}
 #MOONSHINE-root #MOONSHINE-story-box[data-ms-story-guide] [data-ms-class~="stg-story-head"] {
   display:flex;align-items:center;justify-content:space-between;
@@ -116,12 +125,60 @@
 #MOONSHINE-root #MOONSHINE-story-box[data-ms-story-guide] [data-ms-chrome-control="story-enemy"]:not([hidden]) {flex:0 0 28px;height:22px;margin-inline-end:-5px;}
 #MOONSHINE-root #MOONSHINE-story-box[data-ms-story-guide] [data-ms-class~="arc-dlg-name"] {
   color:#ab90e6 !important;font:400 calc(10.667px * var(--stg-prose-scale,1))/1.2 var(--SYNODIC-font-ui) !important;
-  text-transform:none;overflow-wrap:anywhere;
+  text-transform:none;overflow-wrap:anywhere;max-height:3.6em;overflow-y:auto;
 }
+/* Adaptive 020 footer for every narrative route. Two equal tracks keep
+   View CG and Actions/Continue at opposite ends. 201 owns label alignment
+   and 32px minimum height. Wrapped labels grow the auto row above the inset. */
 #MOONSHINE-root #MOONSHINE-story-box[data-ms-story-guide] [data-ms-class~="stg-story-footer"] {
   grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:transparent;border-top:1px solid #42316b;
-  gap:8px;padding:3px 3px 2px;border-radius:0 0 13px 13px;
+  gap:8px;box-sizing:border-box;padding:2.5px;border-radius:0 0 13px 13px;
 }
 #MOONSHINE-root #MOONSHINE-story-box[data-ms-story-guide] [data-ms-button] {--ms-button-width:80px;}
 #MOONSHINE-root #MOONSHINE-story-box[data-ms-story-guide] [data-ms-class~="stg-story-actions"] {grid-column:2;}
 #MOONSHINE-root#MOONSHINE-root #MOONSHINE-story-box[data-ms-story-guide] [data-ms-class~="stg-story-actions"]:not([hidden]) {display:inline-flex !important;}
+.MOONSHINE-story-progress { white-space: nowrap; }
+#MOONSHINE-root #MOONSHINE-story-box[data-ms-marion] [data-ms-class~="mm-c-marion"] { color: #ff5a5a; }
+#MOONSHINE-root #MOONSHINE-story-box[data-ms-marion] [data-ms-class~="mm-c-chaos"] { color: #ff9a5c; }
+#MOONSHINE-root #MOONSHINE-story-box[data-ms-marion] [data-ms-class~="mm-c-grace"] { color: #6fe3ff; }
+#MOONSHINE-root #MOONSHINE-story-box[data-ms-marion] [data-ms-class~="mm-c-logic"] { color: #ffe066; }
+#MOONSHINE-root #MOONSHINE-story-box[data-ms-marion] [data-ms-class~="mm-c-grey"] { color: #9a8aa8; }
+#MOONSHINE-root #MOONSHINE-story-box[data-ms-marion] [data-ms-class~="mm-c-red"] { color: #ff4d4d; }
+#MOONSHINE-root #MOONSHINE-story-box[data-ms-marion] [data-ms-class~="mm-c-purple"] { color: #c98bff; }
+#MOONSHINE-root #MOONSHINE-story-box[data-ms-marion] [data-ms-class~="mm-c-white"] { color: #ffffff; }
+#MOONSHINE-root #MOONSHINE-story-box[data-ms-marion] [data-ms-class~="mm-c-green"] { color: #7dff9a; }
+#MOONSHINE-story-box[data-ms-marion] [data-ms-class~="mm-nbar"] {
+  display:flex; align-items:center; gap:8px;
+}
+#MOONSHINE-story-box[data-ms-marion] [data-ms-class~="mm-nbar-track"] { flex:1; }
+
+/* The translated paragraph container must not inherit the event's default italics. */
+#MOONSHINE-root #MOONSHINE-story-box[data-ms-marion] [data-ms-class~="mm-text"] {
+  font-style: normal;
+}
+#MOONSHINE-root #MOONSHINE-story-box[data-ms-marion] [data-ms-class~="mm-blur"] {
+  filter: blur(.32px);
+}
+#MOONSHINE-story-box[data-ms-marion] [data-ms-class~="mm-nbar-chaos"] { --ms-nature: #e26d36; }
+#MOONSHINE-story-box[data-ms-marion] [data-ms-class~="mm-nbar-logic"] { --ms-nature: #e5b919; }
+#MOONSHINE-story-box[data-ms-marion] [data-ms-class~="mm-nbar-grace"] { --ms-nature: #5194e1; }
+#MOONSHINE-root #MOONSHINE-story-box[data-ms-marion] :is([data-ms-class~="mm-nbar-lbl"],[data-ms-class~="mm-nbar-v"]) {
+  font-weight:700; color:var(--ms-nature);
+}
+
+/* 020. Rich story HTML can bypass the normalized narrative blocks.
+   Keep artwork confined to the scene, CG viewer and separate profiles. */
+#MOONSHINE-story-box [data-ms-class~="stg-story-scroll"] :is(img,picture,video,svg,image,canvas,iframe,object,embed) {
+  display:none !important;
+}
+#MOONSHINE-story-box [data-ms-class~="stg-story-scroll"] * {
+  background-image:none !important;
+}
+
+/* 020 uses rich copies on decisions and keyed blocks on the reply. */
+#MOONSHINE-root #MOONSHINE-story-box[data-ms-story-guide] [data-ms-rich-class~="stg-meadcon-spoken"] {
+  display:block;margin-top:1lh;
+}
+#MOONSHINE-root #MOONSHINE-story-box[data-ms-story-guide] :is([data-ms-rich-class~="enc-mead"],[data-ms-class~="enc-mead"]) {
+  color:#ff2400!important;font-weight:600;
+}

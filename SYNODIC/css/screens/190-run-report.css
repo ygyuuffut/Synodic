@@ -61,6 +61,21 @@
 #MOONSHINE-root #MOONSHINE-run-report .MOONSHINE-report-upgrade {border-color:#806e16;color:#d9bb26;}
 #MOONSHINE-run-report .MOONSHINE-report-mini-label {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
 #MOONSHINE-run-report .MOONSHINE-report-empty {margin:0 12px;grid-column:1/-1;}
+/* 032 Info-Group-Endgame. The same section feeds the downloaded report. */
+#MOONSHINE-run-report .MOONSHINE-report-gains {
+  display:flex;flex-wrap:wrap;gap:6px 16px;margin-inline:8px;
+  font:italic 400 calc(13.333px * var(--stg-prose-scale,1))/1.2 var(--SYNODIC-font-ui);
+}
+#MOONSHINE-run-report .MOONSHINE-report-gain {
+  display:flex;align-items:center;justify-content:space-between;
+  gap:2px;flex:1 1 0;min-width:min-content;max-width:100%;overflow-wrap:break-word;
+}
+#MOONSHINE-run-report .MOONSHINE-report-gain[data-resource=chaos] {color:#e26d36;}
+#MOONSHINE-run-report .MOONSHINE-report-gain[data-resource=data] {color:#d9bb26;}
+#MOONSHINE-run-report .MOONSHINE-report-gain[data-resource=grace] {color:#5194e1;}
+#MOONSHINE-run-report .MOONSHINE-report-gain svg {width:16px;height:16px;flex:none;}
+#MOONSHINE-run-report .MOONSHINE-report-amount {min-width:0;text-align:right;}
+#MOONSHINE-run-report .MOONSHINE-report-recovery-note {margin:6px 12px 0;color:#b39be8;}
 #MOONSHINE-run-report .MOONSHINE-report-attribution {margin-top:10px;text-align:center;color:#422e6b;font-size:var(--ms-report-label);}
 #MOONSHINE-run-report :is(.MOONSHINE-report-attribution,.MOONSHINE-report-version) {
   font-family:var(--SYNODIC-font-menu,var(--SYNODIC-font-ui));
@@ -80,6 +95,44 @@
 #MOONSHINE-run-report#MOONSHINE-run-report[data-variant="demo"] .MOONSHINE-report-notice button{min-height:44px;border:0!important;border-radius:999px;background:#64469b!important;padding:8px 15px;font-size:1em;font-weight:600;}
 .MOONSHINE-report-notice-content p { margin:0 0 .65em; }
 .MOONSHINE-report-notice-content .MOONSHINE-report-thanks { margin:0; }
+/* 014 End of Demo inherits the shared two-option Map Entrance panel.
+   The scene heading and prose scroll together below the fixed kicker. */
+#MOONSHINE-run-report[data-variant="demo-teaser"] {
+  --ms-prompt-strip:#422e6b;
+  --ms-prompt-title:#9f81e4;
+  --ms-prompt-text:#7e57db;
+}
+/* The native article reset must not turn the 014 grid into a block. */
+#MOONSHINE-run-report[data-variant="demo-teaser"] .MOONSHINE-prompt-panel {
+  display:grid !important;
+}
+#MOONSHINE-run-report[data-variant="demo-teaser"] .MOONSHINE-prompt-body {
+  align-content:start;
+  padding-inline:20px !important;
+  font-size:calc(10.666667px * var(--stg-prose-scale,1)) !important;
+}
+#MOONSHINE-run-report .MOONSHINE-report-scene-title {
+  margin:0 0 .8em;
+  color:var(--ms-prompt-title);
+  font:inherit;
+  font-weight:600;
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+#MOONSHINE-run-report[data-variant="demo-teaser"] .MOONSHINE-prompt-body[hidden],
+#MOONSHINE-run-report[data-variant="demo-teaser"] .MOONSHINE-prompt-title[hidden] { display:none; }
+#MOONSHINE-run-report:is([data-collapsed="true"],[data-variant="teaser-exit"]) .MOONSHINE-prompt-panel {
+  align-self:end;
+  min-height:0;
+  height:auto;
+  grid-template-rows:minmax(0,auto);
+}
+#MOONSHINE-run-report[data-variant="teaser-exit"] .MOONSHINE-prompt-actions [data-ms-button] { --ms-button-layout-width:100%; }
+#MOONSHINE-run-report:is([data-collapsed="true"],[data-variant="teaser-exit"]) .MOONSHINE-report-dim { opacity:0; }
+@media(prefers-reduced-motion:no-preference){
+  #MOONSHINE-run-report[data-variant="demo-teaser"] .MOONSHINE-report-dim { transition:opacity .14s ease; }
+  #MOONSHINE-run-report[data-collapsed="false"] .MOONSHINE-prompt-body { animation:MOONSHINE-report-enter .14s ease both; }
+}
 @media(prefers-reduced-motion:reduce){#MOONSHINE-run-report#MOONSHINE-run-report{animation:none;}}
 #MOONSHINE-root#MOONSHINE-root:is([data-presentation-mode="RUN_REPORT"],[data-presentation-mode="END_NOTICE"]) #MOONSHINE-persistent-chrome [data-ms-suspended]{visibility:visible!important;transition:opacity 150ms linear;}
 @media(prefers-reduced-motion:reduce){#MOONSHINE-root#MOONSHINE-root:is([data-presentation-mode="RUN_REPORT"],[data-presentation-mode="END_NOTICE"]) #MOONSHINE-persistent-chrome [data-ms-suspended]{transition:none;}}

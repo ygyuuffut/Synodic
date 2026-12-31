@@ -105,7 +105,9 @@ body:has(#MOONSHINE-combat) #MOONSHINE-location-root .MOONSHINE-location-launche
 }
 #MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-turn svg { width: 11px; height: 11px; }
 #MOONSHINE-root#MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-energy {
-  width: min(100%,48px); justify-self: center;
+  /* 031 Amendment 2. Reserve four tabular digits even with larger player text. */
+  width: min(100%,max(64px,calc(32px + 4ch))); justify-self: center;
+  padding-inline: 3px 7px !important; gap: 2px; white-space: nowrap;
   border-color: #d9bb26 !important; color: #d9bb26 !important;
 }
 
@@ -125,6 +127,8 @@ body:has(#MOONSHINE-combat) #MOONSHINE-location-root .MOONSHINE-location-launche
 #MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-tools button { height: 19px; }
 #MOONSHINE-root .MOONSHINE-combat-hand-frame { height: clamp(136px,calc(var(--combat-vh,100dvh) * .23),170px); }
 #MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-hand-scroll { height: 100%; }
+/* Keep animated slots outside the hand from extending the horizontal scroll range. */
+#MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-hand-track { overflow: clip; }
 :is(.MOONSHINE-combat-hand-frame,#MOONSHINE-card-panel:not([data-ms-alignment],[data-ms-reward])) > .MOONSHINE-combat-hand-scroll {
   overflow: auto hidden; scrollbar-width: none; overscroll-behavior: contain; touch-action: pan-x;
 }
@@ -146,7 +150,7 @@ body:has(#MOONSHINE-combat) #MOONSHINE-location-root .MOONSHINE-location-launche
 #MOONSHINE-root .MOONSHINE-combat-player-panel .MOONSHINE-combat-portrait-button { contain: size; }
 #MOONSHINE-root .MOONSHINE-combat-player-stats { display: grid; gap: 3px; align-content: space-between; padding: 2px 0 2px 4px; }
 #MOONSHINE-root#MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-player-stats .MOONSHINE-combat-counter { width: min(100%,80px); }
-/* 031 Amendment 1: 48×24 energy at (153,761). Equal insets leave the
+/* 031 Amendment 2: 64×24 energy at (145,761). Equal insets leave the
    button row centred in its original space as the footer grows. */
 #MOONSHINE-root .MOONSHINE-combat-controls { display: grid; grid-template-rows: minmax(32px,1fr) auto; align-items: center; gap: 2px; padding-block: 9px; min-width: 0; }
 #MOONSHINE-root .MOONSHINE-combat-control-row { --combat-button-gap: clamp(3px,3.6vw,14px); display: flex; justify-content: center; gap: var(--combat-button-gap); min-width: 0; }
@@ -197,8 +201,15 @@ body:has(#MOONSHINE-combat) #MOONSHINE-location-root .MOONSHINE-location-launche
 }
 #MOONSHINE-root .MOONSHINE-combat-detail-row { display: flex; gap: 4px; }
 #MOONSHINE-root .MOONSHINE-combat-objectives-body .MOONSHINE-combat-detail-row { justify-content: space-between; }
-#MOONSHINE-root .MOONSHINE-combat-detail-row[data-kind="debuff"] .MOONSHINE-combat-row-amount { color: #ff646b; }
-#MOONSHINE-root .MOONSHINE-combat-detail-row[data-kind="buff"] .MOONSHINE-combat-row-amount { color: #91c8fc; }
+/* 031 · descriptions stay aligned to the name, below the fixed heading. */
+#MOONSHINE-root .MOONSHINE-combat-statuses .MOONSHINE-combat-detail-row {
+  display:grid;grid-template-columns:minmax(3ch,max-content) minmax(0,1fr);
+  column-gap:4px;row-gap:0;line-height:1.08;font-variant-numeric:tabular-nums;
+}
+#MOONSHINE-root .MOONSHINE-combat-statuses .MOONSHINE-combat-row-label {color:#c0adeb;}
+#MOONSHINE-root .MOONSHINE-combat-row-description {grid-column:2;color:#9f81e4;overflow-wrap:anywhere;}
+#MOONSHINE-root .MOONSHINE-combat-detail-row[data-kind="debuff"] .MOONSHINE-combat-row-amount {color:#e05252;}
+#MOONSHINE-root .MOONSHINE-combat-detail-row[data-kind="buff"] .MOONSHINE-combat-row-amount {color:#5194e1;}
 #MOONSHINE-root .MOONSHINE-combat-dialog-footer {
   display: flex; justify-content: end; padding: 3px 4px; border-top: 1px solid #422e6b;
 }
@@ -225,4 +236,107 @@ body:has(#MOONSHINE-combat) #MOONSHINE-location-root .MOONSHINE-location-launche
 #MOONSHINE-root > .MOONSHINE-inspection[aria-label="Current enemy CG"] {
   position: fixed; inset: var(--ms-visual-top,0px) 0 auto; height: var(--stg-mobile-vh,100dvh);
   z-index: 9600;
+}
+
+/* 031 / STG 0.3000. The classic illustration precedes its counter row. */
+#MOONSHINE-combat[data-coop="false"] .MOONSHINE-combat-enemy-stats {order:1;}
+#MOONSHINE-combat .MOONSHINE-combat-backdrop {
+  position:absolute;inset:0;z-index:-1;background:#0b0810;pointer-events:none;
+}
+#MOONSHINE-combat .MOONSHINE-combat-backdrop :is(img,video) {opacity:.75;}
+#MOONSHINE-root .MOONSHINE-combat-clip {
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;
+}
+#MOONSHINE-combat[data-fit="contain"] .MOONSHINE-combat-backdrop :is(img,video) {object-fit:contain;}
+#MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-enemy-body .MOONSHINE-combat-portrait-button {contain:size;}
+#MOONSHINE-root #MOONSHINE-combat[data-coop="true"] .MOONSHINE-combat-enemy-panel {
+  height:min(264px,calc(var(--combat-vh) - 355px));
+  grid-template-rows:minmax(21px,auto) 48px minmax(50px,1fr) 48px minmax(19px,auto);
+}
+#MOONSHINE-root #MOONSHINE-combat[data-coop="true"] .MOONSHINE-combat-enemy-stats {
+  grid-template-columns:50px repeat(3,minmax(0,1fr));align-items:end;
+  gap:clamp(3px,2vw,9px);padding:2px 5px;border:0;border-bottom:1px solid var(--combat-rule);
+}
+#MOONSHINE-root #MOONSHINE-combat[data-coop="true"] .MOONSHINE-combat-partner {
+  grid-template-columns:repeat(3,minmax(0,1fr)) 50px;align-items:start;
+  border:0;border-top:1px solid var(--combat-rule);
+}
+#MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-enemy-stats .MOONSHINE-combat-portrait-button {
+  width:44px;height:44px;border-radius:3px;
+}
+#MOONSHINE-root#MOONSHINE-root #MOONSHINE-combat[data-coop="true"] .MOONSHINE-combat-enemy-stats .MOONSHINE-combat-counter {
+  width:min(100%,71px);min-height:21px !important;font-size:clamp(10px,calc(12px * var(--stg-prose-scale,1)),14px);
+  padding:0 5px 0 2px !important;gap:1px;
+}
+#MOONSHINE-root #MOONSHINE-combat[data-coop="true"] .MOONSHINE-combat-enemy-stats .MOONSHINE-combat-counter svg {width:14px;height:14px;}
+#MOONSHINE-root .MOONSHINE-combat-where {
+  padding:1px 8px 4px;text-align:end;font-weight:600;font-size:calc(12px * var(--stg-prose-scale,1));
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+@media(max-height:600px){
+  #MOONSHINE-root #MOONSHINE-combat[data-coop="true"] .MOONSHINE-combat-enemy-panel {
+    height:calc(var(--combat-vh) - 329px);grid-template-rows:auto 40px minmax(0,1fr) 40px auto;
+  }
+  #MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-enemy-stats .MOONSHINE-combat-portrait-button {width:35px;height:35px;}
+}
+
+/* 031 A01 / 014 Defeat Confirmation. The panel uses the combat pause layer. */
+#MOONSHINE-root .MOONSHINE-combat-dialog.MOONSHINE-combat-surrender {
+  height: min(160px,100%); grid-template-rows: auto minmax(0,1fr) auto;
+  border-color: #c33; background: #141414; color: #f07575;
+}
+#MOONSHINE-root .MOONSHINE-combat-surrender .MOONSHINE-combat-dialog-head {
+  background: #4d191a; color: #ffadad;
+}
+#MOONSHINE-root .MOONSHINE-combat-warning-copy {
+  padding: 6px 12px; overflow: auto; overflow-wrap: anywhere;
+  display: grid; align-items: safe center; text-align: center; line-height: 1;
+}
+#MOONSHINE-root .MOONSHINE-combat-surrender .MOONSHINE-combat-dialog-footer {
+  padding: 3px 3px 2px; border-color: #4d191a; flex-wrap: wrap; gap: 4px 10px;
+}
+#MOONSHINE-root .MOONSHINE-combat-surrender .MOONSHINE-combat-dialog-footer .MOONSHINE-combat-exit {
+  --ms-button-width: 100px; --ms-button-padding-inline: 14px;
+}
+
+/* 031 · temporary Hold and Bound are annotations on the combat hand only. */
+#MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-hand-mark {
+ position:absolute;top:4%;right:5%;width:15%;height:auto;z-index:5;
+ pointer-events:none;color:#d9d9d9;filter:drop-shadow(0 1px 2px black);
+}
+#MOONSHINE-root #MOONSHINE-combat [data-hand-mark="bound held"] [data-mark="hold"] {top:19%;}
+#MOONSHINE-root #MOONSHINE-combat [data-hand-mark^="locked"]::after {
+ content:"";position:absolute;inset:0;border-radius:inherit;background:rgb(0 0 0 / 50%);pointer-events:none;z-index:4;
+}
+#MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-hand-mark[data-mark="locked"] {
+ width:75%;top:50%;right:50%;transform:translate(50%,-50%);
+}
+#MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-hold-prompt {
+ position:absolute;bottom:calc(100% + 52px);left:50%;transform:translateX(-50%);
+ display:grid;justify-items:center;align-content:center;gap:clamp(3px,1.65vh,14px);
+ pointer-events:auto;min-height:70px;width:100vw;padding:4px 12px;
+ color:#dfd6f5;background:rgb(0 0 0 / 50%);text-align:center;border:none;border-radius:0;
+ font:400 calc(10.667px * var(--stg-prose-scale,1))/1.1 var(--SYNODIC-font-ui);
+}
+#MOONSHINE-root .MOONSHINE-combat-hold-title {max-width:264px;font-size:1.5em;line-height:1;font-weight:700;text-wrap:balance;}
+#MOONSHINE-root .MOONSHINE-combat-hold-cancel {font-style:italic;}
+
+/* On short screens reserve the banner and utility row before the enemy art.
+   Both combatants' text panels keep their own scroll ranges. */
+#MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-lower:has(.MOONSHINE-combat-hold-prompt:not([hidden])) {
+ flex:none;margin-block-start:calc(80px + 48px * var(--stg-prose-scale,1));
+}
+@media(max-height:650px) {
+ #MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-hold-prompt {
+  gap:4px;bottom:calc(100% + 45px);max-height:calc(30px + 48px * var(--stg-prose-scale,1));overflow:auto;
+ }
+ #MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-hold-title {max-width:100%;font-size:1.28em;}
+}
+
+#MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-card-slot:not(.MOONSHINE-combat-selected) [data-mark]:is([data-mark="hold"],[data-mark="bound"]) {
+ right:max(5%,calc(100% - var(--hand-slice) + 2px));width:var(--hand-mark-size);
+}
+#MOONSHINE-root #MOONSHINE-combat .MOONSHINE-combat-card-slot:not(.MOONSHINE-combat-selected) .MOONSHINE-combat-hand-mark[data-mark="locked"] {
+ left:min(50%,calc(var(--hand-slice) / 2 - 2px));right:auto;transform:translate(-50%,-50%);
+ width:min(75%,calc(var(--hand-slice) - 4px));
 }

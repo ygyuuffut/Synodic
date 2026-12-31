@@ -5,8 +5,11 @@
   --ms-button-label-scale:var(--stg-prose-scale,1);
   --ms-button-inline-size:var(--ms-button-layout-width,max-content);
   --ms-button-padding-inline:16px;
-  /* Noto Sans baseline .388em -> the updated SVG's center + .260em. */
-  --ms-button-text-lift:.128em;
+  /* 018: Noto Sans ascender 1069, descender -293, UPM 1000.
+     Centre the sample's ink at a baseline of +.26em, not its line box.
+     Opposite insets keep the button plate, label wrapping and hit area. */
+  /* Account for line-box rounding at the four MSD sizes. */
+  --ms-button-text-lift:.093em;
   --ms-button-stroke-x:1.175px;--ms-button-stroke-y:.783333px;
   --ms-button-solid-default:#573894;--ms-button-solid-hover:#6839c6;--ms-button-solid-pressed:#7e57db;
   --ms-button-solid-text:#c0adeb;--ms-button-solid-icon:#9f81e4;
@@ -32,6 +35,23 @@
   border-radius:inherit;pointer-events:none;box-sizing:border-box;
 }
 :is([data-ms-button],#MOONSHINE-root#MOONSHINE-root#MOONSHINE-root [data-ms-button])[hidden] {display:none !important;}
+/* CJK fallback fonts centre ideographs on their own typographic box. */
+[data-ms-button]:is(:lang(zh),:lang(ko),:lang(ja)){--ms-button-text-lift:0em;}
+/* 018 text-only pills. Centre the cap-to-baseline area, including the
+   extra ink below the baseline for descenders. Keep mixed icon layouts
+   and the original line-box fallback on engines without text-box support. */
+@supports (text-box:trim-both cap alphabetic) {
+  :is([data-ms-button],#MOONSHINE-root#MOONSHINE-root#MOONSHINE-root [data-ms-button])[data-ms-button-shape="pill"]:not(:has(svg,img,.MOONSHINE-symbol-slot,.MOONSHINE-actions-symbol,[data-ms-component="symbol"])),
+  .MOONSHINE-profile-panel button,
+  .MOONSHINE-loading-notice button,
+  .MOONSHINE-location-ok:not([data-ms-button]) {
+    display:block;align-content:center;text-box:trim-both cap alphabetic;
+    --ms-button-text-lift:var(--ms-pill-lift,0em);
+  }
+  [data-ms-button-shape="pill"][data-ms-descent]:not(:is(:lang(zh),:lang(ko),:lang(ja))) {
+    --ms-pill-lift:.102em;
+  }
+}
 [data-ms-button-size="compact"] {--ms-button-height:24px;--ms-button-width:60px;--ms-button-font:8px;--ms-button-stroke-x:1.1px;--ms-button-stroke-y:.88px;--ms-button-inline-size:var(--ms-button-width);}
 [data-ms-button-size="regular"] {--ms-button-height:32px;--ms-button-width:88px;--ms-button-font:10.666667px;--ms-button-stroke-x:1.136667px;--ms-button-stroke-y:.826667px;}
 [data-ms-button-size="xlarge"] {--ms-button-height:48px;--ms-button-width:144px;--ms-button-font:16px;--ms-button-stroke-x:1.17px;--ms-button-stroke-y:.78px;--ms-button-inline-size:var(--ms-button-width);}
@@ -50,9 +70,8 @@
 [data-ms-button-tone="status"][data-status="disabled"],[data-ms-button-tone="status"][data-status="outdated"] {--ms-button-accent:#b63434;}
 [data-ms-button="solid"] {--ms-button-fill:var(--ms-button-solid);--ms-button-ink:var(--ms-button-on-solid);--ms-button-border:transparent;}
 [data-ms-button="translucent"] {--ms-button-fill:color-mix(in srgb,var(--ms-button-translucent-tone,var(--ms-button-line)) 20%,transparent);}
-/* Guide 018 sets the Regular panel label baseline 2.77px below the plate centre. */
+/* Panel appearance changes only the ink and surface. */
 [data-ms-button-appearance="panel"] {
-  --ms-button-text-lift:.077em;
   --ms-button-text-default:#c0adeb;--ms-button-text-hover:#c0adeb;--ms-button-text-pressed:#dfd6f5;
   --ms-button-solid-pressed-text:#dfd6f5;
   --ms-button-disabled-text:#737373;--ms-button-disabled-line:#404040;
@@ -113,5 +132,15 @@
 }
 [data-ms-button="solid"]:disabled,[data-ms-button-shape="round"]:disabled {--ms-button-ink:var(--ms-button-disabled-text,#4d4d4d);}
 /* Only the controls budget changes; prose/HUD DOM and callbacks stay stable. */
+/* 020 and 010 keep the outline within the button's own bounds. */
+:is(#MOONSHINE-story-box[data-ms-story-guide] [data-ms-class~="stg-story-footer"],
+    [data-ms-finale] .MOONSHINE-mc-footer) [data-ms-button]::before {inset:0 !important;}
+/* M-DIA Continue ends at x=251.634 of 256. Anchor on a whole pixel
+   (4.5 + .5) before translating so paint doesn't round 4.366 back to 4. */
+#MOONSHINE-story-box[data-ms-story-guide] [data-ms-story-label="Continue"],
+[data-ms-finale] .MOONSHINE-mc-footer [data-ms-button="solid"] {
+  margin-right:.5px;
+  translate:.634px 0;
+}
 #MOONSHINE-root#MOONSHINE-root #MOONSHINE-story-box {grid-template-rows:auto minmax(0,1fr) auto !important;}
 #MOONSHINE-root#MOONSHINE-root #MOONSHINE-story-box [data-ms-class~="stg-story-footer"] {min-height:36px;}

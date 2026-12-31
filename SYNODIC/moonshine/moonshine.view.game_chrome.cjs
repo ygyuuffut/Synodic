@@ -472,8 +472,11 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     cgSceneId = presentation.sceneId;
     cgUnderlay = Array.from(parent.querySelectorAll("#MOONSHINE-scene:not([inert]),#MOONSHINE-persistent-chrome:not([inert])"));
     cgUnderlay.forEach(function (node) { node.inert = true; });
+    var media = LUNAR.api.moonshine.media, frame = media.background();
+    var clip = media.storyDisplay().clip || frame && frame.src;
     var current = MOONSHINE_INSPECTION.create({
       image: currentCgUrl(),
+      passage: {video:clip, playing:!!(frame && parent.querySelector('[data-ms-story-video="visible"]'))},
       label: "CG artwork",
       returnLabel: "Return to scene",
       unavailable: "Artwork unavailable. You can return to the scene.",
@@ -875,7 +878,7 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
 
   var observer = new MutationObserver(function (records) {
     for (var i = 0; i < records.length; i += 1) {
-      if (records[i].target.nodeType===1 && records[i].target.closest('#arc-dlg-text,#enc-text,#ev-text,#body-sense-host')) continue;
+      if (records[i].target.nodeType===1 && records[i].target.closest('#arc-dlg-text,#enc-text,#ev-text,#body-sense-host,#enc-sense-text')) continue;
       if ([...records[i].addedNodes,...records[i].removedNodes].some(function(n){return n.nodeType===1;})) {
         markPassage();
         break;

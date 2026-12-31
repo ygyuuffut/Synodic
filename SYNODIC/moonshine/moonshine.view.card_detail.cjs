@@ -19,7 +19,7 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     var id = tagged.slice("card-tag-".length).toLowerCase();
     return { chaos: "Chaos", grace: "Grace", worship: "Worship",
       harmony: "Harmony", instinct: "Instinct", balance: "Balance",
-      logic: "Logic" }[id] || "Alpha";
+      logic: "Logic", ally: "Ally" }[id] || "Alpha";
   }
   function fitVisibleArtwork(image) {
     if (!image.isConnected || !image.naturalWidth) return;
@@ -101,6 +101,10 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
   }
   function enhance(scrim) {
     if (!mobile()) return;
+    if (scrim.hasAttribute("data-lunar-deck-change")) {
+      surface.STG_MOBILE_UI.syncZoom(scrim);
+      return;
+    }
     var card = scrim.querySelector(".stg-card-popup-card") || prepareUpgradePreview(scrim);
     if (!card || card.classList.contains("stg-md-card")) return;
     var name = card.querySelector(".card-name");
@@ -176,23 +180,9 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     details.appendChild(desc);
     var flavor = card.querySelector(".stg-card-popup-flavor");
     if (flavor) details.appendChild(flavor);
-    var multiplier = card.querySelector(".stg-card-popup-mult");
     card.replaceChildren(header, art, title, details);
-    // Reuse the existing quantity node as a sibling footer, outside the artwork.
-    // This is initial receipt structure, not a refresh-time DOM replacement.
-    if (multiplier) {
-      multiplier.setAttribute("translate", "no");
-      card.parentElement.appendChild(multiplier);
-      card._stgMdMultiplier = multiplier;
-    }
     card.classList.add("stg-md-card");
-    if (scrim.classList.contains("stg-card-removed-scrim")) {
-      var label = scrim.querySelector(".stg-card-popup-label");
-      if (label) {
-        scrim._stgMdOriginalLabel = label.textContent;
-        label.textContent = label.textContent.trim().replace(/!+$/, "") + "!";
-      }
-    }
+    LUNAR.api.moonshine.logger.scope('MOONSHINE.cards').debug('CARD_DETAIL_MOUNT',{upgrade:upgrade});
     if (upgrade) card.classList.add("stg-md-upgrade");
     scrim.classList.add("stg-md-scrim");
     // Owned input sends backdrop dismissal to LUNAR; the native callback
@@ -205,20 +195,11 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     var card = scrim.querySelector(".stg-md-card");
     if (!card) return;
     card.removeEventListener("click", card._stgMdStopClick);
-    if (card._stgMdMultiplier) {
-      card._stgMdMultiplier.remove();
-      delete card._stgMdMultiplier;
-    }
     card.innerHTML = card._stgMdOriginal;
     if (card._stgMdOriginalStyle === null) card.removeAttribute("style");
     else card.setAttribute("style", card._stgMdOriginalStyle);
     card.classList.remove("stg-md-card", "stg-md-upgrade");
     scrim.classList.remove("stg-md-scrim");
-    if (scrim._stgMdOriginalLabel !== undefined) {
-      var label = scrim.querySelector(".stg-card-popup-label");
-      if (label) label.textContent = scrim._stgMdOriginalLabel;
-      delete scrim._stgMdOriginalLabel;
-    }
     scrim.style.zoom = scrim._stgMdOriginalZoom;
     if (scrim._stgMdUpgradeOriginal) {
       var original = scrim._stgMdUpgradeOriginal;
@@ -243,3 +224,119 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
 })();
 
 })(window.MOONSHINE_WORKSPACE.window,window.MOONSHINE_WORKSPACE.document);
+
+// 035 receipts and 042 card chains share a sliding face. The native
+// backdrop retains the dismissal callback for this individual inspection.
+(function(){
+ 'use strict';
+ var api=LUNAR.api.moonshine, log=api.logger.scope('MOONSHINE.cards');
+ function part(parent,name,text){
+   var el=document.createElement('div');
+   el.dataset.deckPart=name;
+   if(text!=null)el.textContent=text;
+   parent.append(el);
+   return el;
+ }
+ // 042 KB-MB-GB-Chain. The link is part of the frame, not a control.
+ function chainLink(footer){
+   var ns='http://www.w3.org/2000/svg',icon=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+   icon.dataset.deckPart='link';
+   icon.setAttribute('aria-hidden','true');icon.setAttribute('focusable','false');
+   icon.setAttribute('viewBox','0 -1 1 1');
+   path.setAttribute('fill','currentColor');
+   path.setAttribute('d','M0.335,-0.14C0.282,-0.14 0.236,-0.159 0.199,-0.197C0.161,-0.235 0.143,-0.281 0.143,-0.334C0.143,-0.359 0.147,-0.384 0.157,-0.407C0.167,-0.431 0.181,-0.452 0.199,-0.47L0.338,-0.609L0.399,-0.548L0.26,-0.409C0.25,-0.399 0.242,-0.388 0.236,-0.375C0.231,-0.362 0.228,-0.348 0.228,-0.334C0.228,-0.304 0.238,-0.279 0.259,-0.258C0.279,-0.238 0.305,-0.228 0.335,-0.228C0.349,-0.228 0.362,-0.23 0.375,-0.236C0.388,-0.241 0.399,-0.249 0.409,-0.259L0.549,-0.398L0.61,-0.337L0.47,-0.198C0.452,-0.179 0.431,-0.165 0.408,-0.155C0.384,-0.145 0.36,-0.14 0.335,-0.14ZM0.427,-0.366L0.366,-0.427L0.573,-0.634L0.634,-0.573L0.427,-0.366ZM0.663,-0.391L0.601,-0.452L0.741,-0.591C0.751,-0.6 0.759,-0.611 0.764,-0.624C0.769,-0.637 0.771,-0.65 0.771,-0.664C0.771,-0.694 0.761,-0.719 0.741,-0.74C0.72,-0.761 0.695,-0.771 0.665,-0.771C0.651,-0.771 0.638,-0.768 0.625,-0.763C0.612,-0.758 0.601,-0.751 0.591,-0.741L0.452,-0.601L0.391,-0.662L0.53,-0.802C0.548,-0.821 0.569,-0.835 0.593,-0.844C0.616,-0.854 0.641,-0.858 0.666,-0.858C0.719,-0.858 0.765,-0.84 0.802,-0.802C0.839,-0.765 0.858,-0.719 0.858,-0.665C0.858,-0.64 0.853,-0.615 0.844,-0.592C0.834,-0.569 0.82,-0.548 0.802,-0.53L0.663,-0.391Z');
+   icon.append(path);footer.append(icon);
+ }
+ function page(track,item,chain){
+   var data=item.face,cost=data.cost,uses=data.uses;
+   var face=part(track,'face'),header=part(face,'header');
+   var number=part(header,'cost',cost?cost.magnitude:0);
+   number.dataset.cost=cost?cost.kind:'zero';
+   number.setAttribute('aria-label','Cost '+(cost?cost.value:0));
+   header.translate=false;
+   part(header,'uses',uses.kind==='limited'?uses.remaining+'/'+uses.maximum:'Inf.');
+   var art=part(face,'art');
+   if(data.image){
+     var image=document.createElement('img');
+     image.alt='';image.draggable=false;
+     image.addEventListener('error',function(){image.remove();},{once:true});
+     var rect=art.getBoundingClientRect();
+     var src=api.cards.art(data.image,rect.width,rect.height);
+     if(src){image.src=src;art.append(image);}
+   }
+   var caption=part(face,'caption');
+   part(caption,'name',data.name);
+   var type=String(item.type||'');
+   part(caption,'type',type.charAt(0).toUpperCase()+type.slice(1)+(item.subtype?', '+item.subtype:''));
+   var copy=part(face,'copy'),rich=MOONSHINE_ACTION_COMPONENTS.rich;
+   if(item.note&&!chain)rich(part(copy,'note'),item.note);
+   rich(part(copy,'effect'),item.desc);
+   if(chain&&item.note)rich(part(copy,'note'),item.note);
+   if(item.flavor)rich(part(copy,'quote'),item.flavor);
+   return face;
+ }
+ function mount(scrim){
+   if(scrim.dataset.lunarDeckChange==='container'){
+     MOONSHINE_NESTED_CARD.mount(scrim);
+     return;
+   }
+   if(scrim.hasAttribute('data-deck-mounted'))return;
+   var key=scrim.dataset.lunarSourceKey,model=api.cards.change(key);
+   if(!model||!model.entries.length)return;
+   var items=model.entries,n=items.length,multi=n>1;
+   var chain=model.kind==='chain';
+   var title=chain?'Card Chain Info':model.kind==='gain'?(multi?'New Cards Gained!':'New Card Gained!'):(multi?'Cards Lost!':'Card Lost!');
+   scrim.setAttribute('data-deck-mounted','');
+   scrim.setAttribute('role','dialog');scrim.setAttribute('aria-modal','true');scrim.setAttribute('aria-label',title);
+   var panel=part(scrim,'panel'),bar=part(panel,'bar');
+   panel.tabIndex=0;
+   part(bar,'title',title);
+   var counter=multi?part(bar,'index'):null;
+   if(counter){counter.translate=false;counter.setAttribute('aria-live','polite');}
+   var viewport=part(panel,'window'),track=part(viewport,'track');
+   var footer=part(panel,'footer'),quantity=null;
+   if(chain)chainLink(footer);
+   else{quantity=part(footer,'quantity');quantity.translate=false;}
+   var index=0,active=page(track,items[0],chain),other=null,busy;
+   function update(){
+     var item=items[index];
+     panel.dataset.family=item.face.family;
+     panel.toggleAttribute('data-ms-ally',item.face.family==='Ally');
+     panel.style.setProperty('--deck-accent',MOONSHINE_CARD_THUMBNAIL.color(item.face.family));
+     if(counter)counter.textContent=(index+1)+'/'+n;
+     if(quantity)quantity.textContent=item.quantity?'× '+item.quantity:'';
+     panel.setAttribute('aria-label',[item.face.name,quantity&&quantity.textContent,counter&&counter.textContent].filter(Boolean).join(', '));
+   }
+   update();
+   log.debug(chain?'CARD_CHAIN_MOUNT':'DECK_CHANGE_MOUNT',{kind:model.kind,types:n});
+   scrim.addEventListener('click',function(event){
+     event.preventDefault();event.stopPropagation();
+     if(event.target!==scrim||busy&&busy())return;
+     if(api.cards.dismissPopup(key))log.info(chain?'CARD_CHAIN_DISMISS':'DECK_CHANGE_DISMISS',{key:key,index:index});
+   });
+   if(!multi)return;
+   busy=swipe(chain?viewport:panel,chain?scrim:panel,track,{
+     prepare:function(side){
+       if(other)other.remove();
+       other=page(track,items[(index+side+n)%n],chain);
+       other.style.left=side*100+'%';
+       other.inert=true;
+       panel.setAttribute('data-deck-moving','');
+     },
+     finish:function(side){
+       if(side){
+         active.remove();active=other;active.inert=false;active.style.left='';
+         index=(index+side+n)%n;
+         update();
+         if(chain&&panel.isConnected)log.debug('CARD_CHAIN_PAGE',{key:key,index:index});
+       }else other.remove();
+       other=null;
+       panel.removeAttribute('data-deck-moving');
+     }
+   });
+ }
+ function swipe(handle,keys,track,view){
+   return MOONSHINE_PAGER.bind(handle,keys,track,view).busy;
+ }
+ window.MOONSHINE_DECK_CHANGE=Object.freeze({mount:mount,swipe:swipe});
+})();

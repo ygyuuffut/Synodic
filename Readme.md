@@ -1,16 +1,29 @@
 ![SYNODIC BANNER](https://raw.githubusercontent.com/ygyuuffut/Synodic/refs/heads/main/Images/Synodic%20Banner.png)
 
-# SYNODIC - A SugarCube Game Modding API & UI
+# SYNODIC 1.2.0
 
-This repository intends to host Synodic core dependency releases while provides an entry point for all issues and suggestions.
+SYNODIC adds a portrait interface to Slay the Giantess. The current [Core source](SYNODIC/) pairs LUNAR API 1.1 and MOONSHINE 1.2.0 for the **STG 0.3000 full PC game and free demo**.
 
-## Getting Started
+[Releases](https://github.com/ygyuuffut/Synodic/releases) · [Release notes](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/ygyuuffut/Synodic/issues) · [License](LICENSE)
 
-Refer to [Theia](https://github.com/ygyuuffut/Theia), the all-in-one packager dedicated for the STG html game, which includes the modding services
+## Getting started
 
-## Known Issues
+1. Keep your original STG HTML and back up important saves. Use separate browser profiles for the two editions to avoid sharing save slots.
+2. Select `synodic-core-1.2.0.zip` on the Releases page when available. Verify the archive against `SHA256SUMS.txt` and your original file against the corresponding entry in `manifest.json`. The game is supplied separately.
+3. [THEIA](https://github.com/ygyuuffut/Theia) installer support for this Core will be updated and tested separately. Wait for confirmation from THEIA before installing. Avoid forcing an unsupported version.
 
-### Intermittent Chrome Page Crash (Error 5)
-A Chrome renderer crash was previously observed on mobile Chrome Browser (viewport + ADB device). The issue has not been reproducible, and its root cause remains undetermined.
-As the failure occurs outside the normal JavaScript exception-handling environment, SYNODIC Recovery may not be able to capture diagnostic information.
-Investigation will continue if additional reproducible cases become available.
+## What's new
+
+- Swipe through 19 illustrated tutorial topics, plus two more in the demo.
+- Replay animated scenes, inspect card gains and losses, and keep your audio settings across reloads.
+- In the demo, see which Compendium entries need the full game and return to the main menu at any of the seven endings.
+
+## Source and support
+
+The active runtime lives under [SYNODIC/](SYNODIC/). The matching `synodic-source-1.2.0.zip` includes the release builder, source inventory and rebuild instructions. GitHub’s automatic source download has a different file list.
+
+When filing an issue, include the game edition, browser, viewport dimensions and steps to reproduce. Remove personal information from screenshots and logs before sharing them.
+
+## Known issues
+
+A Chrome renderer crash (Error 5) was previously observed on mobile. Its cause remains undetermined. A renderer exit can happen outside JavaScript, so SYNODIC Recovery may have no diagnostic record.

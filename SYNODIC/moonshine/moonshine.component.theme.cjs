@@ -7,14 +7,14 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
   var families = [
     { id: "Chaos", label: "Chaotic", color: "#ff8878" },
     { id: "Grace", label: "Graceful", color: "#a0c0e8" },
-    { id: "Worship", label: "Worship", color: "#e85aa0" },
+    { id: "Worship", label: "Worship", color: MOONSHINE_CARD_THUMBNAIL.color("Worship") },
     { id: "Harmony", label: "Harmonious", color: "#50c060" },
     { id: "Instinct", label: "Instinctual", color: "#e8932c" },
     { id: "Balance", label: "Balanced", color: "#c8a8f0" },
     { id: "Logic", label: "Logical", color: "#f4d878" },
     { id: "Item", label: "Item", color: "#c080e8" },
-    { id: "Condition", label: "Condition", color: "#c08848" },
-    { id: "Alpha", label: "Alpha", color: "#c9c9d4" }
+    { id: "Condition", label: "Condition", color: MOONSHINE_CARD_THUMBNAIL.color("Condition") },
+    { id: "Alpha", label: "Alpha", color: MOONSHINE_CARD_THUMBNAIL.color("Alpha") }
   ];
   var familyColors = Object.fromEntries(families.map(function (family) {
     return [family.id, family.color];

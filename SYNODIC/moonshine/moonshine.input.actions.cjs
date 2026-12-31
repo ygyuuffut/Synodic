@@ -3,12 +3,24 @@
   // Intercept before the legacy typewriter/global shortcuts see the new target.
   ['click','submit','input','change','keydown','pointerdown','pointermove','pointerup','mousedown','mouseup'].forEach(function(type){
     window.addEventListener(type,function(event){
+      // Nested inspections use only their own buttons. Do not allow the
+      // game's global Enter/Space shortcut to click a covered parent.
+      if(type==='keydown'&&(event.key==='Enter'||event.key===' ')&&
+         document.querySelector('#MOONSHINE-root [data-lunar-deck-change="container"]')){
+        event.stopImmediatePropagation();
+        if(!event.target.closest?.('[data-lunar-deck-change="container"] button'))event.preventDefault();
+        return;
+      }
       // Direct map and CG controls dispatch through their owners.
       if(event.target instanceof Element&&event.target.closest('.MOONSHINE-map-canvas,.MOONSHINE-inspection'))return;
       if(event.target instanceof Element&&event.target.closest('.MOONSHINE-graphics-quality')&&!(type==='keydown'&&['Tab','Escape'].includes(event.key)))return;
       var el=event.target instanceof Element && event.target.closest('#MOONSHINE-root :is([data-ms-key],[data-ms-action-key],[data-ms-pure])');
       if(!el)return;
-      if(type==='click'||type==='submit')api.logger.scope('MOONSHINE.runtime').info('PLAYER_INPUT',{event:type,key:el.dataset.msKey,action:el.dataset.msActionKey});
+      // 010 owns its arrows, focus loop and explicit Close.
+      if(el.closest('[data-lunar-deck-change="container"]'))return;
+      // Direct 035 gestures never enter the compatibility event relay.
+      if(event.target.closest('[data-lunar-deck-change]')&&!(type==='keydown'&&['Tab','Escape'].includes(event.key)))return;
+      if(type==='click'||type==='submit')api.logger.scope('MOONSHINE.runtime').info('PLAYER_INPUT',{event:type,key:el.dataset.msKey,action:el.dataset.msActionKey,menu:el.dataset.stgMobileMenuRole||el.dataset.lunarMenuAction});
       if(type==='click'){
         var popup=event.target.closest('[data-lunar-control-role="cards.detailBackdrop"]');
         if(popup&&!event.target.closest('[data-ms-class~="stg-card-popup-card"]')){

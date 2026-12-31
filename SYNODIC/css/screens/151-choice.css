@@ -1,0 +1,36 @@
+/* 036. 033's Lavender shell and small cards, with the 029 receipt spacing. */
+#MOONSHINE-card-overlay #MOONSHINE-card-panel[data-ms-choice] {
+  width:min(334px,100%);height:min(300px,100%);border-radius:8px;
+  color:#b9a6df;
+}
+#MOONSHINE-card-panel[data-ms-choice]>.MOONSHINE-combat-hand-scroll {
+  display:grid;align-content:safe center;padding-block:8px 16px;
+}
+#MOONSHINE-card-panel[data-ms-choice] .MOONSHINE-combat-hand-track {
+  column-gap:clamp(12px,9vw,32px);
+}
+#MOONSHINE-card-panel[data-ms-choice] .MOONSHINE-combat-hand-track[data-single] {
+  grid-template-columns:minmax(0,108px);
+}
+#MOONSHINE-card-panel[data-ms-choice] .MOONSHINE-combat-card-slot.MOONSHINE-combat-selected .MOONSHINE-card-thumbnail {
+  box-shadow:0 0 5px 1px #fff;
+}
+/* Only the gain immediately following a confirmed 036 shares its 75% shade.
+   The outgoing panel supplies it until the incoming dialog takes over. */
+#MOONSHINE-card-overlay[data-ms-choice-overlay] {background:rgb(0 0 0 / 75%);}
+#MOONSHINE-root [data-lunar-deck-change="gain"][data-deck-mounted][data-ms-choice-receipt][role="dialog"] {
+  animation:none !important;
+}
+#MOONSHINE-root [data-lunar-deck-change][data-deck-mounted][data-ms-choice-receipt="waiting"] {
+  background:transparent !important;pointer-events:none;
+}
+#MOONSHINE-root [data-ms-choice-receipt="waiting"]>[data-deck-part="panel"] {opacity:0;}
+#MOONSHINE-root>.MOONSHINE-choice-release {
+  position:fixed;inset:0;z-index:9000;background:rgb(0 0 0 / 75%);pointer-events:none;
+}
+@media (prefers-reduced-motion:no-preference) {
+  #MOONSHINE-card-overlay[data-ms-choice-overlay]:not([data-ms-choice-continue]),
+  #MOONSHINE-card-overlay[data-ms-choice-continue]>[data-ms-choice] {animation:stg-settings-fade-in .2s ease both;}
+  #MOONSHINE-root [data-ms-choice-receipt="ready"]>[data-deck-part="panel"] {animation:stg-settings-fade-in .25s ease both;}
+  #MOONSHINE-root [data-ms-choice-receipt="ready"][data-ms-class~="stg-card-popup-leaving"]>[data-deck-part="panel"] {animation:stg-settings-fade-out .4s ease both;}
+}

@@ -32,6 +32,16 @@
     ctx.fillStyle=s.backgroundColor;ctx.fill();
     if(stroke){ctx.strokeStyle=s.borderTopColor;ctx.lineWidth=stroke;ctx.stroke();}
   });
+  // 032 resource icons are the same local outlines shown on screen. Paint
+  // them in the scroll content's coordinates even after the report moved.
+  content.querySelectorAll('.MOONSHINE-report-gain svg').forEach(function(icon){
+    var r=position(icon),v=icon.viewBox.baseVal;
+    ctx.save();
+    ctx.translate(r.x,r.y);ctx.scale(r.width/v.width,r.height/v.height);ctx.translate(-v.x,-v.y);
+    ctx.fillStyle=getComputedStyle(icon).color;
+    ctx.fill(new Path2D(icon.querySelector('path').getAttribute('d')));
+    ctx.restore();
+  });
   // Follow actual translated line boxes. Hidden lines of clamped card titles
   // must not be drawn over the next row on the exported sheet.
   function paintText(host,offset){

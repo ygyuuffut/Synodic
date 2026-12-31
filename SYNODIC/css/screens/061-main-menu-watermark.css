@@ -12,3 +12,55 @@
 /* Owned foreground windows suppress the menu ornament without observers or layout reads. */
 body:has(#MOONSHINE-root :is(:is([role="dialog"],[role="alertdialog"]):not([hidden]),[data-ms-class~="stg-mobile-settings-ui"]),#MOONSHINE-root[inert],.MOONSHINE-mods-panel) #MOONSHINE-main-menu-watermark {display:none;}
 
+
+/* 001 Development Mode. Never inherits the homepage watermark preferences. */
+#MOONSHINE-dev-watermark {
+  position:fixed; inset:auto; left:calc(env(safe-area-inset-left,0px) + 4px);
+  top:calc(env(safe-area-inset-top,0px) + var(--ms-dev-offset,0px) + 4.667px);
+  width:26.667px; height:26.667px; margin:0; padding:0; border:0;
+  background:transparent; color:#f0db75; opacity:.25; z-index:2147483647;
+  pointer-events:none; user-select:none;
+}
+#MOONSHINE-dev-watermark > svg {display:block; width:100%; height:100%; pointer-events:none;}
+#MOONSHINE-dev-watermark::backdrop {background:transparent; pointer-events:none;}
+
+/* 020 power alert, independent of the home menu and desktop warning. */
+#MOONSHINE-low-power {
+  position: fixed; inset: auto; right: calc(env(safe-area-inset-right,0px) + 4px);
+  top: calc(env(safe-area-inset-top,0px) + var(--ms-dev-offset,0px) + 4.667px);
+  width: 26.667px; height: 26.667px; margin: 0; padding: 0; border: 0;
+  background: transparent; color: #e05252; overflow: visible;
+  filter: drop-shadow(0 0 4px #e05252); z-index: 2147483647;
+  pointer-events: none; user-select: none;
+}
+#MOONSHINE-low-power > svg { display: block; width: 100%; height: 100%; }
+#MOONSHINE-low-power::backdrop { background: transparent; pointer-events: none; }
+body:has(#MOONSHINE-stg-compendium,#MOONSHINE-catalog-root) #MOONSHINE-low-power { visibility: hidden; }
+
+/* 014 Power Off. Keep the title and sole exit fixed around long translations. */
+#MOONSHINE-power-end[open] {
+  --ms-prompt-line: #cc3333;
+  --ms-prompt-strip: #4d191a;
+  --ms-prompt-surface: #141414;
+  --ms-prompt-title: #f5a3a3;
+  --ms-prompt-text: #f07575;
+  position: fixed; inset: auto; left: 0; max-width: none; max-height: none;
+  margin: 0; border: none; background: black; overflow: hidden;
+}
+#MOONSHINE-power-end::backdrop { background: black; }
+#MOONSHINE-power-end .MOONSHINE-prompt-panel {
+  width: min(100%,330px) !important; height: min(100%,350px); border-radius: 10px !important;
+}
+#MOONSHINE-power-end :is(.MOONSHINE-prompt-title,.MOONSHINE-prompt-body) {
+  box-sizing: border-box; font-size: calc(10.667px * var(--stg-prose-scale,1)) !important;
+}
+#MOONSHINE-power-end .MOONSHINE-prompt-body { line-height: 1.5 !important; }
+#MOONSHINE-power-end p { margin: 0; white-space: pre-line; text-wrap: balance; }
+#MOONSHINE-power-end p + p { margin-top: .5em; }
+@media (prefers-reduced-motion:no-preference) {
+  #MOONSHINE-power-end :is(p,footer) { animation: MOONSHINE-power-line 1.1s ease both; }
+}
+@keyframes MOONSHINE-power-line {
+  from { opacity: 0; visibility: hidden; }
+  to { opacity: 1; visibility: visible; }
+}

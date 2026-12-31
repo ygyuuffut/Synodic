@@ -10,6 +10,12 @@
 - 使用者本次允許直接寫main；日後推送仍先取得當次明確要求，並依當次指定的分支／合併方式執行。
 - 不把推送源碼解讀為發布Release、替換已發布檔案、上傳SYNODIC-RELEASE或公開私人模組的授權。
 
+## 1.2.0 核心同步
+
+本次依使用者的發行準備要求更新公開原始碼、Readme.md、CHANGELOG.md、RELEASE_NOTES.md 和標籤 1.2.0。保留 Readme.md 原有檔名、橫幅及已知問題。此例外限於本次指定的文件和標籤。上傳 GitHub Release 由使用者負責。沒有啟用自動發布或靜態鏡像。
+
+以 1.1.0 清單為基礎，依模組、樣式順序與字體清單納入 23 個新增依賴。完整清單共 265 份 Core 檔案。未列出的歷史根目錄檔案保持原狀。現行注入入口為 SYNODIC/inject_mobile.py。
+
 ## 維護中的公開結構
 
 ```text
@@ -44,7 +50,7 @@ Synodic/
 - modules.json列出的公開Core模組、樣式、核心組件metadata、必要bootstrap與configuration。
 - 公開注入器inject_mobile.py直接讀取的圖片變體登記、字體、授權及上述配置。
 - COPYING、THIRD-PARTY-NOTICES.txt與明確核准的推送規則文件。
-- 現行Core清單為242檔，完整路徑在本指南末尾。目錄名稱或萬用字元不是無差別上傳的許可。
+- 現行Core清單為265檔，完整路徑在本指南末尾。目錄名稱或萬用字元不是無差別上傳的許可。
 - 未來新增／移除組件時，先依實際Core依賴核對並同步這份清單；清單更新本身不觸發推送。超出核准結構的檔案另向使用者確認。
 
 2026-10-30 Nightly CSS遷移：舊moonshine/*.css實體移出白名單，改列css/的61個canonical片段、順序清單、索引指南及build_css.py；原邏輯產物名保持在modules.json。這是正式注入所需來源，不包含builds/css生成物。白名單更新不授權推送。
@@ -55,6 +61,7 @@ Logger／Recovery程式屬必要組件，保留；排除的是它們產生的日
 
 ## 不進入SYNODIC公開同步的內容
 
+- IG／TESTFLIGHT 的整個 `testflight/`、`Handover/`、`SYNODIC-Handover.md`、歷史 `tests/qa1016/` 與原始審計證據。私有工單、索引、對照表、媒體與存檔均不進入公開同步。本機封包另依 BUILD.md 的發布隔離規則。
 - HECATE/、舊SYNODIC/hecate/及lunar/lunar.api.hecate.cjs等私人模組專用實作。
 - 整個SYNODIC-RELEASE/，包括ZIP、manifest、校驗、發行文件、鏡像與catalog。
 - builds/、tests/、diagnostics/、design/、測試報告／截圖／紀錄、Dev_log、crash log、快取及臨時編碼檔。
@@ -72,7 +79,7 @@ HECATE是獨立模組，只透過SYNODIC/LUNAR完成相應操作；其實體拆�
 5. 以讀取到的head作parent，使用expected head與非force的快轉更新；遠端有新commit先重新核對，不強推覆寫。
 6. 推送後重讀main與tree，確認Core blob、固定資產及排除範圍，回報實際commit。保留本地操作紀錄，但不把紀錄再上傳。
 
-## 現行242檔Core白名單
+## 現行265檔Core白名單
 
 以下是相對GitHub存儲庫根目錄的完整路徑，不包含私人API、測試、紀錄或Release。
 
@@ -141,23 +148,28 @@ SYNODIC/css/components/201-buttons.css
 SYNODIC/css/components/202-dropdown.css
 SYNODIC/css/components/203-scrollbar.css
 SYNODIC/css/components/204-slider.css
+SYNODIC/css/components/205-menu-info.css
 SYNODIC/css/css-order.txt
 SYNODIC/css/foundation/011-mobile-base.css
 SYNODIC/css/legacy/017-credits-developer.css
 SYNODIC/css/legacy/043-intermission.css
+SYNODIC/css/screens/003-synodic-credits.css
 SYNODIC/css/screens/014-main-menu.css
+SYNODIC/css/screens/014-tutorial-notice.css
 SYNODIC/css/screens/016-age-consent.css
 SYNODIC/css/screens/018-character-select.css
 SYNODIC/css/screens/020-story-native-shell.css
 SYNODIC/css/screens/028-tiny-information.css
 SYNODIC/css/screens/029-deck-browser.css
 SYNODIC/css/screens/031-cg-viewer.css
+SYNODIC/css/screens/032-clip-marker.css
 SYNODIC/css/screens/032-settings.css
 SYNODIC/css/screens/033-compendium.css
 SYNODIC/css/screens/036-saves.css
 SYNODIC/css/screens/037-ingame-options.css
 SYNODIC/css/screens/038-story-shell.css
 SYNODIC/css/screens/042-cg-controls.css
+SYNODIC/css/screens/043-tutorial.css
 SYNODIC/css/screens/051-mods.css
 SYNODIC/css/screens/061-main-menu-watermark.css
 SYNODIC/css/screens/080-actions.css
@@ -165,6 +177,8 @@ SYNODIC/css/screens/090-scan.css
 SYNODIC/css/screens/110-collected-data.css
 SYNODIC/css/screens/130-combat.css
 SYNODIC/css/screens/140-result.css
+SYNODIC/css/screens/150-neura.css
+SYNODIC/css/screens/151-choice.css
 SYNODIC/css/screens/160-map.css
 SYNODIC/css/screens/180-recovery.css
 SYNODIC/css/screens/190-run-report.css
@@ -196,13 +210,16 @@ SYNODIC/lunar/lunar.assets.core.cjs
 SYNODIC/lunar/lunar.assets.manifest.json
 SYNODIC/lunar/lunar.assets.quality.cjs
 SYNODIC/lunar/lunar.assets.variants.json
+SYNODIC/lunar/lunar.bridge.action_copy.cjs
 SYNODIC/lunar/lunar.bridge.actions.cjs
 SYNODIC/lunar/lunar.bridge.card_panel.cjs
 SYNODIC/lunar/lunar.bridge.cards.cjs
+SYNODIC/lunar/lunar.bridge.choice.cjs
 SYNODIC/lunar/lunar.bridge.chrome.cjs
 SYNODIC/lunar/lunar.bridge.collected_data.cjs
 SYNODIC/lunar/lunar.bridge.combat.cjs
 SYNODIC/lunar/lunar.bridge.compendium.cjs
+SYNODIC/lunar/lunar.bridge.development.cjs
 SYNODIC/lunar/lunar.bridge.effects.cjs
 SYNODIC/lunar/lunar.bridge.game.cjs
 SYNODIC/lunar/lunar.bridge.interfaces.cjs
@@ -212,13 +229,16 @@ SYNODIC/lunar/lunar.bridge.main_menu.cjs
 SYNODIC/lunar/lunar.bridge.map.cjs
 SYNODIC/lunar/lunar.bridge.mods.cjs
 SYNODIC/lunar/lunar.bridge.native.cjs
+SYNODIC/lunar/lunar.bridge.neura.cjs
 SYNODIC/lunar/lunar.bridge.pause.cjs
 SYNODIC/lunar/lunar.bridge.port.cjs
 SYNODIC/lunar/lunar.bridge.resources.cjs
 SYNODIC/lunar/lunar.bridge.run_report.cjs
 SYNODIC/lunar/lunar.bridge.saves.cjs
 SYNODIC/lunar/lunar.bridge.scan.cjs
+SYNODIC/lunar/lunar.bridge.settings.cjs
 SYNODIC/lunar/lunar.bridge.shop.cjs
+SYNODIC/lunar/lunar.bridge.spent_chat.cjs
 SYNODIC/lunar/lunar.bridge.story.cjs
 SYNODIC/lunar/lunar.bridge.story_choices.cjs
 SYNODIC/lunar/lunar.bridge.updates.cjs
@@ -245,6 +265,7 @@ SYNODIC/moonshine/moonshine.animation.card_hand.cjs
 SYNODIC/moonshine/moonshine.animation.components.cjs
 SYNODIC/moonshine/moonshine.animation.effects.cjs
 SYNODIC/moonshine/moonshine.animation.prose.cjs
+SYNODIC/moonshine/moonshine.assets.tutorial.cjs
 SYNODIC/moonshine/moonshine.component.actions.cjs
 SYNODIC/moonshine/moonshine.component.card_panel.cjs
 SYNODIC/moonshine/moonshine.component.card_thumbnail.cjs
@@ -259,6 +280,7 @@ SYNODIC/moonshine/moonshine.component.inspection.cjs
 SYNODIC/moonshine/moonshine.component.location.cjs
 SYNODIC/moonshine/moonshine.component.map.cjs
 SYNODIC/moonshine/moonshine.component.map_visuals.cjs
+SYNODIC/moonshine/moonshine.component.menu_info.cjs
 SYNODIC/moonshine/moonshine.component.mods.cjs
 SYNODIC/moonshine/moonshine.component.popups.cjs
 SYNODIC/moonshine/moonshine.component.prose.cjs
@@ -274,15 +296,19 @@ SYNODIC/moonshine/moonshine.input.card_panel.cjs
 SYNODIC/moonshine/moonshine.input.combat.cjs
 SYNODIC/moonshine/moonshine.input.map.cjs
 SYNODIC/moonshine/moonshine.input.mods.cjs
+SYNODIC/moonshine/moonshine.input.pager.cjs
 SYNODIC/moonshine/moonshine.input.result.cjs
 SYNODIC/moonshine/moonshine.input.scan.cjs
 SYNODIC/moonshine/moonshine.input.story_actions.cjs
+SYNODIC/moonshine/moonshine.layout.map.cjs
 SYNODIC/moonshine/moonshine.main_menu_watermark.toml
 SYNODIC/moonshine/moonshine.manifest.toml
 SYNODIC/moonshine/moonshine.view.actions.cjs
 SYNODIC/moonshine/moonshine.view.background.cjs
 SYNODIC/moonshine/moonshine.view.card_detail.cjs
 SYNODIC/moonshine/moonshine.view.card_panel.cjs
+SYNODIC/moonshine/moonshine.view.choice.cjs
+SYNODIC/moonshine/moonshine.view.clip_marker.cjs
 SYNODIC/moonshine/moonshine.view.collected_data.cjs
 SYNODIC/moonshine/moonshine.view.combat.cjs
 SYNODIC/moonshine/moonshine.view.compendium.cjs
@@ -301,6 +327,7 @@ SYNODIC/moonshine/moonshine.view.main_menu.cjs
 SYNODIC/moonshine/moonshine.view.main_menu_watermark.cjs
 SYNODIC/moonshine/moonshine.view.map.cjs
 SYNODIC/moonshine/moonshine.view.mods.cjs
+SYNODIC/moonshine/moonshine.view.neura.cjs
 SYNODIC/moonshine/moonshine.view.presentation.cjs
 SYNODIC/moonshine/moonshine.view.recovery.cjs
 SYNODIC/moonshine/moonshine.view.report_export.cjs
@@ -316,6 +343,9 @@ SYNODIC/moonshine/moonshine.view.story.cjs
 SYNODIC/moonshine/moonshine.view.story_hud.cjs
 SYNODIC/moonshine/moonshine.view.story_phase.cjs
 SYNODIC/moonshine/moonshine.view.style_adapter.cjs
+SYNODIC/moonshine/moonshine.view.synodic_credits.cjs
+SYNODIC/moonshine/moonshine.view.tutorial.cjs
+SYNODIC/moonshine/moonshine.view.tutorial_notice.cjs
 SYNODIC/moonshine/moonshine.view.updates.cjs
 SYNODIC/moonshine/moonshine.view.workspace.cjs
 SYNODIC/synodic.build.toml

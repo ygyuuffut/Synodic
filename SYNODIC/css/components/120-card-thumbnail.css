@@ -21,6 +21,7 @@
 .MOONSHINE-card-thumbnail:focus-visible { outline: 2px solid #dfbaf7; outline-offset: 2px; }
 #MOONSHINE-root#MOONSHINE-root :is(.MOONSHINE-card-thumbnail, [data-ms-variant="upgrade-thumbnail"]),
 .MOONSHINE-card-thumbnail[data-MOONSHINE-owned] {
+  padding: 0 !important;
   border: 2px solid var(--ms-card-color, #7e57db) !important;
   border-radius: 7px !important;
   background: #292929 !important;
@@ -95,23 +96,90 @@
   font-weight: 600 !important;
 }
 .MOONSHINE-card-thumbnail-lock,
-[data-ms-class~="MOONSHINE-card-thumbnail-upgrade-art"] {
+:is(.MOONSHINE-card-thumbnail-upgrade-art, [data-ms-class~="MOONSHINE-card-thumbnail-upgrade-art"]) {
   position: absolute;
   inset: 0 0 0 29%;
   width: 71%;
   height: 100%;
-  padding: 7%;
+  padding: 0;
   box-sizing: border-box;
   color: #737373;
 }
-.MOONSHINE-card-thumbnail-lock { color: #555; }
-[data-ms-class~="MOONSHINE-card-thumbnail-upgrade-badge"] {
+.MOONSHINE-card-thumbnail-lock { color: #555; padding: 7%; }
+
+/* Lavender Small / Sample-Undiscovered1. On the 104px inner face the
+   32px rail includes the frame and the two-line label starts at y=24. */
+.MOONSHINE-card-thumbnail[data-full-version] {
+  width: min(100%, 108px);
+  cursor: pointer;
+}
+[data-full-version] .MOONSHINE-card-thumbnail-rail { background: #141414; }
+[data-full-version] .MOONSHINE-card-thumbnail-cost {
+  top: 2.8cqw;
+  color: #737373;
+  font-size: 15.385cqw;
+  -webkit-text-stroke: .55cqw;
+}
+[data-full-version] .MOONSHINE-card-thumbnail-title-box { top: 21.15cqw; bottom: 4%; }
+.MOONSHINE-card-thumbnail[data-full-version] .MOONSHINE-card-thumbnail-title {
+  width: 90cqw;
+  font: 500 12.82cqw/1 var(--SYNODIC-font-ui) !important;
+  color: #737373 !important;
+}
+[data-full-version] .MOONSHINE-card-thumbnail-lock {
+  inset: 35.68cqw auto auto 27.26cqw;
+  width: 71.8cqw;
+  height: 71.8cqw;
+  padding: 0;
+  overflow: visible;
+  color: #404040;
+}
+.MOONSHINE-card-thumbnail-full-version {
+  position: absolute;
+  top: 5.46cqw;
+  right: 2.94cqw;
+  width: 15.385cqw;
+  height: 15.385cqw;
+  color: #d9d9d9;
+  filter: drop-shadow(0 0 2px black);
+}
+
+/* 011/023/027/033 share the 32px rail and the remaining 76px artwork area. */
+[data-ms-variant="upgrade-thumbnail"] { --ms-card-color: #d9bb26; }
+[data-ms-variant="upgrade-thumbnail"] :is(.MOONSHINE-card-thumbnail-rail, [data-ms-class~="MOONSHINE-card-thumbnail-rail"]) {
+  background: #141414;
+}
+:is(.MOONSHINE-card-thumbnail-upgrade-badge, [data-ms-class~="MOONSHINE-card-thumbnail-upgrade-badge"]) {
   display: grid;
   place-items: center;
-  color: #d9bb26;
+  color: var(--ms-card-color);
+  top: 4cqw;
 }
-[data-ms-class~="MOONSHINE-card-thumbnail-upgrade-badge"] svg { width: 14px; height: 14px; }
-[data-ms-variant="upgrade-thumbnail"] [data-ms-class~="MOONSHINE-card-thumbnail-title"] {
+:is(.MOONSHINE-card-thumbnail-upgrade-badge, [data-ms-class~="MOONSHINE-card-thumbnail-upgrade-badge"]) svg {
+  width: 15.4cqw;
+  height: 15.4cqw;
+}
+[data-ms-variant="upgrade-thumbnail"] :is(.MOONSHINE-card-thumbnail-title-box, [data-ms-class~="MOONSHINE-card-thumbnail-title-box"]) {
+  top: 22cqw;
+  bottom: 4%;
+}
+[data-ms-variant="upgrade-thumbnail"] :is(.MOONSHINE-card-thumbnail-title, [data-ms-class~="MOONSHINE-card-thumbnail-title"]) {
   color: #a6a6a6 !important;
 }
+[data-ms-variant="upgrade-thumbnail"] :is(.MOONSHINE-card-thumbnail-title, [data-ms-class~="MOONSHINE-card-thumbnail-title"]):not([data-long="true"]) {
+  font-size: 12.82cqw !important; /* 13.33px on the 104px inner face */
+  line-height: 1 !important;
+}
 .MOONSHINE-card-thumbnail [hidden] { display: none !important; }
+
+/* Lavender Ally / ALLY-Card and 010. Keep the rail, art and selection
+   shadow independent of the two-stop frame. Never expose a locked family. */
+[data-ms-ally], [data-ms-class~="stg-md-card"][data-ms-class~="card-tag-ally"] {
+  --ms-ally-stops: #e26d36, #3e0ab8;
+}
+#MOONSHINE-root#MOONSHINE-root .MOONSHINE-card-thumbnail[data-ms-ally],
+.MOONSHINE-card-thumbnail[data-MOONSHINE-owned][data-ms-ally] {
+  border-color: transparent !important;
+  background: linear-gradient(#292929, #292929) padding-box,
+    linear-gradient(142deg, var(--ms-ally-stops)) border-box !important;
+}

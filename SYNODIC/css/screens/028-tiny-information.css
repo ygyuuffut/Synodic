@@ -212,7 +212,23 @@
   border-top: 1px solid #422e6b;
 }
 .MOONSHINE-story-profile-footer .MOONSHINE-story-profile-action { --ms-button-width: 80px; }
-#MOONSHINE-root [data-profile-window="player"] .MOONSHINE-story-profile-footer { justify-content: space-between; }
+/* 020 Amendment 01. Equal side tracks keep the guide centred after translation. */
+#MOONSHINE-root [data-profile-window="player"] .MOONSHINE-story-profile-footer {
+  display: grid; grid-template-columns: minmax(0,1fr) 40px minmax(0,1fr);
+  justify-items: start; padding-inline: 2px;
+}
+#MOONSHINE-root [data-profile-window="player"] .MOONSHINE-story-profile-action {
+  --ms-button-padding-inline: 12px; --ms-button-width: min(80px,100%);
+}
+#MOONSHINE-root [data-profile-window="player"] .MOONSHINE-story-profile-action:last-child {
+  justify-self: end; margin-inline-end: 1px;
+}
+#MOONSHINE-root .MOONSHINE-story-profile-footer button[data-profile-tutorial] {
+  width: 40px; height: 32px; margin: 0;
+}
+#MOONSHINE-root [data-profile-tutorial] .stg-ms-icon {
+  width: 21.3333px; height: 21.3333px; color: #9f81e4;
+}
 .MOONSHINE-story-profile-identity { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 16px; }
 .MOONSHINE-story-profile-portrait {
   box-sizing: border-box; display: grid; place-items: center; flex: none;
@@ -265,5 +281,23 @@
 .MOONSHINE-story-profile-tools .stg-ms-icon,.MOONSHINE-story-profile-header > .stg-ms-icon { width: 16px; height: 16px; }
 .MOONSHINE-story-profile-header > .stg-ms-icon { margin-inline-end: 4px; flex: none; }
 .MOONSHINE-story-profile-empty { grid-column: 1/-1; text-align: center; }
-.MOONSHINE-story-profile-upgrade { --ms-card-color: #d9bb26; }
 #MOONSHINE-root [data-story-deck-picker] { z-index: 9210; }
+
+/* 020 Marion · Current Statistics */
+[data-profile-window="marion"] .MOONSHINE-story-profile-panel {
+  height: min(100%, max(194px, calc(194px * var(--stg-prose-scale, 1))));
+}
+[data-profile-window="marion"] .MOONSHINE-story-profile-content { padding: 8px 12px; }
+[data-profile-window="marion"] .MOONSHINE-story-profile-stats { grid-template-columns: minmax(0, 1fr); }
+#MOONSHINE-root [data-profile-window="marion"] .MOONSHINE-story-profile-footer { justify-content: space-between; }
+[data-profile-window="marion"] [data-ms-button-tone="danger"] { --ms-button-width: 96px; }
+.MOONSHINE-story-profile-pill[data-tone="logic"] .MOONSHINE-story-profile-value { color: #d9bb26; }
+
+/* 020 Player Profile, borderless percentage in the title bar. */
+.MOONSHINE-story-profile-power {
+  display: inline-flex; align-items: center; flex: none; gap: 6px;
+  margin-inline-end: 8px; font: 400 calc(11.667px * var(--stg-prose-scale,1))/1.2 var(--SYNODIC-font-ui);
+  color: #9f81e4; font-variant-numeric: tabular-nums;
+}
+.MOONSHINE-story-profile-power[data-low="true"] { color: #f07575; }
+.MOONSHINE-story-profile-power .stg-ms-icon { width: 13.333px; height: 13.333px; }

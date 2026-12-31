@@ -1,16 +1,104 @@
-/* Removed cards reuse the standard detail face; only their receipt heading differs. */
-.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-card-removed-scrim.MOONSHINE-source-stg-md-scrim {
-  gap: 14px;
-  padding-block: max(12px, env(safe-area-inset-top), env(safe-area-inset-bottom));
+/* 035. The frame stays put while the face travels behind its window. */
+#MOONSHINE-root [data-lunar-deck-change][data-deck-mounted] {
+  box-sizing:border-box;
+  padding:max(12px,var(--ms-safe-top,env(safe-area-inset-top))) max(12px,var(--ms-safe-right,env(safe-area-inset-right)))
+    max(12px,var(--ms-safe-bottom,env(safe-area-inset-bottom))) max(12px,var(--ms-safe-left,env(safe-area-inset-left)));
+  background:rgb(0 0 0 / 75%) !important;
+  animation:stg-settings-fade-in .25s ease both !important;
 }
-.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-card-removed-scrim.MOONSHINE-source-stg-md-scrim > .MOONSHINE-source-stg-card-popup-label {
-  display: block !important;
-  flex: none;
-  max-width: 100%;
-  margin: 0;
-  color: #98c7ff !important;
-  text-shadow: none !important;
-  letter-spacing: 0 !important;
-  text-align: center;
-  font: 600 clamp(20px, 6vw, 32px)/1.15 var(--SYNODIC-font-ui) !important;
+#MOONSHINE-root [data-lunar-deck-change][data-deck-mounted]:is([data-ms-class~="stg-card-popup-leaving"],[data-ms-class~="stg-card-removed-evaporating"]) {
+  animation:stg-settings-fade-out .4s ease both !important;
 }
+#MOONSHINE-root [data-deck-part="panel"] {
+  --deck-scale:var(--stg-prose-scale,1);
+  display:grid;
+  grid-template:auto minmax(0,1fr) auto / minmax(0,1fr);
+  box-sizing:border-box;
+  width:min(100%,clamp(216px,70.833333vw,328px));
+  height:clamp(248px,calc(var(--stg-mobile-vh,100dvh) * .48),480px);
+  max-height:100%;
+  min-height:0;
+  border:2px solid var(--deck-accent);
+  border-radius:8px;
+  background:#171320;
+  color:#c0adeb;
+  overflow:hidden;
+  cursor:default;
+  user-select:none;
+  touch-action:pan-y;
+  outline:none;
+  font:400 calc(12.5px * var(--deck-scale))/1.1 var(--SYNODIC-font-ui);
+}
+#MOONSHINE-root [data-deck-part="panel"][data-family="Ally"] {
+  border-color:transparent;
+  background:linear-gradient(#171320,#171320) padding-box,linear-gradient(146deg,var(--ms-ally-stops)) border-box;
+}
+#MOONSHINE-root [data-deck-part="bar"],#MOONSHINE-root [data-deck-part="header"] {
+  display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;
+  min-height:22px;padding:2px 7px;gap:6px;
+}
+#MOONSHINE-root [data-deck-part="bar"] {background:#402f65;font-size:calc(10.667px * var(--deck-scale));}
+#MOONSHINE-root [data-deck-part="window"] {overflow:hidden;}
+#MOONSHINE-root [data-deck-part="track"] {position:relative;width:100%;height:100%;}
+#MOONSHINE-root [data-deck-part="face"] {
+  position:absolute;top:0;left:0;width:100%;height:100%;overflow:hidden;display:grid;
+  grid-template:auto minmax(0,1fr) auto minmax(48px,16%) / minmax(0,1fr);
+}
+#MOONSHINE-root [data-deck-part="header"] {min-height:31px;padding:1px 11px;line-height:1;}
+#MOONSHINE-root [data-deck-part="cost"] {font-size:calc(25px * var(--deck-scale));font-weight:700;-webkit-text-stroke:.045em currentColor;}
+#MOONSHINE-root [data-deck-part="cost"][data-cost="negative"] {color:#e05252;}
+#MOONSHINE-root [data-deck-part="cost"][data-cost="zero"] {color:#737373;}
+#MOONSHINE-root [data-deck-part="uses"] {color:#9f81e4;font-size:calc(19px * var(--deck-scale));}
+#MOONSHINE-root [data-deck-part="art"] {background:#292929;overflow:hidden;}
+#MOONSHINE-root [data-deck-part="art"] img {display:block;width:100%;height:100%;object-fit:cover;}
+#MOONSHINE-root [data-deck-part="caption"] {padding:2px 8px;text-align:center;overflow-wrap:anywhere;}
+#MOONSHINE-root [data-deck-part="name"] {color:#dfd6f5;font-size:calc(19px * var(--deck-scale));line-height:1.05;}
+#MOONSHINE-root [data-deck-part="type"],#MOONSHINE-root [data-deck-part="quote"] {font-size:calc(9.5px * var(--deck-scale));}
+#MOONSHINE-root [data-deck-part="copy"] {
+  color:#9f81e4;overflow:hidden auto;overscroll-behavior:contain;
+  text-align:left;overflow-wrap:anywhere;padding:2px 9px 5px;touch-action:pan-y;
+}
+#MOONSHINE-root [data-deck-part="quote"] {color:#6839c6;font-style:italic;margin-top:2px;}
+#MOONSHINE-root [data-deck-part="quote"] [data-ms-rich-class~="stg-flavor-cite"] {display:block;text-align:end;}
+#MOONSHINE-root [data-deck-part="footer"] {display:grid;place-items:center;min-height:30px;border-top:1px solid #402f65;}
+#MOONSHINE-root [data-deck-part="quantity"] {
+  font-size:calc(21.333px * var(--deck-scale));font-weight:700;line-height:1;
+  transition:opacity .14s ease;
+}
+#MOONSHINE-root [data-deck-moving] [data-deck-part="quantity"] {opacity:0;}
+#MOONSHINE-root [data-deck-part="footer"] {animation:ms-deck-pop .24s .18s ease-out backwards;}
+@keyframes ms-deck-pop {
+  from {transform:scale(.45);opacity:0;}
+  72% {transform:scale(1.14);opacity:1;}
+  to {transform:scale(1);}
+}
+@media (prefers-reduced-motion: reduce) {
+  #MOONSHINE-root [data-lunar-deck-change][data-deck-mounted],
+  #MOONSHINE-root [data-lunar-deck-change] :is([data-deck-part="quantity"],[data-deck-part="footer"]) {animation-duration:1ms !important;animation-delay:0s !important;transition:none;}
+}
+
+/* 010 Card Chain Info. Only the card face slides. Clear the desktop
+   composite view's vertical stack and auto margins on this source. */
+#MOONSHINE-root [data-lunar-deck-change="chain"][data-deck-mounted] {
+  justify-content:center;align-items:center;gap:0;overflow:clip;
+}
+#MOONSHINE-root [data-lunar-deck-change="chain"] > [data-deck-part="panel"] {
+  flex:none;margin:0;max-width:100%;
+  width:clamp(232px,71.111111vw,328px);
+  height:clamp(338px,calc(var(--stg-mobile-vh,100dvh) * .48),480px);
+  /* The 360 x 800 board places the 256 x 384 panel 5px right and 16px down.
+     Reduce the shift on short/obstructed screens, retaining safe-area padding. */
+  translate:clamp(0px,calc(50% - 122px),5px) clamp(0px,calc(var(--stg-mobile-vh,100dvh) - 500px),16px);
+}
+#MOONSHINE-root [data-lunar-deck-change="chain"] [data-deck-part="bar"] {font-weight:700;}
+#MOONSHINE-root [data-lunar-deck-change="chain"] [data-deck-part="index"] {font-weight:400;white-space:nowrap;}
+#MOONSHINE-root [data-lunar-deck-change="chain"] [data-deck-part="window"] {min-height:0;touch-action:pan-y;}
+#MOONSHINE-root [data-lunar-deck-change="chain"] [data-deck-part="face"] {
+  grid-template-rows:auto minmax(0,1fr) auto minmax(calc(48px * var(--deck-scale)),16%);
+}
+#MOONSHINE-root [data-lunar-deck-change="chain"] [data-deck-part="caption"] {
+  max-height:calc(72px * var(--deck-scale));overflow:auto;overscroll-behavior:contain;
+}
+#MOONSHINE-root [data-lunar-deck-change="chain"] [data-deck-part="note"] {margin-top:.32em;}
+#MOONSHINE-root [data-lunar-deck-change="chain"] [data-deck-part="footer"] {animation:none;min-height:31px;}
+#MOONSHINE-root [data-deck-part="link"] {width:21.333px;height:21.333px;color:#573894;pointer-events:none;}

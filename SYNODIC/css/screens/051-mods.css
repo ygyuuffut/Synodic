@@ -105,12 +105,6 @@
   white-space: pre-wrap;
 }
 .MOONSHINE-mod-detail .MOONSHINE-mod-status { position: absolute; inset: 1px 4px auto auto; }
-#MOONSHINE-mods-root [data-ms-switch]:disabled {
-  appearance: none;
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-}
 .MOONSHINE-mods-export { margin-inline-end: auto; }
 .MOONSHINE-mods-note, .MOONSHINE-mods-export-status {
   width: 100%;

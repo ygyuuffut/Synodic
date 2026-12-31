@@ -6,6 +6,9 @@
   var picker, search, closing = false, blocked = false, observedMain, mainObserver, exporting = false;
   var rows = new Map(), modal = '[aria-modal="true"],[role="dialog"]';
   var log = api.logger.scope("MOONSHINE.runtime");
+  function inlineLauncher() {
+    return document.querySelector('#MOONSHINE-stg-menu-root [data-stg-mobile-menu-role="mods"]');
+  }
   var collator = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
 
   function exportState() {
@@ -25,12 +28,13 @@
     Promise.resolve().then(function () {
       return api.diagnostics.exportPrevious();
     }).then(function (result) {
-      if (!result.available) return;
+      if (!result.available) { log.warn('PREVIOUS_LOG_UNAVAILABLE'); return; }
       var url = URL.createObjectURL(new Blob([result.text], { type: "text/plain;charset=utf-8" }));
       var link = document.createElement("a");
       link.href = url;
       link.download = result.filename;
       link.click();
+      log.info('PREVIOUS_LOG_DOWNLOAD_REQUESTED');
       api.timing.ui(function () { setTimeout(function () { URL.revokeObjectURL(url); }, 1000); });
     }).catch(function (error) {
       log.error("EXPORT_FAILED", error);
@@ -96,12 +100,14 @@
     }
     background = null;
     if (launcher && launcher.isConnected) {
-      launcher.hidden = launcher.disabled = blocked;
-      if (!blocked && model && model.mainMenu) launcher.focus({ preventScroll: true });
+      var entry = inlineLauncher();
+      launcher.hidden = launcher.disabled = blocked || !!entry;
+      if (!blocked && model && model.mainMenu) (entry || launcher).focus({ preventScroll: true });
     }
   }
   function close(immediate) {
     if (!menu || closing && !immediate) return;
+    if (!closing) log.info('MOD_MENU_CLOSE');
     closing = true;
     if (motion) motion.cancel();
     if (immediate === true) { finishClose(); return; }
@@ -133,7 +139,7 @@
     root.style.height = v.height + "px";
     root.style.top = v.offsetTop + "px";
     root.style.setProperty("--stg-mobile-vh", v.height + "px");
-    launcher.hidden = launcher.disabled = blocked || !!menu;
+    launcher.hidden = launcher.disabled = blocked || !!menu || !!inlineLauncher();
     if (menu) model.modules.forEach(function (mod) {
       var row = rows.get(mod.id);
       if (row) M.update(row, mod);
@@ -172,6 +178,7 @@
     filters = { query: "", text: "", sort: "none", enabled: true, disabled: true };
     menu = M.menu();
     root.append(menu.scrim);
+    log.info('MOD_MENU_OPEN');
     renderRows();
     exportState();
     background = document.getElementById("MOONSHINE-root");
@@ -188,6 +195,7 @@
     MOONSHINE_FONTS.sans();
   }
   function interact(id, toggle) {
+    log.debug('MOD_INPUT',{module:id,toggle:!!toggle});
     if (!menu || closing || picker || search) return;
     var row = rows.get(id), mod = model.modules.find(function (entry) { return entry.id === id; });
     if (!row || !mod) return;

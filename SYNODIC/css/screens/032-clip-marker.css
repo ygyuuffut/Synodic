@@ -1,0 +1,111 @@
+/* STG 0.3000, 041. This dialog is a direct child of the owned root. */
+#MOONSHINE-clip-marker {
+  position:fixed; inset:0 auto auto 0; margin:0; border:0; max-width:none; max-height:none;
+  padding:max(8px,var(--ms-safe-top)) max(8px,var(--ms-safe-right))
+          max(8px,var(--ms-safe-bottom)) max(8px,var(--ms-safe-left));
+  background:rgb(0 0 0 / 75%); color:#9f81e4; box-sizing:border-box;
+  overflow:hidden; overscroll-behavior:contain; pointer-events:auto;
+  font:400 calc(10.666667px * var(--stg-prose-scale,1))/1.2 var(--SYNODIC-font-ui);
+  text-align:left; text-shadow:none;
+}
+#MOONSHINE-clip-marker[open] {
+  display:grid; place-items:center; grid-template:minmax(0,1fr) / minmax(0,1fr);
+  container-type:size;
+}
+#MOONSHINE-clip-marker::backdrop { background:transparent; }
+#MOONSHINE-clip-marker * { box-sizing:border-box; }
+#MOONSHINE-clip-marker [hidden] { display:none !important; }
+#MOONSHINE-clip-marker .MOONSHINE-clip-panel {
+  display:grid; grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto min(188px,30cqh,max(48px,100cqh - 268px)) auto minmax(0,1fr) auto auto auto;
+  width:min(334px,100%); height:min(700px,100%); min-height:0; min-width:0;
+  border:2px solid #7e57db; border-radius:10px; overflow:hidden;
+  background:#171320; outline:0;
+}
+#MOONSHINE-clip-marker .MOONSHINE-clip-title {
+  display:flex; align-items:center; min-height:22px; padding:2px 6px;
+  background:#422e6b; overflow-wrap:anywhere;
+}
+#MOONSHINE-clip-marker .MOONSHINE-clip-stage {
+  display:grid; grid-template:minmax(0,1fr) / minmax(0,1fr); place-items:center;
+  overflow:hidden; background:#000;
+}
+#MOONSHINE-clip-marker video {
+  display:block; position:static; grid-area:1/1; width:100%; height:100%;
+  min-width:0; min-height:0; object-fit:contain; pointer-events:none;
+}
+#MOONSHINE-clip-marker .MOONSHINE-clip-error { grid-area:1/1; z-index:1; color:#c0adeb; }
+#MOONSHINE-clip-marker .MOONSHINE-clip-row {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,min(69%,220px)); gap:4px;
+  align-items:center; min-height:27px; padding:5px 5px; border-bottom:1px solid #422e6b;
+}
+#MOONSHINE-clip-marker .MOONSHINE-clip-row strong {
+  overflow-wrap:anywhere; font-size:inherit; font-weight:700; line-height:1.05; color:inherit;
+}
+#MOONSHINE-clip-marker [data-ms-dropdown] {
+  --ms-dropdown-layout-width:100%;
+  --ms-dropdown-list-limit:max(48px,min(192px,100cqh - 340px));
+}
+#MOONSHINE-clip-marker [data-ms-dropdown-trigger] span {
+  min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+#MOONSHINE-clip-marker [data-ms-dropdown-option] { --ms-dropdown-row-height:24px; }
+#MOONSHINE-clip-marker .MOONSHINE-clip-marks {
+  overflow:hidden auto; overscroll-behavior:contain; padding:13px 10px;
+  touch-action:pan-y; min-height:0;
+}
+#MOONSHINE-clip-marker .MOONSHINE-clip-empty {
+  color:#573894; text-align:center; overflow-wrap:anywhere;
+  font:italic 400 calc(21.333333px * var(--stg-prose-scale,1))/1.1 var(--SYNODIC-font-ui);
+}
+#MOONSHINE-root #MOONSHINE-clip-marker .MOONSHINE-clip-fallback {
+  display:block; width:100%; min-width:0; max-width:100%; min-height:44px;
+  box-sizing:border-box; margin:0 0 8px; padding:4px;
+  background:#2e2442; border:1px solid #9f81e4; resize:none; color:#dfd6f5;
+  font:inherit; user-select:text; -webkit-user-select:text;
+}
+#MOONSHINE-clip-marker ol {
+  display:grid; gap:8px; margin:0; padding:0; list-style:none;
+}
+#MOONSHINE-clip-marker li {
+  display:grid; grid-template-columns:16px minmax(0,1fr) 32px; align-items:center;
+  gap:6px; border-radius:8px; box-shadow:inset 0 0 0 2px #9f81e4;
+  min-height:32px; margin:0; padding:0 0 0 8px; list-style:none;
+  font:400 calc(13.333333px * var(--stg-prose-scale,1))/1.15 var(--SYNODIC-font-ui);
+  overflow-wrap:anywhere; color:#9f81e4;
+}
+#MOONSHINE-root #MOONSHINE-clip-marker .MOONSHINE-clip-icon {
+  display:grid; place-items:center; width:100%; height:100%; min-height:32px;
+  border:none; background:transparent !important; padding:0; margin:0;
+  box-shadow:none; color:#c0adeb; cursor:pointer; border-radius:8px;
+  touch-action:manipulation; appearance:none;
+}
+#MOONSHINE-clip-marker .MOONSHINE-clip-icon:disabled { opacity:.4; cursor:default; }
+#MOONSHINE-root #MOONSHINE-clip-marker .MOONSHINE-clip-icon:active { background:rgb(126 87 219 / 25%) !important; }
+#MOONSHINE-clip-marker button:focus-visible { outline:1px solid #dfd6f5; outline-offset:-2px; }
+#MOONSHINE-root #MOONSHINE-clip-marker button[data-clip-action="delete"] { color:#f07575; }
+#MOONSHINE-root #MOONSHINE-clip-marker button[data-copied="true"] { color:#4dbc60; }
+#MOONSHINE-clip-marker :is(.MOONSHINE-clip-icon,li) svg {
+  display:block; width:32px; height:32px; fill:currentColor; pointer-events:none;
+}
+#MOONSHINE-clip-marker .MOONSHINE-clip-marks li svg { width:16px; height:16px; }
+#MOONSHINE-clip-marker .MOONSHINE-clip-info {
+  display:grid; grid-template-columns:32px minmax(0,1fr) 32px; align-items:center;
+  min-height:36px; border-top:1px solid #422e6b;
+}
+#MOONSHINE-clip-marker .MOONSHINE-clip-info svg { width:21.333333px; height:21.333333px; }
+#MOONSHINE-clip-marker .MOONSHINE-clip-clock {
+  display:grid; justify-items:center; text-align:center; padding-top:2px;
+  font-variant-numeric:tabular-nums; line-height:1; overflow-wrap:anywhere;
+}
+#MOONSHINE-clip-marker [data-clip-time] {
+  color:#dfd6f5; font-size:calc(21.333333px * var(--stg-prose-scale,1));
+}
+#MOONSHINE-clip-marker .MOONSHINE-clip-controls {
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); min-height:51px; padding:0 17px 4px;
+}
+#MOONSHINE-clip-marker .MOONSHINE-clip-footer {
+  display:flex; justify-content:flex-end; align-items:center; min-height:39px;
+  padding:3px 4px 2px; border-top:1px solid #422e6b;
+}
+#MOONSHINE-clip-marker [data-clip-action="close"] { --ms-button-width:74px; }

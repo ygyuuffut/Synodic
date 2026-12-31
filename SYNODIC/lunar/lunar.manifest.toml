@@ -4,4 +4,4 @@ mod.author = "M.N. Tristone (弎石)"
 mod.description =    """
                         Synodic Modding API for STG
                         """
-mod.api.version = "1.0"
+mod.api.version = "1.1"

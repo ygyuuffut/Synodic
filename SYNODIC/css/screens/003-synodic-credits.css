@@ -1,0 +1,66 @@
+/* 003 / SYNODIC-Credits. Centre the complete list at 360 × 800. If a
+   translation or font setting needs more room, only the inner copy scrolls. */
+#MOONSHINE-menu-info .MOONSHINE-project-credits {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 9px;
+  color: #c0adeb;
+  line-height: 1;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+#MOONSHINE-menu-info .MOONSHINE-project-credits:focus-visible {
+  outline: 1px solid #9f81e4;
+  outline-offset: -3px;
+}
+#MOONSHINE-menu-info .MOONSHINE-project-credits :is(p,h2,dl,dt,dd,section,em) {
+  margin: 0;
+  padding: 0;
+  flex: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  text-transform: none;
+  letter-spacing: normal;
+}
+#MOONSHINE-menu-info .MOONSHINE-project-credits .MOONSHINE-credit-logo {
+  flex: none;
+  margin: auto auto 14px;
+  width: min(264px,100%);
+  aspect-ratio: 264 / 128;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 264 128'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='-.631383' x2='0' y2='-.068883' gradientUnits='userSpaceOnUse'%3E%3Cstop stop-color='%23c0adeb'/%3E%3Cstop offset='1' stop-color='%239f81e4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='140' cy='64' r='64' fill='%233d360f'/%3E%3Cpath transform='translate(2.366667 82.673775) scale(53.333333)' fill='url(%23a)' d='M0.343,0.018C0.281,0.018 0.226,0.009 0.176,-0.009C0.127,-0.026 0.083,-0.053 0.045,-0.09L0.145,-0.202C0.178,-0.171 0.211,-0.149 0.244,-0.137C0.277,-0.124 0.312,-0.118 0.349,-0.119C0.383,-0.119 0.411,-0.126 0.433,-0.141C0.455,-0.155 0.467,-0.175 0.467,-0.2C0.467,-0.225 0.455,-0.246 0.431,-0.262C0.408,-0.277 0.363,-0.294 0.298,-0.312C0.215,-0.334 0.157,-0.361 0.123,-0.393C0.09,-0.425 0.073,-0.468 0.073,-0.521C0.073,-0.586 0.098,-0.637 0.147,-0.676C0.197,-0.715 0.263,-0.734 0.345,-0.734C0.396,-0.734 0.445,-0.726 0.491,-0.711C0.538,-0.696 0.578,-0.676 0.61,-0.651L0.527,-0.535C0.5,-0.556 0.471,-0.573 0.439,-0.584C0.407,-0.596 0.374,-0.602 0.339,-0.602C0.305,-0.602 0.277,-0.596 0.258,-0.584C0.238,-0.572 0.228,-0.555 0.228,-0.534C0.228,-0.512 0.238,-0.494 0.259,-0.482C0.28,-0.469 0.325,-0.454 0.394,-0.434C0.479,-0.411 0.539,-0.382 0.574,-0.349C0.608,-0.316 0.626,-0.271 0.626,-0.212C0.626,-0.146 0.6,-0.092 0.549,-0.048C0.498,-0.004 0.429,0.018 0.343,0.018Z'/%3E%3Cpath transform='translate(36.940000 82.673775) scale(53.333333)' fill='url(%23a)' d='M0.289,-0.268L0.02,-0.716L0.203,-0.716L0.323,-0.488L0.355,-0.397L0.38,-0.397L0.413,-0.488L0.533,-0.716L0.706,-0.716L0.44,-0.268L0.289,-0.268ZM0.285,-0L0.285,-0.332L0.445,-0.332L0.445,-0L0.285,-0Z'/%3E%3Cpath transform='translate(75.646667 82.673775) scale(53.333333)' fill='url(%23a)' d='M0.098,-0L0.098,-0.716L0.272,-0.716L0.492,-0.366L0.537,-0.262L0.566,-0.262L0.559,-0.366L0.559,-0.716L0.712,-0.716L0.712,-0L0.559,-0L0.32,-0.36L0.273,-0.468L0.244,-0.468L0.251,-0.366L0.251,-0L0.098,-0Z'/%3E%3Cpath transform='translate(161.993333 82.673775) scale(53.333333)' fill='url(%23a)' d='M0.098,-0L0.098,-0.716L0.367,-0.716C0.481,-0.716 0.571,-0.684 0.637,-0.621C0.703,-0.557 0.736,-0.47 0.736,-0.358C0.736,-0.25 0.702,-0.164 0.635,-0.098C0.567,-0.033 0.478,-0 0.367,-0L0.098,-0ZM0.259,-0.145L0.353,-0.145C0.421,-0.145 0.475,-0.163 0.514,-0.198C0.553,-0.233 0.573,-0.286 0.573,-0.357C0.573,-0.432 0.553,-0.487 0.513,-0.52C0.473,-0.553 0.42,-0.569 0.353,-0.569L0.259,-0.569L0.259,-0.145Z'/%3E%3Crect transform='translate(204.140000 82.673775) scale(53.333333)' fill='url(%23a)' x='0.098' y='-0.716' width='0.161' height='0.716'/%3E%3Cpath transform='translate(223.100000 82.673775) scale(53.333333)' fill='url(%23a)' d='M0.444,0.018C0.328,0.018 0.234,-0.017 0.162,-0.086C0.09,-0.156 0.054,-0.246 0.054,-0.358C0.054,-0.468 0.091,-0.558 0.165,-0.629C0.239,-0.699 0.333,-0.735 0.446,-0.735C0.48,-0.735 0.512,-0.731 0.54,-0.725C0.568,-0.719 0.595,-0.71 0.62,-0.699C0.645,-0.688 0.673,-0.67 0.705,-0.646L0.705,-0.646C0.705,-0.646 0.705,-0.646 0.705,-0.646L0.613,-0.523C0.59,-0.54 0.571,-0.552 0.556,-0.558C0.542,-0.565 0.526,-0.571 0.509,-0.575C0.492,-0.579 0.472,-0.581 0.449,-0.581C0.388,-0.582 0.335,-0.562 0.288,-0.519C0.242,-0.477 0.218,-0.423 0.218,-0.357C0.218,-0.294 0.24,-0.242 0.284,-0.199C0.328,-0.156 0.382,-0.134 0.446,-0.134C0.468,-0.134 0.489,-0.136 0.507,-0.14C0.525,-0.143 0.543,-0.149 0.561,-0.157C0.58,-0.165 0.604,-0.179 0.634,-0.199L0.715,-0.077C0.681,-0.05 0.651,-0.03 0.625,-0.018C0.599,-0.007 0.57,0.002 0.54,0.009C0.509,0.015 0.477,0.018 0.444,0.018Z'/%3E%3Cpath transform='translate(117.806667 82.673775) scale(53.333333)' fill='%23f0db75' style='filter:drop-shadow(0 0 .08px %23f0db75)' d='M0.435,0.018C0.329,0.018 0.239,-0.015 0.165,-0.082C0.091,-0.148 0.054,-0.241 0.054,-0.359C0.054,-0.471 0.091,-0.562 0.165,-0.631C0.238,-0.7 0.329,-0.734 0.435,-0.734C0.541,-0.734 0.63,-0.7 0.705,-0.631C0.779,-0.561 0.816,-0.471 0.816,-0.359C0.816,-0.248 0.779,-0.157 0.706,-0.087C0.632,-0.017 0.542,0.018 0.435,0.018ZM0.435,-0.133C0.497,-0.133 0.549,-0.153 0.59,-0.193C0.631,-0.233 0.652,-0.288 0.652,-0.359C0.652,-0.426 0.631,-0.48 0.589,-0.521C0.547,-0.562 0.496,-0.583 0.435,-0.583C0.374,-0.583 0.322,-0.563 0.281,-0.524C0.239,-0.484 0.218,-0.429 0.218,-0.359C0.218,-0.288 0.239,-0.232 0.281,-0.193C0.324,-0.153 0.375,-0.133 0.435,-0.133Z'/%3E%3C/svg%3E");
+}
+#MOONSHINE-menu-info .MOONSHINE-project-credits .MOONSHINE-credit-tagline {
+  width: min(270px,100%);
+  margin-inline: auto;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #7e57db;
+  font-weight: 300;
+  color: #9f81e4;
+}
+#MOONSHINE-menu-info .MOONSHINE-project-credits dl {
+  margin-top: 13px;
+  line-height: 1.4;
+}
+#MOONSHINE-menu-info .MOONSHINE-project-credits :is(dt,h2) {
+  font-weight: 700;
+  color: #dfd6f5;
+}
+#MOONSHINE-menu-info .MOONSHINE-project-credits dd + dt { margin-top: 6px; }
+#MOONSHINE-menu-info .MOONSHINE-project-credits section { margin-block: 46px auto; }
+#MOONSHINE-menu-info .MOONSHINE-project-credits h2 { line-height: 1.4; }
+#MOONSHINE-menu-info .MOONSHINE-project-credits em {
+  display: block;
+  margin-top: 1em;
+  color: #9f81e4;
+  font-style: italic;
+}
+#MOONSHINE-menu-info .MOONSHINE-project-credits em + p { margin-top: 2em; }
+@media (max-height: 640px) {
+  #MOONSHINE-menu-info .MOONSHINE-project-credits .MOONSHINE-credit-logo { width: min(208px,100%); }
+  #MOONSHINE-menu-info .MOONSHINE-project-credits section { margin-top: 18px; }
+}

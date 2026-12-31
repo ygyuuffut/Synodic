@@ -1,5 +1,7 @@
 # JavaScript 動態樣式與相容資料來源
 
+[005 托盤](../design/MSD_AMENDMENTS.md#a005-1) 的分類標題沿用原生色彩。從單組回到全部時，MOONSHINE 設定頁計算尾端不足的捲動空間並設定 `--ms-tray-tail`。換組或再次篩選後清除，僅作用於開發者清單。
+
 2026-11-01 綜合修復：catalog只按原class／action標記呈現用途，不生成新遊戲欄位。
 `is-active`為既有Scale Auto來源class，201消費為持續選中。`hidden`保留標準DOM
 屬性並以既有owner切換；無新MOD eligibility路徑。Compendium由既有render增加

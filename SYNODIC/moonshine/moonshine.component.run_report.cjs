@@ -1,24 +1,63 @@
 /* Direct owned report/notice primitives; no compatibility workspace or game reads. */
 (function(){'use strict';var C=MOONSHINE_ACTION_COMPONENTS;
  function el(tag,part,text){var n=document.createElement(tag);n.className='MOONSHINE-report-'+part;if(text!=null)n.textContent=text;return n;}
- function button(text,intent,key,options){var b=el('button',intent,text);b.type='button';if(intent==='continue')MOONSHINE_COMPONENTS.button(b,options);b.dataset.reportIntent=intent;if(key)b.dataset.reportKey=key;return b;}
+ function button(text,intent,key,options){var b=el('button',intent,text);b.type='button';if(intent==='continue'||options)MOONSHINE_COMPONENTS.button(b,options);b.dataset.reportIntent=intent;if(key)b.dataset.reportKey=key;return b;}
+ function noticeView(root,bg,data){
+  var legacy=data.variant==='demo',cutoff=data.variant==='demo-teaser',
+   notice=el('article','notice'),title=el('h1','notice-title',legacy?data.title.replace(/\bdemo\b/i,'DEMO'):data.kicker||data.title),
+   copy=C.rich(el('div','notice-copy'),data.html),pill={size:'regular',style:'translucent',appearance:'panel'},
+   menu=button(legacy||cutoff?'Return to Main Menu':data.exitLabel||'OK','continue',null,legacy?undefined:cutoff?pill:{size:'regular',style:'solid',appearance:'panel'}),
+   view={root:root,background:bg,content:notice,continue:menu};
+  root.setAttribute('data-ms-css-layout','');
+  if(legacy){
+   root.dataset.variant='demo';
+   var body=el('div','notice-body'),actions=el('div','notice-actions');
+   body.append(copy,el('p','thanks','Presented by SYNODIC '+data.version));
+   if(data.link){
+    var link=el('a','demo-link',data.link.label.replace(/\s*↗\s*$/,'').replace(/full game/i,'Full Game'));
+    link.href=data.link.href;link.target='_blank';link.rel='noopener noreferrer';actions.append(link);
+   }
+   actions.append(menu);
+   notice.append(title,body,actions);
+  }else{
+   root.classList.add('MOONSHINE-prompt-host');
+   notice.classList.add('MOONSHINE-prompt-panel');
+   title.classList.add('MOONSHINE-prompt-title');
+   var content=el('div','notice-content'),footer=el('footer','notice-footer');
+   content.classList.add('MOONSHINE-prompt-body');
+   footer.classList.add('MOONSHINE-prompt-actions');
+   if(cutoff){
+    // 014 End of Demo keeps only the kicker fixed. The authored title
+    // scrolls with the body, above two full-width panel actions.
+    root.dataset.variant=data.variant;
+    root.dataset.collapsed='false';
+    root.setAttribute('aria-label',[data.kicker,data.title].filter(Boolean).join(' · '));
+    root.setAttribute('aria-keyshortcuts','Escape');
+    content.id='MOONSHINE-demo-details';content.tabIndex=0;
+    if(data.title&&data.title!==data.kicker)content.append(el('h2','scene-title',data.title));
+    content.append(copy);
+    view.details=content;view.heading=title;
+    view.patreon=button('Continue to Patreon','patreon',null,pill);
+    view.patreon.disabled=!data.canPatreon;
+    view.restore=button('Show Details','restore',null,pill);
+    view.restore.hidden=true;
+    view.restore.setAttribute('aria-controls',content.id);
+    footer.append(view.patreon,view.restore);
+   }else if(data.exitLabel){
+    // A desktop Lab preview can also arrive after its message was closed.
+    root.dataset.variant='teaser-exit';
+    root.setAttribute('aria-label',data.exitLabel);
+   }else content.append(copy,el('p','thanks','And thank you for using Synodic'));
+   footer.append(menu);
+   if(!data.exitLabel)notice.append(title,content);
+   notice.append(footer);
+  }
+  root.append(notice);
+  return view;
+ }
  function create(data){var root=el('section','root');root.id='MOONSHINE-run-report';root.dataset.reportId=data.id;root.dataset.kind=data.kind;root.setAttribute('data-MOONSHINE-owned','');root.setAttribute('translate','yes');root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label',data.title);
   var bg=el('div','background');bg.dataset.msArtRole='cg';bg.setAttribute('aria-hidden','true');bg.dataset.msInSceneBackground='';var dim=el('div','dim');dim.setAttribute('aria-hidden','true');root.append(bg,dim);
-  if(data.kind==='notice'){var demo=data.variant==='demo',notice=el('article','notice'),title=el('h1','notice-title',demo?data.title.replace(/\bdemo\b/i,'DEMO'):data.title),copy=C.rich(el('div','notice-copy'),data.html),thanks=el('p','thanks',demo?'Presented by SYNODIC '+data.version:'And thank you for using Synodic'),menu=button(demo?'Return to Main Menu':'OK','continue',null,demo?undefined:{size:'regular',style:'solid',appearance:'panel'});
-   if(demo){root.dataset.variant='demo';root.setAttribute('data-ms-css-layout','');var body=el('div','notice-body'),actions=el('div','notice-actions');body.append(copy,thanks);if(data.link){var link=el('a','demo-link',data.link.label.replace(/\s*↗\s*$/,'').replace(/full game/i,'Full Game'));link.href=data.link.href;link.target='_blank';link.rel='noopener noreferrer';actions.append(link);}actions.append(menu);notice.append(title,body,actions);}
-   else {
-    root.classList.add('MOONSHINE-prompt-host');
-    root.setAttribute('data-ms-css-layout','');
-    notice.classList.add('MOONSHINE-prompt-panel');
-    title.classList.add('MOONSHINE-prompt-title');
-    var content=el('div','notice-content'),footer=el('footer','notice-footer');
-    content.classList.add('MOONSHINE-prompt-body');
-    footer.classList.add('MOONSHINE-prompt-actions');
-    content.append(copy,thanks);
-    footer.append(menu);
-    notice.append(title,content,footer);
-   }
-   root.append(notice);return {root:root,background:bg,content:notice,continue:menu};}
+  if(data.kind==='notice')return noticeView(root,bg,data);
   root.dataset.variant=data.variant;
   root.setAttribute('data-ms-css-layout','');
   var panel=el('div','panel'), header=el('header','header'), title=el('h1','title',data.title);
@@ -60,7 +99,9 @@
   if(!data.upgrades.length)upgrades.append(el('p','empty','No upgrades collected.'));
   var footer=el('footer','attribution','Slain the Giantess ');
   footer.append(el('span','connector','on'),' ',brand(data.version));
-  content.append(upgrades,footer);
+  content.append(upgrades);
+  if(data.recovery)content.append(recovery(data.recovery));
+  content.append(footer);
   scroll.append(content);
   viewport.append(bg,dim,scroll);
   var bar=el('footer','buttons'),proceed=button('Continue','continue',null,{size:'regular',style:'translucent',appearance:'panel'});
@@ -70,6 +111,21 @@
   panel.append(header,viewport,bar,status);
   root.append(panel);
   return {root:root,background:bg,scroll:scroll,content:content,continue:proceed,save:save,status:status,title:title};
+ }
+ function recovery(values){
+   var group=el('section','recovery'),list=el('div','gains');
+   group.append(el('h2','section-title','Statistics Recovery'),list);
+   [['chaos','profile_chaos','Chaos'],['data','save_data','Data'],['grace','profile_grace','Grace']].forEach(function(row){
+     var key=row[0],cell=el('span','gain'),icon=MOONSHINE_SYMBOLS.outlined(row[1]);
+     cell.dataset.resource=key;
+     cell.translate=false;
+     cell.setAttribute('role','img');
+     cell.setAttribute('aria-label',row[2]+' '+values[key]);
+     cell.append(icon,el('span','amount',values[key]));
+     list.append(cell);
+   });
+   if(values.note)group.append(el('p','recovery-note',values.note));
+   return group;
  }
  function brand(version){
    var mark=el('span','version');

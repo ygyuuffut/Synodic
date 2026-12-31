@@ -1,0 +1,20 @@
+/* 014 Standard-Notice. Keep the prompt frame, actions and 018 button alignment. */
+#MOONSHINE-tutorial-notice {
+  --ms-prompt-strip:#422e6b; --ms-prompt-title:#9f81e4; --ms-prompt-text:#7e57db;
+  position:fixed;inset:0 auto auto 0;max-width:none;max-height:none;
+  margin:0;border:0;background:rgb(0 0 0 / 75%);
+  padding-top:max(clamp(12px,5.25dvh,42px),var(--ms-safe-top,env(safe-area-inset-top)))!important;
+  overflow:hidden;overscroll-behavior:contain;pointer-events:auto;text-shadow:none;
+}
+#MOONSHINE-tutorial-notice::backdrop {background:transparent;}
+#MOONSHINE-tutorial-notice * {box-sizing:border-box;}
+#MOONSHINE-tutorial-notice .MOONSHINE-prompt-title {
+  padding:3px 6px;
+  font:400 calc(10.666667px * var(--stg-prose-scale,1))/1.2 var(--SYNODIC-font-ui)!important;
+}
+#MOONSHINE-tutorial-notice .MOONSHINE-prompt-body {
+  align-content:safe start;padding:12px 10px!important;
+  font:400 calc(10.666667px * var(--stg-prose-scale,1))/1 var(--SYNODIC-font-ui)!important;
+}
+#MOONSHINE-tutorial-notice .MOONSHINE-prompt-body em {font:inherit;font-style:italic;color:inherit;}
+#MOONSHINE-tutorial-notice .MOONSHINE-prompt-actions {padding:2px 3px 3px;gap:11px!important;}

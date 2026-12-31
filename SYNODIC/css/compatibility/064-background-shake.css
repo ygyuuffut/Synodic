@@ -17,3 +17,8 @@ body:has(#MOONSHINE-root) .passage
 body:has(#MOONSHINE-scene-transition:not([hidden])) #MOONSHINE-root :is([data-ms-class~="stg-shaking"],[data-ms-class~="stg-shaking-centered"]),
 html:has(#MOONSHINE-loading:not([hidden])) #MOONSHINE-root :is([data-ms-class~="stg-shaking"],[data-ms-class~="stg-shaking-centered"]) {animation-play-state:paused !important;}
 
+/* Native exit zoom can extend the page even under visibility:hidden.
+   Preserve STG's inline camera targets and clock for the owned plate. */
+body:has(#MOONSHINE-root) #passages #stg-encounter-root {
+  contain:paint !important;overflow:clip !important;
+}

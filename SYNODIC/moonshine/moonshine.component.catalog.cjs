@@ -37,11 +37,17 @@
     return 'standard';
   }
   // Presentation metadata only. No listeners, measurements or game commands.
+  // Noto Sans Latin ink extends below the alphabetic edge in these labels.
+  // Record this when creating or patching the label, without wrapping its text.
+  function labelDescent(el){
+    el.toggleAttribute('data-ms-descent',/[Qgjpqy]/.test(el.textContent));
+  }
   function buttonSkin(el,options){
     if(options===false)return el;options=options||{};
     var values={'data-ms-button':options.style||'outline','data-ms-button-size':options.size||'large','data-ms-button-shape':options.shape||'pill','data-ms-button-tone':options.tone||(options.color?'custom':'lavender')};
     if(options.appearance==='panel')values['data-ms-button-appearance']='panel';
     Object.keys(values).forEach(function(key){if(el.getAttribute(key)!==values[key])el.setAttribute(key,values[key]);});
+    if(values['data-ms-button-shape']==='pill')labelDescent(el);
     var color=options.color||(window.MOONSHINE_THEME&&MOONSHINE_THEME.familyColors[options.tone]);
     if(color&&el.style.getPropertyValue('--ms-button-accent')!==color)el.style.setProperty('--ms-button-accent',color);
     return el;
@@ -81,8 +87,12 @@
     var cursor=partial?existing.values().next().value||null:parent.firstChild;
     nodes.forEach(function(node){
       var el=existing.get(node.key);
-      var fresh=!el || (node.tag!=='#text' && el.localName!==node.tag);if(fresh){el=element(node);el._moonshineKey=node.key;}
-      existing.delete(node.key);
+      // Story keys describe positions. A line break, emphasis or plain text
+      // can occupy the same slot on the next page. Only consume compatible
+      // nodes, leaving replacements for the normal release/removal pass.
+      var fresh=!el || (node.tag==='#text'?el.nodeType!==3:el.localName!==node.tag);
+      if(fresh){el=element(node);el._moonshineKey=node.key;}
+      else existing.delete(node.key);
       if(el!==cursor)parent.insertBefore(el,cursor);
       if(fresh&&window.MOONSHINE_GEOMETRY)MOONSHINE_GEOMETRY.mark(node.tag==='#text'?parent:el,'structure');
       cursor=el.nextSibling;
@@ -105,9 +115,12 @@
       el._moonshineSourceAttrs=attrs;
       if(node.attrs['data-ms-map-slot']!=null||node.attrs['data-ms-graphics-slot']!=null){/* Direct owned map is independent of compatibility children. */}
       else if(attrs['data-ms-in-scene-background']!=null){/* Background owns its two buffers, never compatibility children. */}
+      else if(attrs['data-lunar-deck-change'])MOONSHINE_DECK_CHANGE.mount(el);
       else if(node.cardThumbnail)MOONSHINE_CARD_THUMBNAIL.update(el,node.cardThumbnail);
       else {var childSource=JSON.stringify(node.children);
-      if(el._moonshineChildrenSource!==childSource){patch(el,node.children,scrollWrites);el._moonshineChildrenSource=childSource;}}
+      if(el._moonshineChildrenSource!==childSource){patch(el,node.children,scrollWrites);el._moonshineChildrenSource=childSource;
+        if(attrs['data-ms-button-shape']==='pill')labelDescent(el);
+      }}
       if('value' in node && document.activeElement!==el)el.value=node.value;
       if('checked' in node)el.checked=node.checked;
       if(node.animations||el._moonshineAnimations){var active=new Set();if(!el._moonshineAnimations)el._moonshineAnimations=new Map();(node.animations||[]).forEach(function(a){active.add(a.key);var own=el._moonshineAnimations.get(a.key);if(!own){own=el.animate(a.frames,a.timing);el._moonshineAnimations.set(a.key,own);if(typeof a.time==='number')own.currentTime=a.time;}if(a.state==='paused')own.pause();else if(a.state==='running'&&own.playState==='paused')own.play();});el._moonshineAnimations.forEach(function(a,key){if(!active.has(key)){a.cancel();el._moonshineAnimations.delete(key);}});}

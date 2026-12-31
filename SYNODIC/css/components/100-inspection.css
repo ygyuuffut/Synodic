@@ -48,7 +48,7 @@
   filter: drop-shadow(0 0 7.5px #000b);
   pointer-events: none;
 }
-:is(#MOONSHINE-root, #MOONSHINE-scan-root) .MOONSHINE-inspection .MOONSHINE-inspection-footer > button {
+:is(#MOONSHINE-root, #MOONSHINE-scan-root, body) .MOONSHINE-inspection .MOONSHINE-inspection-footer > button {
   display: grid;
   place-items: center;
   width: 44px;
@@ -66,3 +66,82 @@
 .MOONSHINE-inspection-footer > button:disabled { opacity: .5; }
 .MOONSHINE-inspection-footer > button:focus-visible { outline: 2px solid currentColor; }
 .MOONSHINE-inspection-footer .stg-ms-icon { width: 36px; height: 36px; }
+
+/* 021 has two additional modes. The native replay supplies only the stage,
+   with the transparent 021 gesture surface above its camera and effects. */
+[data-lunar-replay], body > .MOONSHINE-inspection {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483647 !important;
+}
+.MOONSHINE-inspection[data-ms-replay] { background: transparent; }
+.MOONSHINE-inspection[data-ms-replay] .MOONSHINE-inspection-image { pointer-events: none; }
+/* Native gallery layers normally crop to a desktop canvas. Fit every frame,
+   including crossfades, before applying the user's camera to the stage. */
+[data-lunar-replay] :is(.gal-pl-bg,.gal-pl-zoom,.gal-pl-xf,.gal-pl-wink) {
+  background-size: contain !important;
+  background-position: center !important;
+}
+[data-lunar-replay] .gal-pl-video { object-fit: contain; object-position: center; background: #000; }
+[data-lunar-replay-fit] :is(.gal-pl-bg,.gal-pl-zoom) {
+  transition-property: opacity, filter !important;
+  transform: none !important;
+}
+.MOONSHINE-inspection:not([data-ms-inspection="standard"]) .MOONSHINE-inspection-footer {
+  display: grid;
+  grid-template-columns: repeat(5, 44px);
+  grid-template-rows: auto auto 44px;
+  gap: 0 clamp(4px, calc((100% - 220px) / 4), 16px);
+  color: #c0adeb;
+  font: 400 14px/1.1 var(--SYNODIC-font-ui);
+  text-align: center;
+}
+.MOONSHINE-inspection-title, .MOONSHINE-inspection-counter { grid-column: 1 / -1; }
+.MOONSHINE-inspection-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  /* Allow the full glyph box at fractional viewport zoom. */
+  line-height: 1.4;
+  max-height: 1.4em;
+  max-height: 1lh;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  pointer-events: auto;
+}
+:is(.MOONSHINE-inspection-title,.MOONSHINE-inspection-viewport)::-webkit-scrollbar { display: none; }
+.MOONSHINE-inspection-counter { margin-bottom: 6px; }
+
+/* 010 Game Over reuses the single-exit story panel over the timed stage.
+   Only the marked replay sources are withheld from the user. */
+/* The animated words are live STG text. Keep their timing and transforms
+   while overriding the native inline display face only in a gallery replay. */
+[data-lunar-finale-stage] :is(#cine-box,#cine-gulp-word,#mdv-box,.gl-sw-box,.gl-sw-word,.stg-enc-sfx) {
+  font-family:var(--SYNODIC-font-ui,"SYNODIC Ui","Noto Sans",sans-serif) !important;
+}
+/* Keep STG's 54px padding where it fits. Leave space for SWALLOWED
+   in the embedded Noto Sans face on compact portrait screens. */
+[data-lunar-finale-stage] :is(#cine-box,#mdv-box,.gl-sw-box) {
+  padding-inline:clamp(10px,50% - 176px,54px) !important;
+  /* The stage inherits native zoom. Reserve the unscaled 264px panel,
+     16px gap, 44px return target and 8px clearance below the title. */
+  top:min(0px,50% - (332px + env(safe-area-inset-bottom)) / var(--stg-zoom,1) - 85px);
+}
+[data-lunar-finale-source] {visibility:hidden !important;pointer-events:none !important}
+.MOONSHINE-inspection[data-ms-finale] {
+  background:transparent;pointer-events:none;
+  color:#9f81e4;font:400 calc(10.667px * var(--stg-prose-scale,1))/1.15 var(--SYNODIC-font-ui);
+}
+.MOONSHINE-inspection[data-ms-finale] .MOONSHINE-mc-panel {
+  position:absolute;inset:auto max(9px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  width:auto;height:min(264px,calc(100% - 80px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  pointer-events:auto;border-radius:15px;box-sizing:border-box;filter:drop-shadow(0 1px 8px #000);
+  background:rgb(23 19 32 / var(--stg-enc-panel-opacity,.94));
+}
+.MOONSHINE-inspection[data-ms-finale]:has(.MOONSHINE-mc-panel:not([hidden])) .MOONSHINE-inspection-footer {
+  bottom:calc(min(264px,100% - 80px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) + 16px + env(safe-area-inset-bottom));
+}
+.MOONSHINE-inspection[data-ms-finale] .MOONSHINE-mc-header {white-space:nowrap;overflow:hidden;color:#ab90e6}
+.MOONSHINE-inspection[data-ms-finale] .MOONSHINE-mc-body {padding:6px 5px 8px;white-space:pre-line;color:#c0adeb;font:inherit;text-align:left}
+.MOONSHINE-inspection[data-ms-finale] .MOONSHINE-mc-footer {justify-content:space-between;box-sizing:border-box;height:auto;padding:2.5px}
+.MOONSHINE-inspection[data-ms-finale] [data-ms-button] {--ms-button-width:80px}

@@ -25,22 +25,12 @@
 #MOONSHINE-actions-root .MOONSHINE-action-revealed .MOONSHINE-action-detail {opacity:1;}
 #MOONSHINE-actions-root .MOONSHINE-action-open:not([data-category="upgrade"]) .MOONSHINE-action-summary {display:none;}
 #MOONSHINE-actions-root .MOONSHINE-action-full {align-items:start;white-space:normal;overflow-wrap:anywhere;padding:6px;}
+#MOONSHINE-actions-root .MOONSHINE-action-tip {display:block;padding-top:1lh;}
 #MOONSHINE-actions-root .MOONSHINE-action-full-label {min-width:0;white-space:pre-line;}
-/* Affiliation belongs to expanded text/icon only; the selected border and
-   collapsed summary retain their ordinary dialogue palette. */
-#MOONSHINE-actions-root .MOONSHINE-action-card[data-affiliation] {--action-color:#8765ba;}
-#MOONSHINE-actions-root .MOONSHINE-action-card[data-affiliation].MOONSHINE-action-selected {--action-color:#c0a4e6;}
-#MOONSHINE-actions-root .MOONSHINE-action-card[data-affiliation="grace"] {--action-affiliation-color:#73abef;}
-#MOONSHINE-actions-root .MOONSHINE-action-card[data-affiliation="chaos"] {--action-affiliation-color:#f06014;}
-#MOONSHINE-actions-root .MOONSHINE-action-card[data-affiliation="logic"] {--action-affiliation-color:#efcc00;}
-#MOONSHINE-actions-root .MOONSHINE-action-card[data-affiliation="balance"] {--action-affiliation-color:#c8a8f0;}
-#MOONSHINE-actions-root .MOONSHINE-action-card[data-affiliation="instinct"] {--action-affiliation-color:#e8932c;}
-#MOONSHINE-actions-root .MOONSHINE-action-card[data-affiliation="harmony"] {--action-affiliation-color:#50c060;}
+/* Single affiliations without a dedicated M-ACC variant. */
 #MOONSHINE-actions-root .MOONSHINE-action-card[data-affiliation="worship"] {--action-affiliation-color:#e85aa0;}
 #MOONSHINE-actions-root .MOONSHINE-action-card[data-affiliation="alpha"] {--action-affiliation-color:#c9c9d4;}
-#MOONSHINE-actions-root .MOONSHINE-action-card[data-affiliation="void"] {--action-affiliation-color:#8d8d95;}
-#MOONSHINE-actions-root .MOONSHINE-action-card[data-affiliation] .MOONSHINE-action-full {color:var(--action-affiliation-color,inherit);}
-#MOONSHINE-actions-root .MOONSHINE-action-card[data-affiliation] .MOONSHINE-action-full-label * {color:inherit !important;}
+#MOONSHINE-actions-root .MOONSHINE-action-card:is([data-affiliation],[data-ms-action-pair]) .MOONSHINE-action-full-label * {color:inherit !important;}
 #MOONSHINE-actions-root .MOONSHINE-action-full-label:empty {display:none;}
 #MOONSHINE-actions-root .MOONSHINE-actions-symbol {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);place-items:center;overflow:hidden;min-width:0;width:26px;height:26px;flex:none;}
 #MOONSHINE-actions-root .MOONSHINE-actions-glyph {display:block;font:400 25px/1 var(--SYNODIC-font-emoji);font-variant-emoji:text;}
@@ -57,6 +47,9 @@
 .MOONSHINE-rest-offer[data-selected="true"] { box-shadow:0 0 12px #bea1ed; }
 
 #MOONSHINE-actions-root .MOONSHINE-upgrade-grid[data-kind="rest"] {grid-template-columns:repeat(3,minmax(0,1fr));max-height:42dvh;}
+#MOONSHINE-actions-root .MOONSHINE-upgrade-grid[data-kind="rest"] + .MOONSHINE-action-reason {
+  padding:4px 10px 8px;text-align:center;overflow-wrap:anywhere;color:#d9d9d9;font:inherit;
+}
 
 /* Registered full-screen leaves retain their touch height and authored lines;
    progression uses the shared accordion, terminal Menu may remain direct. */
@@ -65,10 +58,6 @@
 #MOONSHINE-actions-root .MOONSHINE-action-card[data-activation="direct"] .MOONSHINE-action-summary {min-height:44px;padding:8px 6px;}
 #MOONSHINE-actions-root .MOONSHINE-action-card[data-activation="direct"] .MOONSHINE-action-label {white-space:pre-line;overflow:visible;overflow-wrap:anywhere;text-overflow:clip;}
 
-/* LOVE-gated prose wraps independently from its unbreakable numeric badge. */
-#MOONSHINE-actions-root .MOONSHINE-action-card[data-ms-love-requirement] .MOONSHINE-action-full-label{white-space:pre-line;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;}
-#MOONSHINE-actions-root .MOONSHINE-action-requirement{grid-column:2;display:flex;align-items:center;justify-content:center;gap:.35em;white-space:nowrap;font:inherit;}
-#MOONSHINE-actions-root .MOONSHINE-action-requirement .stg-ms-icon{width:1.2em;height:1.2em;flex:none;}
 
 /* Guide 020. The standard window stays intact while its accordion list scrolls. */
 #MOONSHINE-actions-root:has(.MOONSHINE-actions-panel[data-ms-action-window])::before {
@@ -129,6 +118,67 @@
 #MOONSHINE-actions-root .MOONSHINE-action-card[data-ms-action-kind][data-affiliation="chaos"] {
   --ms-action-default:#ae4c1e;--ms-action-selected:#f2ad8c;
 }
+/* Story and New share the same colors. Only the glyph changes. */
+#MOONSHINE-actions-root .MOONSHINE-action-card[data-ms-action-kind][data-affiliation="instinct"] {
+  --ms-action-default:#9c6016;--ms-action-selected:#ecc493;
+}
+#MOONSHINE-actions-root .MOONSHINE-action-card[data-ms-action-kind][data-affiliation="harmony"] {
+  --ms-action-default:#196625;--ms-action-selected:#4fbf60;
+}
+#MOONSHINE-actions-root .MOONSHINE-action-card[data-ms-action-kind][data-affiliation="balance"] {
+  --ms-action-default:#915cd6;--ms-action-selected:#b88cf2;
+}
+/* M-ACC _Linear1–50. The selected Grace and Chaos stops differ from
+   single-affiliation ink. Animate both ends with the normal row transition. */
+@property --ms-action-far {syntax:"<color>";inherits:true;initial-value:#171320;}
+#MOONSHINE-actions-root .MOONSHINE-action-card[data-ms-action-kind][data-ms-action-pair] {
+  --ms-action-default:#396fac;--ms-action-selected:#5194e1;
+  --ms-action-far:var(--ms-action-end-default);
+  --ms-action-gradient:linear-gradient(to right,currentColor,var(--ms-action-far));
+  border-color:transparent;
+  background:linear-gradient(#171320,#171320) padding-box,var(--ms-action-gradient) border-box #171320;
+  transition-property:color,--ms-action-far;
+}
+#MOONSHINE-actions-root .MOONSHINE-action-card[data-ms-action-kind][data-ms-action-pair="chaos-instinct"] {
+  --ms-action-default:#ae4c1e;--ms-action-selected:#e26d36;
+  --ms-action-end-default:#9c6016;--ms-action-end-selected:#ecc493;
+}
+#MOONSHINE-actions-root [data-ms-action-pair="grace-void"] {
+  --ms-action-end-default:#737373;--ms-action-end-selected:#d9d9d9;
+}
+#MOONSHINE-actions-root [data-ms-action-pair="grace-harmony"] {
+  --ms-action-end-default:#196625;--ms-action-end-selected:#4fbf60;
+}
+#MOONSHINE-actions-root [data-ms-action-pair="grace-chaos"] {
+  --ms-action-end-default:#ae4c1e;--ms-action-end-selected:#e26d36;
+}
+#MOONSHINE-actions-root [data-ms-action-pair="grace-worship"] {
+  --ms-action-end-default:#7e1b7c;--ms-action-end-selected:#c982c8;
+}
+#MOONSHINE-actions-root .MOONSHINE-action-card[data-ms-action-pair].MOONSHINE-action-selected.MOONSHINE-action-open {
+  --ms-action-far:var(--ms-action-end-selected);
+}
+#MOONSHINE-actions-root [data-ms-action-pair] .MOONSHINE-action-icon stop {stop-color:currentColor;}
+#MOONSHINE-actions-root [data-ms-action-pair] .MOONSHINE-action-icon stop:last-child {stop-color:var(--ms-action-far);}
+@media (forced-colors:none) {
+  #MOONSHINE-actions-root [data-ms-action-pair] :is(.MOONSHINE-action-label,.MOONSHINE-action-full-label) {
+    max-width:100%;background-image:var(--ms-action-gradient);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  #MOONSHINE-actions-root [data-ms-action-pair] .MOONSHINE-action-label {justify-self:start;}
+}
+#MOONSHINE-actions-root .MOONSHINE-action-card[data-ms-action-kind="slay"] {
+  --ms-action-default:#993333;--ms-action-selected:#e05252;
+}
+/* MSD Story---Void-Explore. Only a confirmed loss uses the red ink below. */
+#MOONSHINE-actions-root .MOONSHINE-action-card[data-ms-action-kind="void-explore"] {
+  --ms-action-default:#737373;--ms-action-selected:#d9d9d9;
+  --action-affiliation-color:var(--ms-action-ink);
+}
+#MOONSHINE-actions-root .MOONSHINE-action-card[data-ms-action-kind][data-ms-dead-end] {
+  --ms-action-default:#993333;--ms-action-selected:#e05252;
+  --action-affiliation-color:var(--ms-action-ink);
+}
 #MOONSHINE-actions-root .MOONSHINE-action-card[data-ms-action-kind][data-ms-action-blocked] {
   --ms-action-default:#4d4d4d;--ms-action-selected:#a6a6a6;
   --action-affiliation-color:var(--ms-action-ink);
@@ -145,7 +195,7 @@
   grid-template-columns:minmax(0,1fr);justify-items:center;gap:4px;
   padding:5px 8px 7px;text-align:center;
 }
-#MOONSHINE-actions-root .MOONSHINE-action-card[data-ms-action-kind][data-affiliation]:not(:is([data-affiliation="logic"],[data-affiliation="grace"],[data-affiliation="chaos"])) .MOONSHINE-action-full {
+#MOONSHINE-actions-root .MOONSHINE-action-card[data-ms-action-kind]:is([data-affiliation="worship"],[data-affiliation="alpha"]) .MOONSHINE-action-full {
   color:var(--action-affiliation-color,inherit);
 }
 #MOONSHINE-actions-root .MOONSHINE-action-card[data-ms-action-kind] :is(button:disabled,[aria-disabled="true"]) {
@@ -161,9 +211,38 @@
   transition:opacity 140ms linear;
 }
 #MOONSHINE-actions-root .MOONSHINE-action-icon {display:block;width:16px;height:16px;}
-#MOONSHINE-actions-root .MOONSHINE-action-card[data-ms-action-kind] .MOONSHINE-action-requirement {
-  grid-column:auto;
+/* Lavender Accordion 13–19, Element---Accordion-Requiremnts. */
+#MOONSHINE-actions-root .MOONSHINE-action-terms {
+  display:grid;grid-template-columns:auto;gap:2px;max-width:100%;
+  margin-top:4px;color:#dfd6f5;font:inherit;
 }
+#MOONSHINE-actions-root [data-ms-action-blocked] .MOONSHINE-action-terms {color:#d9d9d9;}
+#MOONSHINE-actions-root .MOONSHINE-action-card[data-ms-action-kind="spent"][data-ms-action-blocked] {
+  --ms-action-default:#737373;--ms-action-selected:#a6a6a6;
+}
+#MOONSHINE-actions-root [data-ms-action-blocked] .MOONSHINE-action-terms.MOONSHINE-action-reason {
+  margin-top:calc(1lh - 4px);font:italic 400 1em/1.2 var(--SYNODIC-font-ui);color:#737373;
+}
+#MOONSHINE-actions-root .MOONSHINE-action-card:is([data-ms-action-kind="spent"],[data-affiliation="logic"]) .MOONSHINE-action-full-label {
+  color:inherit!important;
+}
+#MOONSHINE-actions-root .MOONSHINE-action-terms-title {
+  font:inherit;font-weight:700;overflow-wrap:anywhere;
+}
+#MOONSHINE-actions-root .MOONSHINE-action-terms [data-stat] {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  font:inherit;font-weight:300;font-style:italic;white-space:nowrap;color:#c0adeb;
+}
+#MOONSHINE-actions-root .MOONSHINE-action-terms .stg-ms-icon {width:1.2em;height:1.2em;flex:none;}
+#MOONSHINE-actions-root .MOONSHINE-action-terms [data-stat="grace"] {color:#5194e1;}
+#MOONSHINE-actions-root .MOONSHINE-action-terms [data-stat="chaos"] {color:#e26d36;}
+#MOONSHINE-actions-root .MOONSHINE-action-terms [data-stat="data"] {color:#d9bb26;}
+/* Lavender "Unk. Requirement" changes only the three question marks. */
+#MOONSHINE-actions-root .MOONSHINE-action-requirement-mask {color:#a6a6a6;}
+#MOONSHINE-actions-root [data-met="true"] .MOONSHINE-action-requirement-mask {color:#dfd6f5;}
+#MOONSHINE-actions-root [data-met="true"][data-stat="data"] .MOONSHINE-action-requirement-mask {color:#f5e7a3;}
+#MOONSHINE-actions-root [data-met="true"][data-stat="grace"] .MOONSHINE-action-requirement-mask {color:#9cc9fd;}
+#MOONSHINE-actions-root [data-met="true"][data-stat="chaos"] .MOONSHINE-action-requirement-mask {color:#f2ad8c;}
 #MOONSHINE-actions-root .MOONSHINE-action-card[data-ms-action-kind] .MOONSHINE-action-summary .MOONSHINE-actions-symbol {
   width:16px;height:16px;
 }
@@ -209,6 +288,36 @@
   grid-template-columns:minmax(0,108px);align-content:safe center;
 }
 #MOONSHINE-actions-root .MOONSHINE-upgrade-offer {--ms-card-color:#7e6e1b;}
+/* 027 Lab, Merlin-s-Ware and Lavender Upgrade--Purchased. */
+#MOONSHINE-actions-root .MOONSHINE-upgrade-store-overlay[data-lab-stock] {
+  padding-top:max(12px,env(safe-area-inset-top));background:rgb(0 0 0 / 75%);
+}
+#MOONSHINE-actions-root [data-lab-stock] .MOONSHINE-upgrade-offer:where([data-affordable="true"]) {
+  --ms-card-color:#d9bb26;
+}
+/* 027 Lab Amendment 02, Merlin-s-Ware / display. The 32px rule sits
+   between two 12px lines. Use the footer's bottom inset for the price. */
+#MOONSHINE-actions-root .MOONSHINE-upgrade-store-overlay[data-lab-stock] .MOONSHINE-upgrade-choice-bar {
+  flex-wrap:wrap;gap:3px 4px;
+}
+#MOONSHINE-actions-root [data-lab-stock] .MOONSHINE-upgrade-store-confirm {
+  margin-inline-start:6px;
+}
+#MOONSHINE-actions-root .MOONSHINE-upgrade-purchase-status {
+  flex:auto;align-self:flex-end;display:flex;align-items:center;gap:3px;
+  margin-block-end:-3px;
+  padding-inline-start:1px;color:#d9bb26;text-align:center;
+  font:400 calc(10.667px * var(--stg-prose-scale,1))/1.125 var(--ms-font);
+}
+#MOONSHINE-actions-root .MOONSHINE-upgrade-purchase-status .stg-ms-icon {
+  width:10.667px;height:10.667px;flex:none;color:#e5b919;
+}
+#MOONSHINE-actions-root .MOONSHINE-upgrade-amount {
+  display:grid;min-width:3em;font-variant-numeric:tabular-nums;
+}
+#MOONSHINE-actions-root .MOONSHINE-upgrade-price {
+  box-shadow:inset 0 1px currentColor;
+}
 #MOONSHINE-actions-root .MOONSHINE-upgrade-offer[data-selected="true"] {
   --ms-card-color:#f0db75;box-shadow:0 0 7px 1px rgb(240 219 117 / 64%);
 }
@@ -220,16 +329,8 @@
 #MOONSHINE-actions-root [data-store-state="skipped"] .MOONSHINE-upgrade-offer[data-selected="true"] {
   --ms-card-color:#a6a6a6;box-shadow:0 0 7px 1px rgb(166 166 166 / 55%);
 }
-#MOONSHINE-actions-root .MOONSHINE-upgrade-offer .MOONSHINE-card-thumbnail-title {color:#a6a6a6 !important;}
 #MOONSHINE-actions-root .MOONSHINE-upgrade-offer[data-affordable="false"] .MOONSHINE-card-thumbnail-title,
 #MOONSHINE-actions-root [data-store-state="skipped"] .MOONSHINE-upgrade-offer .MOONSHINE-card-thumbnail-title {color:#737373 !important;}
-#MOONSHINE-actions-root .MOONSHINE-upgrade-offer .MOONSHINE-upgrade-art {
-  position:absolute;inset:0 0 0 29%;width:71%;height:100%;padding:7%;color:#737373;
-}
-#MOONSHINE-actions-root .MOONSHINE-upgrade-card-badge {
-  color:var(--ms-card-color);display:grid;place-items:center;
-}
-#MOONSHINE-actions-root .MOONSHINE-upgrade-card-badge svg {width:14px;height:14px;}
 #MOONSHINE-actions-root .MOONSHINE-upgrade-store-overlay .MOONSHINE-upgrade-choice-bar {
   align-items:center;gap:10px;min-height:39px;padding:3px;
   border-top:1px solid #3d360f;background:#141414;
@@ -278,3 +379,34 @@
   #MOONSHINE-actions-root .MOONSHINE-action-card[data-ms-action-kind],
   #MOONSHINE-actions-root .MOONSHINE-action-card[data-ms-action-kind] .MOONSHINE-action-summary {transition:none;}
 }
+/* Keep non-cost effects on separate lines in the expanded rich label. */
+.MOONSHINE-action-full-label [data-ms-rich-class~="gl-eff"] [data-ms-rich-class~="gl-chip"] {display:block;}
+
+/* 020 Action-Tab-32px. Only native tabbed conversations get this 010 A02 strip. */
+#MOONSHINE-actions-root .MOONSHINE-actions-panel[data-ms-action-window]:has(.MOONSHINE-action-topics) {
+  grid-template-rows:auto 32px minmax(0,1fr) auto;
+}
+#MOONSHINE-actions-root .MOONSHINE-action-topics {
+  display:flex;align-items:stretch;border-bottom:1px solid #422e6b;
+  min-width:0;overflow:hidden;touch-action:manipulation;
+}
+#MOONSHINE-actions-root .MOONSHINE-action-topic {
+  appearance:none;background:transparent;border:none;padding:0 8px;margin:0;
+  display:flex;align-items:center;justify-content:center;min-width:32px;flex:1 1 auto;
+  color:#9f81e4;font:500 calc(14px * var(--stg-prose-scale,1))/1 var(--ms-font);
+  white-space:nowrap;cursor:pointer;
+}
+#MOONSHINE-actions-root .MOONSHINE-action-topic svg {flex:none}
+#MOONSHINE-actions-root .MOONSHINE-action-topic-label {width:0;overflow:hidden;text-overflow:ellipsis;opacity:0;}
+#MOONSHINE-actions-root .MOONSHINE-action-topic[aria-selected=true] {color:#dfd6f5;}
+#MOONSHINE-actions-root .MOONSHINE-action-topic[aria-selected=true] .MOONSHINE-action-topic-label {
+  width:auto;margin-inline-start:7px;opacity:1;
+}
+#MOONSHINE-actions-root .MOONSHINE-action-topic:focus-visible {outline:1px solid currentColor;outline-offset:-2px;}
+#MOONSHINE-actions-root .MOONSHINE-action-topic:disabled {color:#737373;opacity:1;cursor:default;}
+@media(prefers-reduced-motion:no-preference) {
+  #MOONSHINE-actions-root .MOONSHINE-action-topic {transition:color .14s ease}
+}
+
+/* Block taps on the underlying HUD until the card exchange settles. */
+#MOONSHINE-actions-root:has(.MOONSHINE-actions-panel[data-ms-action-window][hidden])::before {background:transparent;}

@@ -1,17 +1,17 @@
 /* Inspection uses the scrim's opacity alone. Keep the native callback clock. */
-#MOONSHINE-root [data-ms-class~="stg-card-popup-scrim"]:not([data-lunar-story-gain]) {
+#MOONSHINE-root [data-ms-class~="stg-card-popup-scrim"]:not([data-lunar-deck-change]) {
   animation:stg-settings-fade-in .25s ease both !important;
 }
-#MOONSHINE-root [data-ms-class~="stg-card-popup-scrim"]:not([data-lunar-story-gain]):is([data-ms-class~="stg-card-popup-leaving"],[data-ms-class~="stg-card-removed-evaporating"]) {
+#MOONSHINE-root [data-ms-class~="stg-card-popup-scrim"]:not([data-lunar-deck-change]):is([data-ms-class~="stg-card-popup-leaving"],[data-ms-class~="stg-card-removed-evaporating"]) {
   animation:stg-settings-fade-out .4s ease both !important;
 }
-#MOONSHINE-root [data-ms-class~="stg-card-popup-scrim"]:not([data-lunar-story-gain]) [data-ms-class~="stg-card-popup-card"] {
+#MOONSHINE-root [data-ms-class~="stg-card-popup-scrim"]:not([data-lunar-deck-change]) [data-ms-class~="stg-card-popup-card"] {
   /* Native card-in normally animates the face from opacity zero. */
   animation:none !important;
   transform:none !important;
   opacity:1 !important;
 }
-/* Guide 013 for portrait previews and receipts. The native popup owns dismissal. */
+/* Guide 013 for portrait previews. The native popup owns dismissal. */
 .MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-card-popup-scrim.MOONSHINE-source-stg-md-scrim {
   box-sizing: border-box;
   gap: 0;
@@ -30,7 +30,6 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  --stg-md-quantity-size: clamp(28px, 9vw, 48px);
   width: 100%;
   min-height: 0;
   max-height: 100%;
@@ -193,16 +192,17 @@
   font: inherit !important;
   text-align: end;
 }
-.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui .MOONSHINE-source-stg-md-scrim .MOONSHINE-source-stg-card-popup-card-wrap > .MOONSHINE-source-stg-card-popup-mult {
-  position: static !important;
-  inset: auto !important;
-  flex: 0 0 auto;
-  align-self: center;
-  margin: 0;
-  color: #dcd0ed !important;
-  text-shadow: none !important;
-  font: 800 var(--stg-md-quantity-size)/1 var(--SYNODIC-font-mono) !important;
-  letter-spacing: 0;
-  text-align: center;
-  white-space: nowrap;
+/* Suppress the native Ally overlay during inspection. */
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-ui #MOONSHINE-source-stg-root .MOONSHINE-source-stg-card-popup-card.MOONSHINE-source-stg-md-card.MOONSHINE-source-card-tag-ally {
+  border-color: transparent !important;
+  background: linear-gradient(var(--stg-md-surface), var(--stg-md-surface)) padding-box,
+    linear-gradient(146deg, var(--ms-ally-stops)) border-box !important;
+}
+#MOONSHINE-root [data-ms-class~="stg-md-card"][data-ms-class~="card-tag-ally"]::after {
+  content: none !important;
+  animation: none !important;
+}
+#MOONSHINE-root [data-ms-class~="stg-md-card"][data-ms-class~="card-tag-ally"] [data-ms-class~="stg-flavor-iridescent"] {
+  background: none !important;
+  color: inherit !important;
 }

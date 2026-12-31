@@ -57,12 +57,17 @@
   return { row:row, a:a, b:b };
  }
 
- function image(action, label) {
-  var node = button(action), art = element('img', 'portrait');
-  node.classList.add('MOONSHINE-combat-portrait-button');
-  node.setAttribute('aria-label', label);
+ function portrait() {
+  var art = element('img', 'portrait');
   art.alt = '';
   art.decoding = 'async';
+  return art;
+ }
+
+ function image(action, label) {
+  var node = button(action), art = portrait();
+  node.classList.add('MOONSHINE-combat-portrait-button');
+  node.setAttribute('aria-label', label);
   node.append(art);
   return {button:node,image:art};
  }
@@ -76,16 +81,64 @@
   else own.image.removeAttribute('src');
  }
 
+ // Keep the current video through stat updates. A failed clip leaves the still visible.
+ function clip(slot, source, display) {
+  var url = source && display.motion !== 'off' ? api.media.source(source,display.motion === 'on') : '';
+  if (slot.clipUrl === url) return;
+  slot.clipUrl = url;
+  if (slot.video) {
+   slot.video.pause();
+   slot.video.removeAttribute('src');
+   slot.video.load();
+   slot.video.remove();
+   slot.video = null;
+  }
+  if (!url) return;
+  var video = element('video','clip');
+  slot.video = video;
+  video.muted = video.loop = video.autoplay = video.playsInline = true;
+  video.setAttribute('aria-hidden','true');
+  video.onplaying = function(){ video.hidden=false; };
+  video.onerror = function(){ video.hidden=true; };
+  video.hidden = true;
+  video.src = url;
+  slot.button.append(video);
+  // Hidden muted clips can wait for visibility indefinitely on mobile.
+  // Request playback explicitly, keeping the poster until the first frame.
+  video.play().catch(function(error){
+   if (slot.video===video) {
+    video.hidden=true;
+    api.logger.scope('MOONSHINE.combat').warn('COMBAT_CLIP_UNAVAILABLE',{reason:error.name});
+   }
+  });
+ }
+
+ function media(v,d) {
+  var state = api.media.storyDisplay();
+  MOONSHINE_STORY_HUD.syncMedia(v.utility);
+  v.root.dataset.fit = state.fit;
+  var bg = d.background;
+  v.backdrop.button.hidden = !bg.image && !bg.video;
+  picture(v.backdrop,bg.image);
+  clip(v.backdrop,d.over ? '' : bg.video,state);
+  picture(v.ep,d.scene.image);
+  clip(v.ep,d.over ? '' : d.scene.video,state);
+ }
+
  function create() {
   var root = element('section','screen');
   root.id = 'MOONSHINE-combat';
   root.setAttribute('data-MOONSHINE-owned','');
   root.setAttribute('aria-label','Combat');
 
+  var backdrop={button:element('div','backdrop'),image:element('img','portrait')};
+  backdrop.image.alt='';
+  backdrop.button.append(backdrop.image);
   var enemy = element('section','enemy-panel');
   var enemyHead = element('header','panel-head');
   var name = element('h2','enemy-name');
-  enemyHead.append(name,icon('player','Combat objectives','flag'));
+  var flag = icon('surrender','Surrender','flag');
+  enemyHead.append(name,flag);
   var enemyBody = element('div','enemy-body'), ep = image('enemy','Enemy combat information');
   var enemyCopy = element('div','enemy-copy'), flavor = element('div','flavor');
   var intentBox = element('div','intent-box'), intent = element('div','intent');
@@ -95,9 +148,21 @@
   enemyBody.append(ep.button,enemyCopy);
   var enemyStats = element('div','enemy-stats');
   var ehp = counter(enemyStats,'','hp',false,true), love = counter(enemyStats,'','love',false,true), eblock = counter(enemyStats,'','block',false,true);
-  enemy.append(enemyHead,enemyBody,enemyStats);
+  var foe=image('enemy','Enemy combat information'), ally=image('ally','Ally combat information');
+  var partner=element('div','partner enemy-stats');
+  var ahp=counter(partner,'','hp',false,true), affinity=counter(partner,'','love',false,true), shield=counter(partner,'','block',false,true);
+  var where=element('div','where');
+  enemyStats.prepend(foe.button);
+  partner.append(ally.button);
+  enemy.append(enemyHead,enemyStats,enemyBody,partner,where);
 
   var lower = element('section','lower'), utility = element('div','utility');
+  ['fit','motion'].forEach(function(key){
+   var control=button(key);
+   control.classList.add('MOONSHINE-combat-icon-button');
+   control.dataset.msChromeControl='story-'+key;
+   utility.append(control);
+  });
   utility.append(icon('profile','Player Profile','profile_person'),icon('settings','In-Game Settings','profile_settings'));
   var tools = element('header','tools'), turn = counter(tools,'','turn',false,true), pileLabel = element('h2','pile-label','View - Hand');
   var prev = icon('pile-prev','Previous pile','profile_prev'), next = icon('pile-next','Next pile','profile_next');
@@ -121,9 +186,13 @@
   var pp = image('player','Player combat information'), pname = element('span','player-name');
   pp.button.prepend(pname);
   player.append(stats,controls,pp.button);
-  lower.append(utility,tools,frame,player);
-  root.append(enemy,lower);
-  return {root:root,ehp:ehp,eblock:eblock,love:love,ep:ep,name:name,flavor:flavor,intent:intent,prev:prev,next:next,pileLabel:pileLabel,turn:turn,
+  var hold=element('button','hold-prompt');
+  hold.type='button';hold.dataset.combatAction='cancel-hold';hold.hidden=true;
+  hold.append(element('strong','hold-title','Select a Card from the Hand to add "Holding" Attribute'),
+              element('em','hold-cancel','(Click this banner to Cancel)'));
+  lower.append(hold,utility,tools,frame,player);
+  root.append(backdrop.button,enemy,lower);
+  return {root:root,hold:hold,flag:flag,backdrop:backdrop,utility:utility,foe:foe,ally:ally,partner:partner,where:where,ahp:ahp,affinity:affinity,shield:shield,ehp:ehp,eblock:eblock,love:love,ep:ep,name:name,flavor:flavor,intent:intent,prev:prev,next:next,pileLabel:pileLabel,turn:turn,
    scroll:scroll,track:track,guideHand:true,pp:pp,pname:pname,plove:plove,pblock:pblock,php:php,energy:energy,play:play,end:end};
  }
 
@@ -134,12 +203,50 @@
   counter.row.setAttribute('aria-pressed',String(percent));
  }
 
+ // Reusing one <img> across actors lets a slow request keep painting
+ // Beta's previous frame under the new name. Keep one alternate per HUD,
+ // populated only while a proxy card is in hand or its owner is active.
+ function actor(v, player) {
+  var slot=v.pp;
+  if (slot.proxy!==undefined && slot.proxy!==player.proxy) {
+   var prior={image:slot.image,original:slot.original};
+   var next=slot.reserve || {image:portrait()};
+   slot.image.replaceWith(next.image);
+   slot.image=next.image;
+   slot.original=next.original;
+   slot.reserve=prior;
+  }
+  slot.proxy=player.proxy;
+  picture(slot,player.image);
+  if (!player.proxy) {
+   if (player.reserveImage) {
+    if (!slot.reserve) slot.reserve={image:portrait()};
+    picture(slot.reserve,player.reserveImage);
+   } else slot.reserve=null;
+  }
+  text(v.pname,player.name);
+  var label=player.name+' · Player combat information';
+  if (slot.button.getAttribute('aria-label')!==label) slot.button.setAttribute('aria-label',label);
+ }
+
  function update(v, d, percent) {
   health(v.ehp,'Enemy',d.enemy,percent);
   health(v.php,'Player',d.player,percent);
   text(v.eblock.a,d.enemy.block);
   text(v.love.a,d.enemy.love);
-  picture(v.ep,d.enemy.image);
+  var coop=!!d.ally;
+  v.root.dataset.coop=String(coop);
+  v.foe.button.hidden=v.partner.hidden=v.where.hidden=!coop;
+  if (coop) {
+   picture(v.foe,d.enemy.image);
+   picture(v.ally,d.ally.image);
+   health(v.ahp,d.ally.name,d.ally,percent);
+   text(v.affinity.a,d.ally.love);
+   text(v.shield.a,d.ally.block);
+   text(v.where,d.location);
+   v.where.title=d.location;
+  }
+  media(v,d);
   text(v.name,d.enemy.name);
   v.name.title = d.enemy.name;
   text(v.flavor,d.flavor);
@@ -148,8 +255,7 @@
   text(v.energy.a,d.energy);
   text(v.plove.a,d.player.love);
   text(v.pblock.a,d.player.block);
-  picture(v.pp,d.player.image);
-  text(v.pname,d.player.name);
+  actor(v,d.player);
  }
 
  function frame(kind, titleText, action, actionLabel) {
@@ -161,7 +267,7 @@
   var title = element('h2','dialog-title',titleText), footer = element('footer','dialog-footer');
   title.id = 'MOONSHINE-combat-dialog-title';
   dialog.setAttribute('aria-labelledby',title.id);
-  var exit = button(action,actionLabel,kind==='prelude'?{style:'solid'}:{});
+  var exit = button(action,actionLabel,kind==='prelude'?{style:'solid'}:kind==='surrender'?{tone:'danger'}:{});
   head.append(title);
   footer.append(exit);
   root.append(dialog);
@@ -174,7 +280,38 @@
   return node;
  }
 
- function modal(kind) {
+ function modal(kind,data) {
+  if (kind==='aftermath') {
+   var notice=frame(kind,data.title,'branch',data.items[0].label);
+   notice.root.classList.add('MOONSHINE-prompt-host');
+   notice.dialog.classList.add('MOONSHINE-prompt-panel');
+   notice.head.classList.add('MOONSHINE-prompt-title');
+   notice.footer.classList.add('MOONSHINE-prompt-actions');
+   notice.primary=scroller('aftermath-copy');
+   notice.primary.classList.add('MOONSHINE-prompt-body');
+   notice.primary.id='MOONSHINE-aftermath-copy';
+   notice.dialog.setAttribute('aria-describedby',notice.primary.id);
+   text(notice.primary,data.copy||'');
+   notice.footer.replaceChildren();
+   data.items.forEach(function(item){
+    var choice=button('branch',item.label,{style:'solid'});
+    choice.dataset.branchKey=item.key;
+    choice.disabled=item.disabled;
+    notice.footer.append(choice);
+   });
+   notice.exit=notice.footer.querySelector('button:enabled')||notice.primary;
+   notice.dialog.append(notice.head,notice.primary,notice.footer);
+   return notice;
+  }
+  if (kind==='surrender') {
+   var warning = frame(kind,'Succumb to the Fight?','exit','Keep Fighting');
+   var copy = element('div','warning-copy','If you choose to succumb in this combat, your adventure may irreversibly change path from this point on!');
+   copy.id = 'MOONSHINE-surrender-warning';
+   warning.dialog.setAttribute('aria-describedby',copy.id);
+   warning.footer.append(button('succumb','Succumb',{tone:'danger',style:'solid'}));
+   warning.dialog.append(warning.head,copy,warning.footer);
+   return warning;
+  }
   if (kind==='prelude') {
    var prelude = frame(kind,'Prelude to Combat','ok','OK');
    prelude.primary = scroller('prelude-text');
@@ -213,26 +350,36 @@
     row._label = element('span','row-label');
     row._amount = element('span','row-amount');
     row._amount.translate = false;
-    row.append(...(objective?[row._label,row._amount]:[row._amount,row._label]));
+    if(objective)row.append(row._label,row._amount);
+    else{
+     row._description=element('span','row-description');
+     row.append(row._amount,row._label,row._description);
+    }
     cache.set(item.id,row);
     parent.append(row);
    }
    row.dataset.kind = item.kind;
+   if(!objective){
+    row._description.hidden=!item.description;
+    text(row._description,item.description?'('+item.description+')':'');
+   }
    text(row._label,objective?item.label+':':item.name);
    text(row._amount,objective?item.current+'/'+item.required:item.amount==null?'':String(item.amount).padStart(3,'0'));
   });
   cache.forEach(function (row, key) { if (!live.has(key)) { row.remove();cache.delete(key); } });
  }
 
- function updateModal(v, kind, data, location) {
+ function updateModal(v, kind, data, location, scene) {
   if (kind==='prelude') { text(v.primary,data.join('\n\n'));return; }
   v.dialog.dataset.page = kind;
-  text(v.title,'Combat Info - '+(kind==='enemy'?'Enemy':'Player'));
-  v.enemy.button.hidden = kind !== 'enemy';
+  text(v.title,'Combat Info - '+({enemy:'Enemy',ally:'Ally',player:'Player'})[kind]);
+  v.enemy.button.hidden = kind === 'player';
   v.player.hidden = kind !== 'player';
-  if (kind==='enemy') {
-   picture(v.enemy,data.image);
-   v.enemy.button.disabled = !data.image;
+  clip(v.enemy,kind==='player'?'':scene.video,api.media.storyDisplay());
+  if (kind!=='player') {
+   picture(v.enemy,scene.image||data.image);
+   v.enemy.button.setAttribute('aria-label','View current combat CG');
+   v.enemy.button.disabled = !(scene.image||data.image);
   } else {
    text(v.location,location || '—');
    rows(v.objectives,data.objectives,v.rows,true);
@@ -285,5 +432,5 @@
   v.exit.disabled = !data.ready;
  }
 
- window.MOONSHINE_COMBAT_COMPONENT = Object.freeze({create:create,update:update,modal:modal,updateModal:updateModal,attack:attack,updateAttack:updateAttack,counter:counter,text:text});
+ window.MOONSHINE_COMBAT_COMPONENT = Object.freeze({create:create,update:update,media:media,stop:function(slot){if(slot)clip(slot,null);},modal:modal,updateModal:updateModal,attack:attack,updateAttack:updateAttack,counter:counter,text:text});
 })();

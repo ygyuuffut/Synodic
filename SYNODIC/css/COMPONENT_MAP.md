@@ -1,5 +1,145 @@
 # MOONSHINE 元件與樣式地圖
 
+## 1.2.0-0003 · [010 限定卡與 014](../design/MSD_DESIGN_INDEX.md#fix-120-0003)
+
+共用 015-confirm-fullscreen 的雙操作版式，190-run-report 處理 DEMO 結尾的收合與文案捲動，033-compendium 管理圖鑑內提示。限定縮圖由 card_thumbnail 的 data-full-version 選擇，普通未發現牌維持原樣。
+
+## 1.2.0-0001 · [不可存檔提示與 HUD](../design/MSD_DESIGN_INDEX.md#fix-120-0001)
+
+036-saves.css 保留手動存檔按鈕灰階。不可寫時，按下僅顯示既有 022 通知。020 控制列透過既有動畫元件淡入淡出，043 沿用導覽列和滑動元件。
+
+## 1016 · [043 教學翻頁](../design/MSD_DESIGN_INDEX.md#fix-1016)
+
+screens/043-tutorial.css 處理頁面間隙、拖動時的圓角、文字行高和收合。水平捲軸僅於教學導覽列隱藏。共用 203 的垂直捲軸和 010 圖鑑樣式保持原狀。
+
+## 1015 · [014、020、032、043](../design/MSD_DESIGN_INDEX.md#fix-1015)
+
+screens/014-tutorial-notice.css 只調整首次提示。screens/028-tiny-information.css 處理玩家頁底列。screens/190-run-report.css 負責回收數值、圖示及提示。043 續用既有視窗、導覽與圖解排版。
+
+## 1014 · [001、003 與 043](../design/MSD_DESIGN_INDEX.md#fix-1014)
+
+screens/014-main-menu.css 控制首訪和回流工具列。runtime-layout 的 components/205-menu-info.css 共用可視範圍和 Close，screens/003-synodic-credits.css 和 screens/043-tutorial.css 分別處理名單和圖解。保留 010 的導覽與 026 的圓圈樣式。
+
+## 1013 · [041 與 042](../design/MSD_DESIGN_INDEX.md#fix-1013)
+
+screens/032-clip-marker.css 在 runtime-layout 的 202 下拉之後，只處理自有 041 dialog。screens/033-compendium.css 管理 042 母子卡的背景、視窗、兩欄網格、捲動及跨頁邊框。
+
+## 1012 · [010 與 020](../design/MSD_DESIGN_INDEX.md#fix-1012)
+
+screens/080-actions.css 控制 020 單雙色和優先級。components/044-card-removed.css 讓 010 卡鏈沿用 035 滑頁。screens/033-compendium.css 讓圖鑑及遊戲中的 010 母子卡共用標題列、箭頭、內容格與 Close。
+
+## 1011 · [020、031 與 040](../design/MSD_DESIGN_INDEX.md#fix-1011)
+
+screens/080-actions.css 控制隱藏門檻問號。screens/130-combat.css 處理狀態說明、暫時 Hold 橫幅與 Bound 戰鬥小卡遮罩。components/150-card-panel.css 讓 040 沿用 034／038 雙列，僅 038 保留可取消的透明背板。
+
+## 1010 · [020 與 Lab 交替](../design/MSD_DESIGN_INDEX.md#fix-1010)
+
+screens/038-story-shell.css 管理 Meadows 台詞分行和聲音顏色，compatibility/067-lab-story-background.css 管理整詞字幕。screens/080-actions.css 管理 Instinct、Slay、已用和原因。screens/160-map.css 管理 Lab／Annex 暫時保留的舊圖。
+
+## 1009 · [單出口、商店、升級站與地圖](../design/MSD_DESIGN_INDEX.md#fix-1009)
+
+014 沿用 components/070-lab-notice.css，027 依 screens/080-actions.css，037 在 screens/150-neura.css 以單一格線轉場控制三個托盤。038 在 components/150-card-panel.css 接續 034。039 沿用 screens/160-map.css、map_visuals，Lab 錨點在 moonshine.component.map，非 Lab 的行列與淨空在 moonshine.layout.map。
+
+020 使用共用 Accordion 與選取勾號，Process 互斥說明只套在 rest 卡組和確認列之間，見 screens/080-actions.css。039 行進中沿用已啟用道路和節點發光。
+
+## 1008.01 · [對齊與交接](../design/MSD_DESIGN_INDEX.md#fix-100801)
+
+Lab 027 的餘額及價格用 screens/080-actions.css。037 的資源數字靠右與未選狀態由 screens/150-neura.css 管理。036 的交接只覆蓋 screens/151-choice.css 所標記的 035 回執，不應套用至一般得失牌。
+
+## 1008 · [設計對照](../design/MSD_DESIGN_INDEX.md#fix-1008)
+
+014 直連沿用 components/015-confirm-fullscreen.css。020 字級由 screens/038-story-shell.css 管理。Lab 商店使用 027 的共用升級外框，036 依 screens/151-choice.css，037 依 screens/150-neura.css。點擊區與圖示獨立，保持加減鍵無外框。
+
+## 1007 · [設計對照](../design/MSD_DESIGN_INDEX.md#fix-1007)
+
+020 的提示行在 screens/080-actions.css。031 使用 screens/130-combat.css 的 combat-dialog 外殼與 danger 藥丸。035 使用 components/044-card-removed.css 的獨立視窗，013 主動檢視保留。分類引用 MOONSHINE_CARD_THUMBNAIL.color，Ally 另用漸層。
+
+[1.1.0-1006](../design/MSD_DESIGN_INDEX.md#fix-1006) · 014 單出口沿用 015／070。060-native-visibility 限手機接管時抑制來源裝飾。034 入場在 components/150-card-panel.css，沿用既有淡入。
+
+[1.1.0-1005.11](../design/MSD_DESIGN_INDEX.md#recovery-100511) · 014 單窗見 `screens/180-recovery.css`。018 文字墨跡見 `components/201-buttons.css`。034 暫留空位及裁切見 `components/150-card-panel.css`。
+
+[1005.10 設計](../design/MSD_DESIGN_INDEX.md#cleanse-100510) · 034 雙列與遮罩在 `components/150-card-panel.css`。018 藥丸文字在 `components/201-buttons.css`。030 地圖可捲動區在 `compatibility/062-map-header.css`。
+
+[1005.09 設計](../design/MSD_DESIGN_INDEX.md#combat-100509) · 013 負面卡沿用 components/034-card-detail。014 電量提示見 screens/061-main-menu-watermark。地區換頁及文字見 components/063-location、compatibility/062-map-header。休息站見 compatibility/060-native-visibility。026 手勢和判定圈見 screens/090-scan。031 合作、替身及資訊頁見 screens/130-combat。
+
+[1005.08 設計](../design/MSD_DESIGN_INDEX.md#scan-100508) · 020 電量及地點見 screens/028-tiny-information、061-main-menu-watermark 和 components/063-location。通知見 components/045-popups。026 含 SVG 文字見 screens/090-scan，030 見 screens/160-map。冥想過渡分層見 compatibility/060-native-visibility 和 screens/080-actions。
+
+## 1005.07 · [014 和 Gilly](../design/MSD_DESIGN_INDEX.md#story-100507)
+
+[015](components/015-confirm-fullscreen.css) 與 [070](components/070-lab-notice.css) 管理多選內容警告和入口圓角、標題。[033](screens/033-compendium.css) 管理圖鑑滑動，[038](screens/038-story-shell.css) 隔離正文嵌圖，[080](screens/080-actions.css) 管理劇情分頁與選項。
+
+## 1005.06 · [開發、實驗室及劇情](../design/MSD_DESIGN_INDEX.md#lab-100506)
+
+[061](screens/061-main-menu-watermark.css) 的 DEV 標誌獨立於品牌設定。[160](screens/160-map.css) 控制圖鑑期間的 HUD。入口與信件分別沿用 [015](components/015-confirm-fullscreen.css)、[016](components/016-reading-panel.css) 和 [070](components/070-lab-notice.css)。[080](screens/080-actions.css) 限劇情的 Requirement／Cost 與可展開鎖定狀態。
+
+## 1005.05 · [020 探索、VOID 與片尾](../design/MSD_DESIGN_INDEX.md#explore-100505)
+
+[080](screens/080-actions.css) 區分 VOID 探索與死路，圖示由 [Actions](../moonshine/moonshine.component.actions.cjs) 依後果套用。感官探索沿用一般故事列與原附段樣式。[067](compatibility/067-lab-story-background.css) 只在指定黑底消除漸層色偏，背景交接由 [background](../moonshine/moonshine.view.background.cjs) 統一處理。
+
+## 1005.04 · [014／020 與地圖](../design/MSD_DESIGN_INDEX.md#content-100504)
+
+- [014](screens/014-main-menu.css) 控制首頁標題，內容通知用 [015](components/015-confirm-fullscreen.css) 的專用縱列。
+- [067](compatibility/067-lab-story-background.css) 管理全圖錨點、擬聲詞和逐行結局字。保留 038 及 201。上一版固定黑幕和過場置中規則退役。
+- [080](screens/080-actions.css) 管理死亡選項，停用優先。[160](screens/160-map.css) 管理實驗室頭像、漸層及消息。更新母板後以 `python3 build_map_icons.py` 重建 20 個輪廓並核對圖例。
+
+<a id="cutaway-100503"></a>
+## 1005.03 · 020 無對話過場及 014 內容警告
+
+- [064](compatibility/064-background-shake.css) 限制原版隱藏鏡頭的繪製範圍。[067](compatibility/067-lab-story-background.css) 管理背景、結局標題、黑幕與全圖取景。對話及 HUD 不隨鏡頭縮放。關閉無對話狀態後繼續使用 038 的安全區與 201 的按鈕。
+- [015](components/015-confirm-fullscreen.css) 依 [014-WARN](../design/MSD_DESIGN_INDEX.md#014-warn) 容納兩鍵及三鍵內容警告。三鍵時保留所有原選項，允許底列換行。[舊圖庫缺件 · 1005.03 重測入口](../diagnostics/BUILD_INHERITANCE.md#v1005.03)
+
+<a id="story-footer"></a>
+## 1005.02 · 020 自適應故事窗與 018 藥丸
+
+- [038](screens/038-story-shell.css) 管理共用 020 外框、頁首、獨立捲動正文和底列。360×800 基準框 341×264，左右最少 10／9px，底部 9px 加安全與可視區偏移。寬度跟隨可用區，短螢幕預留 HUD 及安全邊距。底列雙欄間隔 8px，View CG 靠左，單出口 Continue 或多出口 Actions 靠右。載入停用時位置不變。長譯文可換行撐高底列，正文縮短並維持可捲動。
+- [201](components/201-buttons.css) 管理標籤與底板。一般劇情、Marion 與 [010 回放](components/100-inspection.css) 共用 Regular 80×32 基準、10.667px 字及 018 置中。保留 Continue 的右側錨點和原觸控區。一般樣式與 panel 共用相同字位，色系、實心、半透明、描邊和停用不另調位。所有尺寸依 CSS 字級補償，Compact／Regular／XLarge 使用 −0.035em 的上提量，Large 使用 0。圓鈕維持零內距。
+- 依 [018](../design/MSD_DESIGN_INDEX.md#018-align) 比對相同字型的大小寫與下伸筆畫。SVG 的字體基線與瀏覽器文字框中心是兩種量測。驗收以畫面顯示及文字框相對底板位置交叉核對。避免在個別劇情或顏色分支重複補償。[舊圖庫缺件 · 1005.02 重測入口](../diagnostics/BUILD_INHERITANCE.md#v1005.02)
+
+## 1005.01 · 020 A01
+
+`screens/038-story-shell.css` 限定 Marion 底列文字、柔焦與結算分類。Skip 使用現有無框 HUD。全圖前景定位在 `compatibility/067-lab-story-background.css`，與 021 觀賞分開。[1005.01 規則與重測](../diagnostics/BUILD_INHERITANCE.md#v1005.01)
+
+## 1005 · 020、010 與 Marion
+
+[038](screens/038-story-shell.css) 管理進度與支線正文，[028](screens/028-tiny-information.css) 管理 Current Statistics，[045](components/045-popups.css) 管理 Logic 增益。[067](compatibility/067-lab-story-background.css) 以同一張靜態圖補邊，前景影片可獨立切換。[033](screens/033-compendium.css) 與 compendium 視圖共同處理 010 選中項動畫。
+
+## 1004-01 · 010 女巨人資訊
+
+[033](screens/033-compendium.css) 的 mc-top、mc-nav、mc-tab 和 mc-body 分別管理摘要、32px 導覽列、選中項與捲動內容。依 [A010-2](../design/MSD_AMENDMENTS.md#a010-2)，僅選中項展開名稱。場景使用 catalog_scene，結局使用 movie。
+
+## 1004 · Ally 靜態漸層
+
+[120](components/120-card-thumbnail.css) 提供 M-ALLY 漸層端點與可見小卡框。[033](screens/033-compendium.css) 處理 010 類別字樣和巢狀卡外框。[034](components/034-card-detail.css) 保留 013 的深色底、獲牌一次性進出與檢視淡入淡出，隔離原版 Ally 動態覆層。
+
+## 1003-01 · 1.1.0-1003.01
+
+[032](screens/032-settings.css) 管理 [005 托盤](../design/MSD_AMENDMENTS.md#a005-1) 與減少動態效果。標題使用 `data-ms-guide-control`，入口沿用原先的二次確認。實驗室圖標由 [地圖元件](../moonshine/moonshine.component.map.cjs) 依 profile 決定。
+
+## 1002-01 · 1.1.0-1003
+
+[201](components/201-buttons.css) 限定調整一般劇情與結局 Continue 的右距至約 4.366px。010 選版以 [scene-version](../moonshine/moonshine.component.actions.cjs) 共用現有場記板圖標。
+
+## 1001-01 · 1.1.0-1002
+
+[033](screens/033-compendium.css) 的 Gallery 和 Combat Detail 共用 [A010-1](../design/MSD_AMENDMENTS.md#a010-1)。[100](components/100-inspection.css) 限定回放標題字體與淨空。[038](screens/038-story-shell.css) 和 100 共用對話底列尺寸，[201](components/201-buttons.css) 僅對這兩種底列收進描邊。
+
+## 1000-01 · 1.1.0-1001
+
+[圖鑑](screens/033-compendium.css)限定預覽卡選取光、側欄與角色數值位置。[掃描區](screens/090-scan.css)填滿相框。[021](components/100-inspection.css)在瀏覽時保留整幅影像、隱藏長標題捲軸、同步結局返回與敘述。詳見[1001 規則與重測](../diagnostics/BUILD_INHERITANCE.md#v1001)。
+
+## 1000.01 · STG 0.3000
+
+[新版設計對照](../design/MSD_DESIGN_INDEX.md#vp3000) · [1000 規則與重測](../diagnostics/BUILD_INHERITANCE.md#v1000)。以下編號依設計圖查找，CSS 檔案沿用工程序號。
+
+|畫面|樣式入口|用途|
+|---|---|---|
+|001、003|[首頁](screens/014-main-menu.css)、[確認](screens/016-age-consent.css)|首次與回流首頁、原有同意頁|
+|005|[設定](screens/032-settings.css)|影片三檔與合併的開發者清單|
+|010|[圖鑑](screens/033-compendium.css)|名冊、人物分頁、疊牌、圖集、衍生卡與回放入口|
+|021|[檢視器](components/100-inspection.css)|單圖、相館、播放和結局返回控制|
+
+設計施工及交接先讀 [MSD 指南](../design/MSD_DESIGN_GUIDE.md)，核對目標版本及有效修正後再查下列實裝位置。
+
 ## Milestone 09 · STG Build 2001
 
 | SVG | 元件與入口 | 樣式來源 | 檢查重點 |
@@ -11,7 +151,7 @@
 | 015 | Minor Loading 的 .MOONSHINE-scene-arc | components/000-loading.css | fill-box、中心旋轉、20 FPS、其餘字形固定 |
 | 001／002、030 | view.main_menu、view.runtime、component.map、component.map_visuals、component.location | screens/014-main-menu.css、既有地圖圖示 | 返回焦點、Completed Level、跨區例外 |
 | 020、029、033 | view.story、view.actions、component.card_panel、view.card_panel、component.card_thumbnail | screens/080-actions.css、components/150-card-panel.css | 劇情展開、事件回看、選牌及 Finished 單卡居中 |
-| 031 Amendment 1、032 | view.combat、view.run_report | screens/130-combat.css、screens/190-run-report.css | 能量位置、Prelude 淡入淡出、兩組署名顏色 |
+| 031 Amendment 2、032 | view.combat、animation.card_hand、view.run_report | screens/130-combat.css、screens/190-run-report.css | 四位數能量右對齊、補牌、Prelude 淡入淡出、兩組署名顏色 |
 | 016 修訂 | view.saves、component.popups | screens/036-saves.css | LOAD／profile_save／EXPORT、可寫入條件、手動成功提示 |
 | 020／022 | view.story、component.popups | 既有 Popup 樣式 | 玩家 HP 與具名角色區分、同列回執去重、戰鬥抑制 |
 | 029 修訂 | view.actions 的 itemsFor | screens/080-actions.css | Meditated、Changed Alignment、面板標題分離 |
@@ -82,7 +222,7 @@ Settings 與遊戲內 Options 的滑桿共用 [204](components/204-slider.css)�
 | --- | --- | --- | --- |
 | Viewport／基礎 `COMPATIBILITY` | [010](tokens/010-viewport-typography.css)、[011](foundation/011-mobile-base.css)、[012](compatibility/012-native-typography.css)、[013](compatibility/013-viewport-shells.css)、[030](compatibility/030-existing-phone-profiles.css)、[200](compatibility/200-runtime-layout.css)；`.MOONSHINE-document-html`、`#MOONSHINE-root` | `view.workspace:viewport`、`view.game_chrome:updateMode`、`view.display`、`view.runtime` | scope、safe area、zoom 和既有 A35／landscape overrides；不是新模式適配。JS 動態寫 viewport／scale，不搬動宣告的 scope。 |
 | 純 UI primitives `ACTIVE` | [050](components/050-primitives.css)、[200 後置對應規則](compatibility/200-runtime-layout.css)；`[data-ms-pure="true"][data-ms-component="button/panel/card/pill/slider/number/symbol/scroll"]` | `component.catalog:create` | 元件可指定 `--ms-*`；button、panel、pill 等在目前仍同一連續片段，避免為分類改順序。無遊戲判定。 |
-| 共用 SVG 按鈕 `REDESIGNING` | [201](components/201-buttons.css)，位於 runtime-layout 的200之後；`[data-ms-button]`／`data-ms-button-size/shape/tone` | `component.catalog:button/create/projectedButton`；`component.actions:button`、`component.chrome:button`、`component.combat:button`、`component.card_panel:create`、`component.run_report:button` | 唯一樣本為 [Affinity SVG](<../design/MD3 svg Files/SYNODIC-Mobile-CSS-Element-Buttons.svg>)，以最新保存版為準。四尺寸、pill／round、solid／20% translucent／outline、Default／Hover／Pressed／Disabled 共用幾何與狀態規則。Regular／Large 為 intrinsic minimum，只有明確布局的 `--ms-button-layout-width` 能 Fill；Compact／XLarge 60／144px 固定、round 不讀 Fill。Noto Sans 字級8／10.667／13.333／16px。面板的 Regular 標籤依 [018](<../design/MD3 - Page Guides/018-Buttons Formatting.svg>) 對齊，配色由 `appearance: panel` 提供。十個 family 源色仍取未改的 `MOONSHINE_THEME.familyColors`；Scan、Upgrade、Report Save、danger／menu-primary／Mods status 保持既有語義色，必要的 ink／surface 明暗由共同規則推導。只加呈現 metadata，沒有新 listener、量測、命令、buffer／生命週期。手牌／卡面、ACTIONS／Mods 內部 accordion controls、tabs／segmented choices／Save row heads 保留專屬形狀。 |
+| 共用 SVG 按鈕 `REDESIGNING` | [201](components/201-buttons.css)，位於 runtime-layout 的200之後；`[data-ms-button]`／`data-ms-button-size/shape/tone` | `component.catalog:button/create/projectedButton`；`component.actions:button`、`component.chrome:button`、`component.combat:button`、`component.card_panel:create`、`component.run_report:button` | 現行樣本見 [M-BTN](../design/MSD_DESIGN_INDEX.md#m-btn) 及適用修正。四尺寸、pill／round、solid／20% translucent／outline、Default／Hover／Pressed／Disabled 共用幾何與狀態規則。Regular／Large 為 intrinsic minimum，只有明確布局的 `--ms-button-layout-width` 能 Fill；Compact／XLarge 60／144px 固定、round 不讀 Fill。Noto Sans 字級8／10.667／13.333／16px。面板的 Regular 標籤依 [018](../design/MSD_DESIGN_INDEX.md#018) 對齊，配色由 `appearance: panel` 提供。十個 family 源色仍取未改的 `MOONSHINE_THEME.familyColors`；Scan、Upgrade、Report Save、danger／menu-primary／Mods status 保持既有語義色，必要的 ink／surface 明暗由共同規則推導。只加呈現 metadata，沒有新 listener、量測、命令、buffer／生命週期。手牌／卡面、ACTIONS／Mods 內部 accordion controls、tabs／segmented choices／Save row heads 保留專屬形狀。 |
 | 字體／色票 `ACTIVE` | [010](tokens/010-viewport-typography.css)、[012](compatibility/012-native-typography.css)、[200](compatibility/200-runtime-layout.css) 與各元件內原有色彩宣告 | `component.fonts` 建立 `MOONSHINE-font-roles`；`component.theme` 提供 `familyColors` | logical roles、font-face 由 LUNAR 既有資源提供；ACTIONS／HUD／卡面有不同呈現變體，不能統一改色。完整十個 family 值見 tokens 索引。 |
 | 確認／Alert／Fullscreen `ACTIVE` | [015](components/015-confirm-fullscreen.css)、[200](compatibility/200-runtime-layout.css) · `stg-confirm-modal`、`stg-fs-prompt` | `view.dialogs:fullscreen/confirm` | Guide 014 的普通與危險版共用 256×160 外框、可捲動正文和 32px 底列。原版保有各回呼與全螢幕手勢。 |
 | Owned text/password prompt `ACTIVE` | [041](components/041-text-prompt.css) · `.MOONSHINE-text-prompt-*` | `component.text_prompt:open/retry` | 010 Passkey 使用紅色變體，017 Mods Search 使用 Lavender。共用焦點、Tab、Escape 和 viewport 適配。 |

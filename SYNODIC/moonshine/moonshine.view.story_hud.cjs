@@ -24,9 +24,86 @@
 
   function controls() {
     var row = element('div', 'launchers');
-    row.append(iconButton('Player Profile', 'profile_person', 'story-info'),
-      iconButton('In-Game Settings', 'profile_settings', 'story-menu'));
+    var replay = iconButton('Replay animation', 'story_replay', 'story-replay');
+    replay.removeAttribute('aria-haspopup');
+    replay.hidden = true;
+    var fit = iconButton('Fill screen', 'story_cover', 'story-fit');
+    var motion = iconButton('Automatic playback', 'story_auto', 'story-motion');
+    fit.removeAttribute('aria-haspopup');
+    motion.removeAttribute('aria-haspopup');
+    var skip = iconButton('Skip to choices', 'story_skip', 'story-skip');
+    skip.removeAttribute('aria-haspopup');
+    skip.hidden = true;
+    var scanner = iconButton('Scan', 'scanner', 'story-scan');
+    scanner.hidden = true;
+    row.append(replay, fit, motion, scanner, iconButton('Player Profile', 'profile_person', 'story-info'),
+      iconButton('In-Game Settings', 'profile_settings', 'story-menu'), skip);
     return row;
+  }
+
+  // One dissolve covers simultaneous changes to both optional controls.
+  // Retire the previous copy immediately on reversal and keep live keys.
+  function changeLayout(row, changes) {
+    var changed = changes.some(function (item) { return item[0].hidden === item[1]; });
+    if (!changed) return;
+    if (row._layoutFade) row._layoutFade();
+    var animate = row.isConnected && !row.hidden && row.parentElement.hasAttribute('data-ms-story-guide') &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var old = animate && row.cloneNode(true);
+    changes.forEach(function (item) { item[0].hidden = !item[1]; });
+    var count = row.querySelectorAll('button:not([hidden])').length;
+    row.dataset.hudCount = count;
+    if (!animate) return;
+    old.inert = true;
+    old.setAttribute('aria-hidden','true');
+    old.querySelectorAll('button').forEach(function (button) { button.removeAttribute('data-ms-chrome-control'); });
+    row.after(old);
+    var exit = MOONSHINE_ANIMATION.fade([old],1,0,200);
+    var enter = MOONSHINE_ANIMATION.fade([row],0,1,200);
+    function finish(){
+      if (row._layoutFade !== finish) return;
+      row._layoutFade = null;
+      old.remove();exit.cancel();enter.cancel();
+    }
+    row._layoutFade = finish;
+    enter.finished.then(finish,finish);
+  }
+
+  function syncMedia(row, visibility) {
+    if (!row || row.hidden) return;
+    var state = api.media.storyDisplay();
+    var replay = row.querySelector('[data-ms-chrome-control="story-replay"]');
+    // 031 borrows just the fit/motion pair. C-207 allows a combat override
+    // even when there is no movie on the current turn.
+    if (replay) {
+      replay._replayKey = state.replayKey;
+      changeLayout(row, [[replay, !!state.replayKey]].concat(visibility || []));
+    }
+    function update(control, value, label) {
+      var button = row.querySelector('[data-ms-chrome-control="story-' + control + '"]');
+      if (button.dataset.mode === value) return;
+      button.dataset.mode = value;
+      button.setAttribute('aria-label', label);
+      button.replaceChildren(MOONSHINE_SYMBOLS.outlined('story_' + value));
+    }
+    update('fit', state.fit, state.fit === 'cover' ? 'Fill screen. Show full image' : 'Full image. Fill screen');
+    update('motion', state.motion, {
+      auto: 'Automatic playback. Always play animation', on: 'Always play animation. Use still image',
+      off: 'Still image. Use automatic playback'
+    }[state.motion]);
+    var button = row.querySelector('[data-ms-chrome-control="story-motion"]');
+    button.setAttribute('aria-disabled', String(button.disabled || !!replay && !state.animated));
+  }
+
+  function updateControls(row, loading, marion, skipAvailable) {
+    row.querySelectorAll('button').forEach(function(button){button.disabled=loading;});
+    var menu = row.querySelector('[data-ms-chrome-control="story-menu"]');
+    row.querySelector('[data-ms-chrome-control="story-info"]').setAttribute('aria-label', marion ? 'Current Statistics' : 'Player Profile');
+    var scanner = row.querySelector('[data-ms-chrome-control="story-scan"]');
+    var visible = !marion && ['rectum','vagina'].includes(api.scan.source());
+    var skip = row.querySelector('[data-ms-chrome-control="story-skip"]');
+    skip.disabled = loading || !skipAvailable;
+    syncMedia(row, [[menu, !marion], [scanner, visible], [skip, !!marion]]);
   }
 
   function enemyButton() {
@@ -46,6 +123,7 @@
   function close(layer, returnFocus) {
     if (panels[panels.length - 1] !== layer) return;
     panels.pop();
+    api.logger.scope('MOONSHINE.profile').info('PROFILE_CLOSE',{kind:layer.scrim.dataset.profileWindow});
     layer.animation.cancel();
     layer.scrim.remove();
     if (layer.parent) layer.parent.inert = false;
@@ -96,6 +174,7 @@
     panels.push(layer);
     var root = MOONSHINE_RUNTIME.root();
     root.insertBefore(scrim, root.querySelector('#MOONSHINE-scene'));
+    api.logger.scope('MOONSHINE.profile').info('PROFILE_OPEN',{kind:kind,depth:panels.length});
     scrim.addEventListener('click', function (event) { if (event.target === scrim) close(layer); });
     scrim.addEventListener('keydown', function (event) {
       if (api.cards.previewOpen()) return;
@@ -171,26 +250,9 @@
     var icon = MOONSHINE_SYMBOLS.outlined('manufacturing');
     layer.header.append(icon);
     var grid = element('div', 'cards');
-    var symbols = MOONSHINE_WORKSPACE.window.STG_MOBILE_UPGRADES;
     api.location.storyUpgrades().forEach(function (upgrade) {
-      var card = element('button', 'upgrade');
-      card.type = 'button';
-      card.classList.add('MOONSHINE-card-thumbnail');
-      card.style.setProperty('--ms-card-color', '#d9bb26');
-      var rail = element('span', 'upgrade-rail');
-      rail.classList.add('MOONSHINE-card-thumbnail-rail');
-      var badge = element('span', 'upgrade-badge');
-      badge.classList.add('MOONSHINE-card-thumbnail-cost');
-      badge.append(MOONSHINE_SYMBOLS.outlined('build_circle'));
-      var box = element('span', 'upgrade-title');
-      box.classList.add('MOONSHINE-card-thumbnail-title-box');
-      var title = element('span', 'upgrade-name', upgrade.title);
-      title.classList.add('MOONSHINE-card-thumbnail-title');
-      title.dataset.long = String(upgrade.title.length > 45);
-      box.append(title);rail.append(badge, box);
-      var art = symbols.cardSymbol(upgrade.id);
-      art.classList.add('MOONSHINE-card-thumbnail-upgrade-art');
-      card.append(art, rail);
+      var card = MOONSHINE_CARD_THUMBNAIL.upgrade(upgrade);
+      card.classList.add('MOONSHINE-story-profile-upgrade');
       card.addEventListener('click', function () {
         api.cards.inspect({ name: upgrade.title, type: 'power', typeLabel: 'Upgrade', subtype: '', cost: null, desc: upgrade.description });
       });
@@ -202,6 +264,15 @@
 
   function player(model, opener) {
     var layer = open('Player Profile', 'player', opener);
+    var power = api.chrome.presentation().power;
+    if (Number.isFinite(power)) {
+      var charge = element('span', 'power');
+      charge.translate = false;
+      charge.dataset.low = String(power <= 20);
+      charge.setAttribute('aria-label', 'Power ' + power.toFixed(1) + '%');
+      charge.append(MOONSHINE_SYMBOLS.outlined('popup_power'), power.toFixed(1) + '%');
+      layer.header.append(charge);
+    }
     var stats = element('div', 'stats');
     var data = stat('Data', 'save_data', model.data);
     var grace = stat('Grace', 'profile_grace', model.grace);
@@ -216,8 +287,14 @@
     [['Butt', 'save_feet', 'butt'], ['Mouth', 'save_mouth', 'mouth'], ['Pussy', 'save_blossom', 'pussy'], ['Feet', 'save_butt', 'feet']]
       .forEach(function (item) { fetishes.append(stat(item[0], item[1], model.fetishes[item[2]], null, true)); });
     layer.body.append(identity(model), stats, element('h3', 'section-title', 'Fetishes'), fetishes);
-    var button = action('Installed Upgrades', 'translucent', function () { upgrades(button); });
-    layer.footer.prepend(button);
+    var button = action('Upgrades', 'translucent', function () { upgrades(button); });
+    var tutorial = iconButton('SYNODIC Tutorials', 'profile_tutorial');
+    tutorial.dataset.profileTutorial = '';
+    tutorial.firstElementChild.setAttribute('viewBox', '0 -1 1 1');
+    tutorial.addEventListener('click', function () {
+      if (available(tutorial) && panels[panels.length - 1] === layer) MOONSHINE_TUTORIAL.open(tutorial);
+    });
+    layer.footer.prepend(button, tutorial);
   }
 
   function enemy(model, opener) {
@@ -234,10 +311,42 @@
     layer.body.append(identity(model), stats);
   }
 
+  function statistics(model, opener) {
+    var layer = open('Current Statistics', 'marion', opener);
+    var values = element('div', 'stats');
+    ['Grace','Logic','Chaos'].forEach(function(label) {
+      var key = label.toLowerCase();
+      var pill = stat(label, 'profile_' + key, model[key]);
+      pill.dataset.tone = key;
+      values.append(pill);
+    });
+    layer.body.append(values);
+    var exit = action('Exit to Home', 'translucent', function() {
+      close(layer, false);
+      api.chrome.exitMarion();
+    });
+    exit.dataset.msButtonTone = 'danger';
+    layer.footer.prepend(exit);
+  }
+
   function activate(intent, opener) {
     if (opener.disabled || !opener.closest('[data-ms-story-guide]')) return;
+    if (intent === 'story-replay') {
+      if (!opener.hidden && opener._replayKey) api.media.restartStory(opener._replayKey);
+      return;
+    }
+    if (intent === 'story-skip') { api.chrome.skipMarion();return; }
     if (intent === 'story-menu') { openOptions(opener);return; }
-    if (intent === 'story-info') { openPlayer(opener);return; }
+    if (intent === 'story-fit' || intent === 'story-motion') {
+      if (opener.getAttribute('aria-disabled') !== 'true') api.media.cycleStory(intent.slice(6));
+      return;
+    }
+    if (intent === 'story-info') {
+      var current = api.chrome.story();
+      if (current.marion) statistics(current.marion, opener);
+      else openPlayer(opener);
+      return;
+    }
     var model = api.location.storyProfile('enemy');
     if (model) enemy(model, opener);
   }
@@ -262,6 +371,6 @@
   }
   window.addEventListener('LUNAR-navigation', function (event) { if (event.detail && event.detail.type === ':passageinit') clear(); });
   window.addEventListener('stg-display-config-change', function () { if (api.mode() !== 'mobile') clear(); });
-  window.MOONSHINE_STORY_HUD = Object.freeze({ controls: controls, enemyButton: enemyButton, iconButton: iconButton,
+  window.MOONSHINE_STORY_HUD = Object.freeze({ controls: controls, updateControls: updateControls, syncMedia: syncMedia, enemyButton: enemyButton, iconButton: iconButton,
     activate: activate, openPlayer: openPlayer, openOptions: openOptions });
 })();

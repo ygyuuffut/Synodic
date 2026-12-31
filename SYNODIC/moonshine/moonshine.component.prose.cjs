@@ -3,6 +3,9 @@
  function prepare(root){
   var id=root.getAttribute('data-lunar-story-id');if(!id||root._moonshineProseId===id)return;
   root._moonshineProseId=id;root.setAttribute('translate','yes');
+  group(root);
+ }
+ function group(root){
   root.querySelectorAll('[data-moonshine-paragraph]').forEach(function(p){if(p.dataset.moonshineParagraphWrapper){p.replaceWith(...p.childNodes);}else p.removeAttribute('data-moonshine-paragraph');});
   var index=0;
   function split(parent){
@@ -21,5 +24,5 @@
   }
   split(root);
  }
- window.MOONSHINE_PROSE_COMPONENT={prepare:prepare};
+ window.MOONSHINE_PROSE_COMPONENT={prepare:prepare,group:group};
 })();

@@ -60,6 +60,7 @@ components/068-story-capsules.css
 
 [moonshine/moonshine.view.lab_notice.css]
 components/070-lab-notice.css
+screens/150-neura.css
 
 [moonshine/moonshine.view.actions.css]
 screens/080-actions.css
@@ -84,6 +85,7 @@ screens/140-result.css
 
 [moonshine/moonshine.component.card_panel.css]
 components/150-card-panel.css
+screens/151-choice.css
 
 [moonshine/moonshine.component.map.css]
 screens/160-map.css
@@ -101,6 +103,11 @@ screens/190-run-report.css
 compatibility/200-runtime-layout.css
 components/201-buttons.css
 components/202-dropdown.css
+screens/032-clip-marker.css
+components/205-menu-info.css
+screens/014-tutorial-notice.css
+screens/003-synodic-credits.css
+screens/043-tutorial.css
 components/203-scrollbar.css
 components/204-slider.css
 

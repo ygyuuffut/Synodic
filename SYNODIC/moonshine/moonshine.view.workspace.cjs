@@ -130,7 +130,7 @@
     // Instant sensory text has no typewriter/layout lifecycle to rebuild.
     // Its owned fragment is already patched above; don't run every legacy
     // template hook (which writes zoom and invalidates the whole viewport).
-    var sensoryOnly=fragments.length&&fragments.every(function(fragment){return fragment.tree.attrs&&fragment.tree.attrs['data-ms-id']==='body-sense-host';});
+    var sensoryOnly=fragments.length&&fragments.every(function(fragment){return fragment.tree.attrs&&['body-sense-host','enc-sense-text'].includes(fragment.tree.attrs['data-ms-id']);});
     if(!sensoryOnly&&(change.domains||[]).some(function(d){return d==='story'||d==='dialogue';}))body.dispatchEvent(new Event('MOONSHINE-data-change'));
   }
   function fragments(targets){var value=(targets||[]).map(function(t){var el=sourceKeys.get(t.key),node=el&&el.isConnected?snapshot(el):null;return node?{source:t,node:node}:null;}).filter(Boolean);collect();return value;}

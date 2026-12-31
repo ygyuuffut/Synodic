@@ -3,65 +3,159 @@
  function el(tag,cls){var node=document.createElement(tag);node.className='MOONSHINE-map-'+cls;return node;}
  function text(node,value){if(node._source===value)return;node._source=value;node.textContent=value;}
  function create(){var root=el('div','canvas'),edges=V.svg('svg',{'aria-hidden':'true',translate:'no'});root.setAttribute('data-MOONSHINE-owned','');root.setAttribute('data-ms-css-layout','');root.setAttribute('translate','yes');edges.classList.add('MOONSHINE-map-edges');root.append(edges);return {root:root,edges:edges,nodes:new Map(),lines:new Map(),topology:null};}
- function node(data){var button=el('button','node'),label=el('span','label'),marker=el('span','marker');button.type='button';button.dataset.mapNode=data.id;button.dataset.visualKey=data.visualKey;button.dataset.direction=data.direction||'';button.setAttribute('aria-label',data.label||data.name);marker.setAttribute('aria-hidden','true');marker.hidden=true;button.append(V.preview(data.visualKey,data.direction),label,marker);text(label,data.label);label.hidden=!data.label;return {button:button,label:label,marker:marker,state:''};}
+ function node(data){var button=el('button','node'),label=el('span','label'),marker=el('span','marker');button.type='button';button.dataset.mapNode=data.id;button.dataset.visualKey=data.visualKey;button.dataset.direction=data.direction||'';button.setAttribute('aria-label',data.label||data.name);marker.setAttribute('aria-hidden','true');marker.hidden=true;button.append(V.preview(data.visualKey,data.direction,data.portrait),label,marker);text(label,data.label);label.hidden=!data.label;return {button:button,label:label,marker:marker,portrait:data.portrait,state:''};}
  function coordinates(x,y){return x.toFixed(2)+':'+y.toFixed(2);}
- function structure(model,data){if(model.topology===data.topology)return;model.topology=data.topology;var nodes=data.topology.nodes,active=new Set(),minX=Math.min.apply(null,nodes.map(function(n){return n.x;}))-110,minY=Math.min.apply(null,nodes.map(function(n){return n.y;}))-110,maxX=Math.max.apply(null,nodes.map(function(n){return n.x;}))+110,maxY=Math.max.apply(null,nodes.map(function(n){return n.y;}))+150,w=Math.max(1,maxX-minX),h=Math.max(1,maxY-minY);
-  model.root.dataset.mapProfile=data.profile;model.crop={w:w,h:h,minX:minX};model.root.style.aspectRatio=w+' / '+h;model.edges.setAttribute('viewBox',[minX,minY,w,h].join(' '));model.edges.setAttribute('preserveAspectRatio','none');
-  var positions=new Map();
-  nodes.forEach(function(n){active.add(n.id);positions.set(coordinates(n.x,n.y),n.id);var own=model.nodes.get(n.id);if(!own){own=node(n);model.nodes.set(n.id,own);model.root.append(own.button);}else if(own.button.dataset.visualKey!==n.visualKey||own.button.dataset.direction!==(n.direction||'')){own.button.firstChild.replaceWith(V.preview(n.visualKey,n.direction));own.button.dataset.visualKey=n.visualKey;own.button.dataset.direction=n.direction||'';own.state='';}
-   text(own.label,n.label);own.label.hidden=!n.label;var name=n.label||n.name;if(own.name!==name){own.name=name;own.button.setAttribute('aria-label',name);}own.button.style.left=((n.x-minX)/w*100)+'%';own.button.style.top=((n.y-minY)/h*100)+'%';});
-  model.nodes.forEach(function(own,key){if(!active.has(key)){own.button.remove();model.nodes.delete(key);}});
-  active.clear();data.topology.edges.forEach(function(e){active.add(e.id);var line=model.lines.get(e.id);if(!line){line=V.svg('line',{'vector-effect':'non-scaling-stroke'});model.lines.set(e.id,line);model.edges.append(line);}['x1','x2','y1','y2'].forEach(function(k){line.setAttribute(k,e[k]);});line.setAttribute('stroke-dasharray',e.dash);line._mapEnds=[positions.get(coordinates(e.x1,e.y1)),positions.get(coordinates(e.x2,e.y2))];});model.lines.forEach(function(line,key){if(!active.has(key)){line.remove();model.lines.delete(key);}});
- }
- // Unlabelled stomach maps. Preserve every route, column and row, but
- // increase clearance only between rows whose actual hit boxes would meet.
- function stomachHeight(model,data,rect,box,scale){
-  var crop=model.crop,points=data.topology.nodes.slice().sort(function(a,b){return a.y-b.y;});
-  var rows=new Map(),first=points[0].y,gutter=box.height/2+3,step=rect.width/crop.w;
-  // Diagonals get the same four-pixel clearance as vertical neighbours.
-  // Keep the compact portrait spacing on larger screens to avoid a jump
-  // between adjacent phone widths while the browser relays a resize.
-  var hitStep=Math.min(rect.width,320)/crop.w;
-  var lastY=first,last=gutter;
-  points.forEach(function(n,i){
-   var y=Math.max(gutter+(n.y-first)*step,last+Math.min((n.y-lastY)*step,box.height/2));
-   for(var j=0;j<i;j++){
-    var above=points[j];
-    if(above.y<n.y&&Math.abs(n.x-above.x)*hitStep<box.width+4)y=Math.max(y,rows.get(above.y)+box.height+4);
+ function structure(model,data){
+  if(model.topology===data.topology)return;
+  model.topology=data.topology;
+  model.root.dataset.mapProfile=data.profile;
+  model.edges.setAttribute('preserveAspectRatio','none');
+  var positions=new Map(),active=new Set();
+  data.topology.nodes.forEach(function(n){
+   active.add(n.id);
+   positions.set(coordinates(n.x,n.y),n.id);
+   var own=model.nodes.get(n.id);
+   if(!own){
+    own=node(n);model.nodes.set(n.id,own);model.root.append(own.button);
+   }else if(own.portrait!==n.portrait||own.button.dataset.visualKey!==n.visualKey||own.button.dataset.direction!==(n.direction||'')){
+    own.button.firstChild.replaceWith(V.preview(n.visualKey,n.direction,n.portrait));
+    own.portrait=n.portrait;
+    own.button.dataset.visualKey=n.visualKey;
+    own.button.dataset.direction=n.direction||'';
+    own.state='';
    }
-   rows.set(n.y,y);
-   lastY=n.y;
-   last=y;
+   text(own.label,n.label);own.label.hidden=!n.label;
+   var name=n.label||n.name;
+   if(own.name!==name){own.name=name;own.button.setAttribute('aria-label',name);}
   });
-  var height=last+gutter;
-  model.edges.setAttribute('viewBox',[crop.minX,0,crop.w,height].join(' '));
-  points.forEach(function(n){model.nodes.get(n.id).button.style.top=(100*rows.get(n.y)/height)+'%';});
-  data.topology.edges.forEach(function(edge){
-   var line=model.lines.get(edge.id);
-   line.setAttribute('y1',rows.get(edge.y1));
-   line.setAttribute('y2',rows.get(edge.y2));
+  model.nodes.forEach(function(own,key){if(!active.has(key)){own.button.remove();model.nodes.delete(key);}});
+  active.clear();
+  data.topology.edges.forEach(function(e){
+   var ends=[positions.get(coordinates(e.x1,e.y1)),positions.get(coordinates(e.x2,e.y2))];
+   // Lab also draws fading stubs towards the desktop screen boundary.
+   // Only lines between actual locations are connections in 039.
+   if(data.profile==='lab'&&ends.includes(undefined))return;
+   active.add(e.id);
+   var line=model.lines.get(e.id);
+   if(!line){line=V.svg('line',{'vector-effect':'non-scaling-stroke'});model.lines.set(e.id,line);model.edges.append(line);}
+   line._mapEnds=ends;
   });
-  return height/scale;
+  model.lines.forEach(function(line,key){if(!active.has(key)){line.remove();model.lines.delete(key);}});
  }
- function geometry(model,data){if(!model.crop||!model.nodes.size||!model.root.clientWidth)return;var button=model.nodes.values().next().value.button,box=button.getBoundingClientRect(),rect=model.root.getBoundingClientRect(),scale=rect.width/model.root.clientWidth||1;
-  if(data.profile.indexOf('stomach.')===0){
-   model.root.style.height=Math.ceil(stomachHeight(model,data,rect,box,scale))+'px';
-   model.root.style.aspectRatio='auto';
-   return;
+
+ // Centres from the two 360 x 800 artboards. Preserve STG's graph, including
+ // its optional locations. Short phones compress the gaps, never the buttons.
+ var lab={vent:[180,224],arc:[180,400],merlin:[41,400],neura:[315,400],recharge:[180,512],explore:[180,606]};
+ var annex={back:[180,319],comp:[73,383],holiday:[286,383],gilly:[180,463]};
+ function geometry(model,data){
+  if(!model.nodes.size||!model.root.clientWidth)return;
+  if(data.profile!=='lab')return MOONSHINE_MAP_LAYOUT.geometry(model,data);
+  var width=model.root.getBoundingClientRect().width,scale=width/model.root.clientWidth;
+  if(!scale)return;
+  var body=model.root.closest('[data-ms-class~="mapscreen-body"]');
+  if(!body)return;
+  var band=parseFloat(getComputedStyle(body).minHeight)*scale;
+  if(!Number.isFinite(band))return;
+  var home=data.identity==='lab:annex'?annex:lab;
+  var sx=Math.min(1.2,(width-43)/278),sy=Math.max(.68,Math.min(1.13,(band+64)/800));
+  var points=new Map();
+  data.topology.nodes.forEach(function(n){
+   var anchor=home[n.id];if(!anchor)return;
+   var x=width/2+(anchor[0]-180)*sx;
+   points.set(n.id,[x,(anchor[1]-400)*sy]);
+   // Only the outermost labels need to move inwards on narrow screens.
+   var centerCap=Math.min(112,width*.37),cap=centerCap,shift=0;
+   if(x!==width/2){
+    // Cap the side lanes before measuring line breaks. A long translation
+    // may wrap below its own icon but cannot extend into the centre column.
+    var outer=Math.min(x,width-x),space=width/2-centerCap/2-5;
+    cap=Math.min(cap,2*(outer+19),space);
+    var middle=Math.max(cap/2,Math.min(outer,space-cap/2));
+    shift=(middle-outer)*(x<width/2?1:-1);
+   }
+   var label=model.nodes.get(n.id).label;
+   label.style.maxWidth=cap/scale+'px';
+   label.style.marginLeft=shift/scale+'px';
+  });
+  function labelHeight(key){
+   var own=model.nodes.get(key);return own?own.label.getBoundingClientRect().height:0;
   }
-  var points=data.topology.nodes.slice().sort(function(a,b){return a.x-b.x;}),minimum=180,xLimit=(box.width+4)/scale/model.root.clientWidth*model.crop.w;
-  // Cold geometry only: neighboring horizontal bands determine vertical touch
-  // clearance. Unrelated columns need not become separate stretched rows.
-  for(var i=0;i<points.length;i++)for(var j=i+1;j<points.length&&points[j].x-points[i].x<xLimit;j++){var gap=Math.abs(points[j].y-points[i].y)/model.crop.h;if(gap)minimum=Math.max(minimum,(box.height+8)/scale/gap);}
-  // Keep the old center points and pack the vertical projection without shrinking hit targets.
-  var height=Math.ceil(Math.max(minimum,model.root.clientWidth*model.crop.h/model.crop.w));if(model.height!==height){model.height=height;model.root.style.height=height+'px';}model.root.style.aspectRatio='auto';}
+  // Keep vertical labels clear of the next target even with larger type.
+  // Longer translations can extend the existing scroll host.
+  var height=Math.min(band-48,(home===lab?576:328)*sy);
+  var above,below;
+  if(home===lab){
+   var charge=Math.max(112*sy,64+labelHeight('arc'));
+   var explore=charge+Math.max(94*sy,52+labelHeight('recharge'));
+   if(points.has('recharge'))points.get('recharge')[1]=charge;
+   if(points.has('explore'))points.get('explore')[1]=explore;
+   above=176*sy+28+labelHeight('vent');
+   below=Math.max(explore+28+labelHeight('explore'),28+Math.max(labelHeight('merlin'),labelHeight('neura')));
+  }else{
+   above=81*sy+28+labelHeight('back');
+   below=Math.max(63*sy+40+labelHeight('gilly'),12+Math.max(labelHeight('comp'),labelHeight('holiday')));
+  }
+  height=Math.max(height,above+below);
+  // The native scroller reserves 64px for the HUD plus 8px extra bottom padding.
+  var middle=Math.max(above,Math.min(height/2+36,height-below));
+  model.root.style.height=Math.round(height/scale)+'px';
+  model.edges.setAttribute('viewBox',[0,0,width,height].join(' '));
+  points.forEach(function(pt,key){
+   pt[1]+=middle;
+   var button=model.nodes.get(key).button;
+   button.style.left=(100*pt[0]/width)+'%';
+   button.style.top=(100*pt[1]/height)+'%';
+  });
+  model.lines.forEach(function(line){
+   line._mapEnds.forEach(function(id,i){
+    var pt=points.get(id);if(!pt)return;
+    line.setAttribute('x'+(i+1),pt[0]);line.setAttribute('y'+(i+1),pt[1]);
+   });
+  });
+ }
 
  // A location marker is presentation only. Travel points keep their
  // direction, and only native cleared flags can complete connecting edges.
- function completedLevel(node,key){
+ function completedLevel(node,key,profile){
+  if(profile==='lab')return false; // The hub keeps every location icon, including the current one.
   return (node.current||node.cleared)&&!key.startsWith('nav.')&&key!=='logic.pylorus';
  }
- function state(model,data){data.state.nodes.forEach(function(n){var own=model.nodes.get(n.id);if(!own)return;var key=[n.current,n.available,n.cleared].join(':');if(own.state!==key){own.state=key;own.button.dataset.current=String(n.current);own.button.dataset.available=String(n.available);own.button.dataset.cleared=String(n.cleared);own.button.setAttribute('aria-disabled',String(!n.available));own.button.tabIndex=n.available?0:-1;own.marker.hidden=!n.current;if(n.current)own.button.setAttribute('aria-current','location');else own.button.removeAttribute('aria-current');V.complete(own.button.firstChild,completedLevel(n,own.button.dataset.visualKey),own.button.dataset.direction);}
-  });data.state.edges.forEach(function(e){var line=model.lines.get(e.id);if(!line)return;var complete=line._mapEnds.every(function(id){var node=model.nodes.get(id);return node&&node.button.dataset.cleared==='true';});var paint=complete?'completed':e.emphasized?'active':'default';if(line.dataset.mapEdge!==paint)line.dataset.mapEdge=paint;if(line.dataset.emphasized!==String(e.emphasized))line.dataset.emphasized=String(e.emphasized);});}
+ function state(model,data){
+  var states=new Map(),destination=data.state.destination;
+  data.state.nodes.forEach(function(n){
+   states.set(n.id,n);
+   var own=model.nodes.get(n.id);if(!own)return;
+   var key=[data.profile,n.current,n.available,n.cleared,n.news,n.muted,n.locked,destination].join(':');
+   if(own.state===key)return;
+   own.state=key;
+   var button=own.button;
+   button.dataset.news=String(n.news);
+   button.dataset.muted=String(n.muted);
+   button.dataset.current=String(n.current);
+   button.toggleAttribute('data-destination',n.id===destination);
+   button.dataset.available=String(n.available&&(!destination||n.id===destination));
+   button.dataset.cleared=String(n.cleared);
+   button.setAttribute('aria-disabled',String(!n.available||!!destination));
+   button.tabIndex=n.available&&!destination?0:-1;
+   own.marker.hidden=!n.current;
+   if(n.current)button.setAttribute('aria-current','location');else button.removeAttribute('aria-current');
+   if(n.locked&&!own.lock){own.lock=V.lock();button.append(own.lock);}
+   if(!n.locked&&own.lock){own.lock.remove();own.lock=null;}
+   V.complete(button.firstChild,completedLevel(n,button.dataset.visualKey,data.profile),button.dataset.direction);
+  });
+  data.state.edges.forEach(function(e){
+   var line=model.lines.get(e.id);if(!line)return;
+   var a=states.get(line._mapEnds[0]),b=states.get(line._mapEnds[1]);
+   var paint='default';
+   if(data.profile==='lab')paint='free';
+   else if(a&&b){
+    if(a.cleared&&b.cleared)paint='completed';
+    else if((a.current&&b.available&&(!destination||destination===b.id))||
+            (b.current&&a.available&&(!destination||destination===a.id)))paint='active';
+   }
+   if(line.dataset.mapEdge!==paint)line.dataset.mapEdge=paint;
+   if(line.dataset.emphasized!==String(e.emphasized))line.dataset.emphasized=String(e.emphasized);
+  });
+ }
  window.MOONSHINE_MAP_COMPONENTS=Object.freeze({create:create,structure:structure,state:state,geometry:geometry});
 })();

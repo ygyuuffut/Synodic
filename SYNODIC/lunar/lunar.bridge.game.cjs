@@ -26,7 +26,17 @@ L.bridge.game={
 return B.game.read('current');},install:function(){
     ['stgStartNewGame','stgDeserializeRun'].forEach(function(name){
       var original=window[name];if(typeof original!=='function' || original._lunarBuffer)return;
-      var wrapped=function(){if(name==='stgStartNewGame')B.setScope(name+':'+Date.now()+':'+(++scopeSequence));var result=original.apply(this,arguments);if(name==='stgDeserializeRun' && result!==false)B.setScope(name+':'+Date.now()+':'+(++scopeSequence));return result;};
+      var wrapped=function(){
+        var load=name==='stgDeserializeRun';
+        if(!load)B.setScope(name+':'+Date.now()+':'+(++scopeSequence));
+        var result;
+        try{result=original.apply(this,arguments);}
+        catch(error){log.error('RUN_COMMAND_FAILED',error,{command:name});throw error;}
+        if(load && result!==false)B.setScope(name+':'+Date.now()+':'+(++scopeSequence));
+        if(result===false)log.warn('RUN_COMMAND_REJECTED',{command:name});
+        else log.info(load?'RUN_DESERIALIZED':'NEW_RUN_STARTED',{scope:B.getScope()});
+        return result;
+      };
       Object.assign(wrapped,original);wrapped._lunarBuffer=true;window[name]=wrapped;
     });
     // These native tests assume an existing run/fight and otherwise throw

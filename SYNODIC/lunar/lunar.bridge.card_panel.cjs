@@ -16,8 +16,8 @@
   if(STG_DISPLAY_CONFIG.detectMode()==='mobile')L.bridge.native.suppress(root);
   life={id:'card-panel-'+(++sequence),root:root,cards:cards.slice(),kind:kind,
    title:kind==='deck'?'View Deck':shift?'Reverse Alignment':opts.title||'Choose a Card',
-   alignment:shift,encounter:encounter,review:shift&&!!(encounter||current&&current.querySelector('#stg-rest-root')),
-   sources:opts.sources,cancel:kind==='deck'||!!opts.cancellable,scope:L.buffer.getScope(),game:window._STG,passage:current,consumed:false};
+   cleanse:kind==='cleanse'?cleanseStep(opts):null,alignment:shift,encounter:encounter,review:shift&&!!(encounter||current&&current.querySelector('#stg-rest-root')),
+   choiceKind:opts.choice||null,gift:opts.gift,sources:opts.sources,cancel:kind==='deck'||!!opts.cancellable,scope:L.buffer.getScope(),game:window._STG,passage:current,consumed:false};
   log.info('CARD_PANEL_OPEN',{id:life.id,kind:kind,count:cards.length});L.bridge.port.emit(['cards.panel']);
  }
  // 033. Bind only live choices emitted by the game, including its decline action.
@@ -36,14 +36,59 @@
   if(decline){sources.push(decline);cards.push({name:'NONE',decline:true});}
   publish(root,cards,'reward',{title:'Select Card to Gain',sources:sources});
  }
- // Only replace the synchronous gain presentation owned by the current picker.
+ // The 033 NONE receipt belongs to the picker. Real awards now use 035.
  // Continue owns the original completion exactly once, scoped to this passage.
  function receiveReward(card,resume){
   var c=receiving;if(!c||!card||life!==c||c.root.isConnected)return false;
   life=Object.assign({},c,{id:'card-panel-'+(++sequence),kind:'rewardDone',cards:[card],sources:null,resume:resume,consumed:false});
   return true;
  }
+ // 034 presents a single selection. STG still purges each card through its
+ // own picker callback and waits for its removal receipt before requesting more.
+ var cleansePlan=null;
+ function cleanseStep(opts){
+  if(!opts||opts.title!=='Cache Cleanser')return null;
+  var step=/\((\d+) of (\d+)\)/.exec(opts.subtitle||'');
+  return step?{index:Number(step[1]),total:Number(step[2])}:null;
+ }
+ function advanceCleanse(step,cards,onPick){
+  var plan=cleansePlan;
+  cleansePlan=null;
+  if(!plan||plan.next!==step.index||plan.total!==step.total||plan.game!==window._STG||
+     plan.scope!==L.buffer.getScope()||plan.passage!==passage()||typeof onPick!=='function')return false;
+  var target=plan.cards.shift();
+  if(!cards.includes(target)||target.cursed)return false;
+  plan.next++;
+  if(plan.cards.length)cleansePlan=plan;
+  onPick(target);
+  return true;
+ }
+ // 038. Both vent routes request their second pick synchronously inside
+ // the first callback. Never keep a second pick armed beyond that call.
+ var grilleOwner=null;
+ function grilleStep(opts){
+  var match=opts&&opts.cancellable&&/^Break the Grille \(([12]) \/ 2\)$/.exec(opts.title);
+  return match&&window.STG_VENT&&STG_VENT.breakCards===2&&typeof window.stgVentBreakable==='function'?Number(match[1]):0;
+ }
+ function eligiblePair(cards){
+  if(!cards||cards.length!==2||!cards[0]||!cards[1]||!cards[0].id||!cards[1].id||cards[0].id===cards[1].id)return false;
+  var pool=window.stgVentBreakable();
+  return pool.includes(cards[0])&&pool.includes(cards[1]);
+ }
+ function runGrille(c,selected,pick){
+  var pair=c.pair;c.pair=null;
+  if(c!==life||c.game!==window._STG||c.scope!==L.buffer.getScope()||c.passage!==passage()){
+   log.warn('GRILLE_REJECTED',{id:c.id,reason:'expired'});return;
+  }
+  if(!pair||pair[0]!==selected||!eligiblePair(pair)){
+   log.warn('GRILLE_REJECTED',{id:c.id,reason:'pool'});return pick(null);
+  }
+  var previous=grilleOwner;
+  grilleOwner={panel:c,target:pair[1]};
+  try{return pick(selected);}finally{grilleOwner=previous;}
+ }
  function install(){
+  L.bridge.choice.install(publish);
   ['stgShowCardPicker','stgOpenDeckEvent','stgShowRewardPicker'].forEach(function(name){
    var original=window[name];if(typeof original!=='function'||original._lunarCardPanel)return;
    var wrapped=function(){
@@ -58,10 +103,54 @@
      });
      rewards(keys);return rewardResult;
     }
+    var options=arguments[1],pick=arguments[2];
+    var step=name==='stgShowCardPicker'&&cleanseStep(options);
+    if(step&&advanceCleanse(step,arguments[0],arguments[2]))return;
+    var vent=name==='stgShowCardPicker'&&grilleStep(options);
+    if(vent===2&&grilleOwner&&typeof pick==='function'){
+     var chain=grilleOwner;grilleOwner=null;
+     if(chain.panel===life&&arguments[0].includes(chain.target))return pick(chain.target);
+     log.warn('GRILLE_REJECTED',{id:chain.panel.id,reason:'next-offer'});
+     return pick(null);
+    }
     if(STG_DISPLAY_CONFIG.detectMode()!=='mobile')return original.apply(this,arguments);
+    // The picker invokes onPick only once its 200ms exit has finished.
+    // Group only receipts emitted synchronously by this exact callback.
+    var grille=null;
+    if((step||vent)&&typeof pick==='function'){
+     arguments[2]=function(selected){
+      var game=window._STG,plan=cleansePlan;
+      function choose(){return grille&&grille.pair?runGrille(grille,selected,pick):pick(selected);}
+      if(!selected||!game||!Array.isArray(game.masterDeck)||STG_DISPLAY_CONFIG.detectMode()!=='mobile')return choose();
+      if(vent){
+       var before=game.masterDeck.slice();
+       var result=L.bridge.native.collectLosses(function(){
+        var left=new Set(game.masterDeck);
+        return before.filter(function(card){return !left.has(card);}).length;
+       },choose);
+       if(grille&&grille.consumed&&before.length>game.masterDeck.length)
+        log.info('GRILLE_REMOVED',{id:grille.id,count:before.length-game.masterDeck.length});
+       return result;
+      }
+      if(!plan||plan.game!==game||plan.first!==selected||plan.scope!==L.buffer.getScope()||plan.passage!==passage())return choose();
+      var total=plan.cards.length+1;
+      return L.bridge.native.collectLosses(function(){
+       return plan.cards.length&&!game.masterDeck.includes(plan.cards[0])?0:total;
+      },choose);
+     };
+    }
     var catalog=window._stgCompCatalog,start=catalog?catalog.length:0,result=original.apply(this,arguments);
     var panel=document.querySelector('#stg-panel:not(.stg-panel-closing)');
-    if(name==='stgShowCardPicker'&&arguments[0]&&arguments[0].length)publish(panel,arguments[0],'pick',arguments[1]||{});
+    if(name==='stgShowCardPicker'&&options&&options.cls==='stg-data-devourer-picker'&&
+       (window.STG_EMBARK_SWAPS||[]).some(function(sw){return sw.talent==='alignRealign'&&sw.title===options.title;}))
+     publish(panel,arguments[0],'pick',{choice:'moral',title:options.title});
+    else if(vent===1&&panel&&arguments[0].length&&typeof pick==='function'){
+     publish(panel,arguments[0],'grille',{title:'Break the Grille',cancellable:true});
+     grille=life;
+    }else if(name==='stgShowCardPicker'&&options?.title==='<span class="stg-harmony-title">Intimate Tune-Up</span>'&&
+              panel&&arguments[0]?.length&&typeof pick==='function'){
+     publish(panel,arguments[0],'tune',{title:'Intimate Tune-Up'});
+    }else if(name==='stgShowCardPicker'&&arguments[0]&&arguments[0].length)publish(panel,arguments[0],step?'cleanse':'pick',arguments[1]||{});
     else if(name==='stgOpenDeckEvent')publish(panel,(window._stgCompCatalog||[]).slice(start),'deck',{});
     return result;
    };
@@ -128,8 +217,12 @@
   alignment=null;L.bridge.pause.game(tx.resume);return true;
  }
  function read(){
-  var c=valid();if(!c)return null;
-  return {schema:1,id:c.id,kind:c.kind,title:c.title,cancellable:c.cancel,alignment:!!c.alignment,
+  // A confirmed 036 source can remain connected during the native exit.
+  // Commands are already invalid. Keep only its prior input shield alive.
+  var pending=life&&life.choiceKind&&life.consumed&&life.root.isConnected&&
+   life.game===window._STG&&life.scope===L.buffer.getScope()&&life.passage===passage();
+  var c=pending?life:valid();if(!c)return null;
+  return {schema:1,id:c.id,kind:c.kind,title:c.title,choice:c.choiceKind,pending:!!pending,ready:!pending&&L.bridge.choice.ready(c),cancellable:c.cancel,required:c.kind==='grille'?2:c.cleanse?Math.min(c.cards.length,c.cleanse.total-c.cleanse.index+1):1,alignment:!!c.alignment,
    entries:c.cards.map(function(card,index){
     var thumbnail=L.adapter.cards.thumbnail(card,null,true,(window.STG_CARD_IMAGES||{})[card.name]);
     if(card.decline||card.boonId){thumbnail.uses=null;thumbnail.decline=!!card.decline;thumbnail.boonId=card.boonId;}
@@ -140,14 +233,52 @@
  function entry(c,key){var prefix=c.id+':',index=key&&key.startsWith(prefix)?Number(key.slice(prefix.length)):-1;return Number.isInteger(index)&&index>=0&&index<c.cards.length?index:-1;}
  function inspect(id,key){var c=valid(id),index=c?entry(c,key):-1;return index>=0&&!c.cards[index].decline&&L.bridge.cards.inspect(c.cards[index]);}
  function submit(id,key){
-  var c=valid(id),index=c?entry(c,key):-1;
+  var c=valid(id),plan=null,pair=null;
+  if(c&&c.kind==='grille'){
+   if(Array.isArray(key)&&key.length===2)pair=key.map(function(k){
+    var i=typeof k==='string'?entry(c,k):-1;
+    return i>=0&&k===c.id+':'+i&&c.root.querySelector('[data-pick-index="'+i+'"]')?c.cards[i]:null;
+   });
+   if(!eligiblePair(pair)){
+    log.warn('GRILLE_REJECTED',{id:c.id,reason:'selection'});return false;
+   }
+   key=key[0];
+  }
+  if(c&&c.kind==='tune'){
+   // Only the original picker may remove the chosen instance. A second
+   // click, a stale hand or a curse that cannot be purged is not a choice.
+   var one=Array.isArray(key)&&key.length===1&&typeof key[0]==='string'?key[0]:null;
+   var candidate=one&&c.cards[entry(c,one)];
+   if(!candidate||candidate.type!=='curse'||candidate.cursed||!candidate.id||
+      !['masterDeck','hand','deck','discard'].some(function(pile){return c.game[pile]?.includes(candidate);})){
+    log.warn('TUNE_REJECTED',{id:id,reason:'selection'});return false;
+   }
+   key=one;
+  }
+  if(c&&c.cleanse){
+   var limit=Math.min(c.cards.length,c.cleanse.total-c.cleanse.index+1);
+   if(!Array.isArray(key)||!limit||key.length!==limit||!c.game)return false;
+   var selected=key.map(function(k){return typeof k==='string'?c.cards[entry(c,k)]:null;});
+   if(new Set(selected).size!==limit||selected.some(function(card){
+    return !card||!card.id||card.cursed||!c.game.masterDeck.includes(card);
+   }))return false;
+   plan={first:selected[0],cards:selected.slice(1),next:c.cleanse.index+1,total:c.cleanse.total,scope:c.scope,game:c.game,passage:c.passage};
+   key=key[0];
+  }
+  var index=c&&typeof key==='string'?entry(c,key):-1;
   if(!c||index<0||L.assets.locked()||L.bridge.pause.active()||L.bridge.cards.previewOpen())return false;
   if(c.kind==='rewardDone'){
    c.consumed=true;life=null;
    if(typeof c.resume==='function')L.bridge.pause.game(c.resume);
   }else{
-   var source=c.kind==='reward'?c.sources[index]:c.kind==='pick'?c.root.querySelector('[data-pick-index="'+index+'"]'):null;
+   var source=c.kind==='reward'||c.gift?c.sources[index]:(c.kind==='pick'||c.kind==='tune'||c.cleanse||c.kind==='grille')?c.root.querySelector('[data-pick-index="'+index+'"]'):null;
    if(!source||!c.root.contains(source)||source.disabled)return false;
+   if(c.choiceKind&&!L.bridge.choice.admit(c,index,source))return false;
+   if(pair){c.pair=pair;log.info('GRILLE_CONFIRMED',{id:id,count:pair.length});}
+   if(plan){
+    cleansePlan=plan.cards.length?plan:null;
+    log.info('CLEANSE_CONFIRMED',{id:id,count:plan.cards.length+1});
+   }
    if(c.review)armAlignment(c,index);
    c.consumed=true;log.info('CARD_PANEL_CONFIRM',{id:id,index:index});
    if(c.kind==='reward'){c.choice=c.cards[index];receiving=c;}
@@ -162,7 +293,7 @@
   c.consumed=true;log.info('CARD_PANEL_CLOSE',{id:id,kind:c.kind});if(source)L.bridge.pause.game(function(){source.click();});
   L.bridge.port.emit(['cards.panel','actions']);return true;
  }
- L.bridge.cardPanel=Object.freeze({install:install,receiveReward:receiveReward,read:read,inspect:inspect,submit:submit,cancel:cancel,
+ L.bridge.cardPanel=Object.freeze({install:install,read:read,inspect:inspect,submit:submit,cancel:cancel,
   deferAlignmentExit:deferAlignmentExit,alignmentReceipt:alignmentReceipt,openAlignmentReceipt:openAlignmentReceipt,continueAlignment:continueAlignment,
   owns:function(node){return owned.has(node);}});install();
 })();

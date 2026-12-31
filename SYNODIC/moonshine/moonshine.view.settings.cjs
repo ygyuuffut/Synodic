@@ -1,6 +1,7 @@
 /* MOONSHINE owned presentation; surface and viewDocument are local ports, not native globals. */
 (function(surface, viewDocument){
 var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimationFrame=surface.requestAnimationFrame;
+var settingsLog=LUNAR.api.moonshine.logger.scope('MOONSHINE.settings');
 /* Portrait Settings page. Native desktop Settings remains untouched. */
 (function () {
   "use strict";
@@ -12,8 +13,13 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     { id: "reset", icon: "reset_settings", label: "Reset" }
   ];
   var currentTab = "audio";
+  // A shortcut or Close tears down the native menu. Remember only whether
+  // its inline list was opened in this document, never the old action nodes.
+  var developerListOpen = false;
   var textWidths = [["standard", "Standard"], ["wide", "Wide"], ["ultrawide", "Ultra"]];
   var autoScale = 40;
+  var videoModes = ["off", "original", "auto"];
+  var videoLabels = ["Always Off", "Max Graphics Only", "Always On"];
 
   function number(value, fallback) {
     var parsed = Number(value);
@@ -30,6 +36,16 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
       + '" max="' + max + '" step="' + step + '" value="' + n + '"></span>';
     return '<label class="stg-ms-viewport-range"><span>' + label + '</span>'
       + control + '<output data-output="' + id + '">' + n + '</output></label>';
+  }
+  function videoControl() {
+    var media = LUNAR.api.moonshine.media;
+    if (!media) return "";
+    var index = Math.max(0, videoModes.indexOf(media.mode()));
+    return '<label class="stg-ms-fixed-layout stg-ms-video"><span>Animated Background CG</span>'
+      + '<output data-output="video">' + videoLabels[index] + '</output>'
+      + '<span data-ms-slider><span data-ms-slider-marks aria-hidden="true"><i></i><i></i><i></i></span>'
+      + '<input type="range" data-range="video" aria-label="Animated Background CG" aria-valuetext="'
+      + videoLabels[index] + '" min="0" max="2" step="1" value="' + index + '"></span></label>';
   }
   function action(id, label, danger, disabled, name) {
     return '<button type="button" class="stg-ms-action' + (danger ? ' stg-ms-action--danger' : '')
@@ -80,9 +96,10 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
   }
   function content(tab) {
     if (tab === "audio") {
-      return switchRow("mute", "Master Sound", !surface.STG_MUTED)
-        + slider("music", "Music", Number(surface.STG_VOLUME_MUSIC) * 100, 0, 100, 1)
-        + slider("sfx", "Sound Effects", Number(surface.STG_VOLUME_SFX) * 100, 0, 100, 1);
+      var sound = LUNAR.api.moonshine.audio.read();
+      return switchRow("mute", "Master Sound", sound.master)
+        + slider("music", "Music", sound.music, 0, 100, 1)
+        + slider("sfx", "Sound Effects", sound.sfx, 0, 100, 1);
     }
     if (tab === "display") {
       var zoom = number((surface._STG_ZOOM || 1) * 100, 100);
@@ -96,6 +113,7 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
       var quality = '<div data-ms-graphics-slot=""></div>';
       return quality + slider("font", "Font Size (Percent)", font, 70, 130, 5)
         + slider("brightness", "Story Brightness (Percent)", MOONSHINE_STORY.brightness(), 50, 150, 1)
+        + videoControl()
         + '<label class="stg-ms-fixed-layout"><span>UI Layout</span><output>Mobile Portrait</output>'
         + '<span class="stg-ms-layout-track" data-ms-slider><span data-ms-slider-marks aria-hidden="true">'
         + '<i></i><i></i><i></i><i></i><i></i></span>'
@@ -110,7 +128,8 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
       var on = typeof surface.stgScreenFxEnabled === "function" ? surface.stgScreenFxEnabled() : true;
       return switchRow("shake", "Screen Shake", on);
     }
-    if (tab === "developer") return switchRow("dev", "Developer's Options", !!viewDocument.getElementById("stg-dev-menu"),
+    if (tab === "developer") return switchRow("development", "Development Mode", LUNAR.api.moonshine.development.enabled())
+      + switchRow("dev", "Developer's Options", !!viewDocument.getElementById("stg-dev-menu"),
       typeof surface.stgOpenDevMenu !== "function");
     return '<span class="stg-ms-reset-label">Reset the Following:</span><div class="stg-ms-action-grid">'
       + action("tutorials", "Tutorials", true, false, "Reset Tutorials")
@@ -191,6 +210,9 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     options.querySelectorAll(".stg-ms-action-grid .stg-ms-action").forEach(function (button) {
       button.classList.add("stg-ms-page-action");
     });
+    if (current.id === "developer" && developerListOpen && !viewDocument.getElementById("stg-dev-menu")) {
+      call("stgShowDevMenu");
+    }
     ui.querySelector(".stg-ms-dev-slot").hidden = current.id !== "developer" || !viewDocument.getElementById("stg-dev-menu");
     if (advanced && current.id === "display") {
       expand(ui.querySelector('[data-ms-action="advanced"]'), ui.querySelector('#stg-ms-advanced'), true);
@@ -203,6 +225,7 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     var live = visibleSettings();
     if (!live || reducedMotion()) {
       currentTab = tab;
+      settingsLog.info('SETTINGS_TAB',{tab:currentTab});
       render(ui, false);
       return;
     }
@@ -220,6 +243,7 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
         if (currentTab !== ui._stgRequestedTab) {
           if (currentTab === "developer") clearSelectedScene(ui, false);
           currentTab = ui._stgRequestedTab;
+          settingsLog.info('SETTINGS_TAB',{tab:currentTab});
           render(ui, false);
           await project(ui);
           body.scrollTop = 0;
@@ -241,10 +265,12 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     try {
       LUNAR.api.moonshine.resetStorage();
     } catch (error) {
+      settingsLog.error('SETTINGS_RESET_FAILED',error);
       surface.stgShowAlertModal({ title: "Reset Failed", body: "Browser storage could not be cleared.", danger: true });
       return;
     }
     // A fresh boot also resets the current in-memory run and reloads defaults.
+    settingsLog.info('SETTINGS_RESET_APPLIED');
     surface.location.reload();
   }
   function resetDisplay(ui) {
@@ -253,6 +279,7 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     call("stgSetEncPanelOpacity", surface.STG_ENC_PANEL_OPACITY_DEFAULT);
     MOONSHINE_STORY.setBrightness(100);
     MOONSHINE_STORY.setBackdropOpacity(null);
+    if (LUNAR.api.moonshine.media) LUNAR.api.moonshine.media.set("off");
     call("stgSetScaleMode", "auto");
     call("stgSetTextWidth", "standard");
     call("stgSetTooltipKind", "ui", "on");
@@ -317,40 +344,85 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     });
     root.classList.add("stg-ms-leaving");
   }
+  var sceneIcons = Object.freeze({
+    combat:"dev_combat", card:"save_deck", talk:"dev_talk", event:"dev_event", ending:"movie",
+    map:"dev_map", report:"dev_report", teaser:"dev_teaser", site:"dev_site", tool:"dev_tool"
+  });
   function mountDeveloperMenu(overlay) {
     var ui = viewDocument.querySelector(".stg-mobile-settings-ui");
     var slot = ui && ui.querySelector(".stg-ms-dev-slot");
     if (!slot || currentTab !== "developer") return false;
     if (overlay.parentNode === slot) return true;
-    var nativeList = overlay.firstElementChild && overlay.firstElementChild.children[1];
+    var nativeList = overlay.querySelector("#stg-dev-body") ||
+      (overlay.firstElementChild && overlay.firstElementChild.children[1]);
     if (!nativeList || !nativeList.querySelector(":scope > button")) return false;
 
-    // Presentation reuses the projected native headings and action nodes.
-    // The source keys still forward each shortcut through the existing port.
-    var groups = [], group = null;
+    // 005 Amendment 01. Merge equal headings before sorting, retaining each
+    // original action node, source key and the authored order within a tray.
+    var groups = [], group = null, byCharacter = new Map();
     Array.from(nativeList.children).forEach(function (entry, index) {
       if (entry.tagName !== "BUTTON") {
-        group = viewDocument.createElement("section");
-        group.className = "stg-ms-scene-group";
-        group.dataset.sceneGroup = String(groups.length + 1);
-        groups.push({ id: group.dataset.sceneGroup, title: entry.textContent.trim() });
-        entry.classList.add("stg-ms-scene-heading");
-        nativeList.insertBefore(group, entry);
-        group.appendChild(entry);
+        // 0.3000 keeps the PC era tabs inside the list, before the headings.
+        if (entry.querySelector("button")) { entry.remove(); return; }
+        var title = entry.textContent.replace(/↳\s*/gu, "").trim();
+        if (byCharacter.has(title)) {
+          group = byCharacter.get(title);
+          entry.remove();
+          return;
+        }
+        var panel = viewDocument.createElement("section");
+        panel.className = "stg-ms-scene-group";
+        panel.dataset.sceneGroup = String(groups.length + 1);
+        groups.push({ id: panel.dataset.sceneGroup, title: title, panel: panel });
+        var heading = viewDocument.createElement("button");
+        heading.type = "button";
+        heading.className = "stg-ms-scene-heading";
+        heading.dataset.msGuideControl = "";
+        heading.dataset.sceneTray = panel.dataset.sceneGroup;
+        heading.style.color = entry.style.color;
+        heading.append(title, MOONSHINE_SYMBOLS.outlined("expand_more"));
+        var body = viewDocument.createElement("div");
+        body.className = "stg-ms-scene-tray-body";
+        body.id = "stg-ms-tray-" + panel.dataset.sceneGroup;
+        heading.setAttribute("aria-controls", body.id);
+        panel.append(heading, body);
+        setTray(heading, false);
+        entry.remove();
+        group = viewDocument.createElement("div");
+        // The grid track stays in layout for the 005 expansion. Until the
+        // first open, skip style and layout for this tray's unexplored rows.
+        // Keep the original buttons connected for translation and dispatch.
+        group.hidden = true;
+        body.appendChild(group);
+        byCharacter.set(title, group);
       } else {
+        var glyph = entry.querySelector(".stg-dev-glyph");
+        if (glyph) glyph.remove();
+        var kind = entry.classList.contains("stg-pt-item") ? "tool" : entry.dataset.kind;
+        var icon = Object.hasOwn(sceneIcons, kind) ? sceneIcons[kind] : "profile_enemy";
         var caption = viewDocument.createElement("span");
         caption.className = "stg-ms-scene-caption";
         caption.append(...entry.childNodes);
+        // Strip native tree guides even when a nested span owns the prefix.
+        var labels = caption.ownerDocument.createTreeWalker(caption, NodeFilter.SHOW_TEXT);
+        for (var part = labels.nextNode(); part; part = labels.nextNode()) {
+          if (part.nodeValue.includes("↳")) part.nodeValue = part.nodeValue.replace(/↳\s*/gu, "");
+        }
         var first = caption.firstChild;
         if (first && first.nodeType === 3) first.nodeValue = first.nodeValue.replace(/^(?:\\?U0001F41E|\u{1F41E})\s*/u, "");
         entry.classList.remove("menu-btn", "menu-btn-small");
         entry.classList.add("stg-ms-scene-entry");
         entry.id = "stg-ms-scene-" + index;
         entry.setAttribute("aria-expanded", "false");
-        entry.appendChild(caption);
+        entry.append(caption);
+        // Defer the SVG tree until this tray is actually requested.
+        if (group) entry._sceneIcon = icon;
+        else entry.prepend(MOONSHINE_SYMBOLS.outlined(icon));
         if (group) group.appendChild(entry);
       }
     });
+    groups.sort(function (a, b) { return a.title.localeCompare(b.title, "en", { sensitivity: "base" }); });
+    groups.forEach(function (item) { nativeList.appendChild(item.panel); });
     var filter = viewDocument.createElement("div");
     filter.innerHTML = picker("scene", "Select Scenes", "Display All", "");
     filter = filter.firstElementChild;
@@ -370,15 +442,24 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     slot.appendChild(overlay);
     overlay.insertBefore(filter, overlay.firstChild);
     slot.hidden = false;
+    developerListOpen = true;
     ui.querySelector('[data-ms-action="dev"]').setAttribute("aria-checked", "true");
     var resume = ui._stgDevResume;
     if (resume) {
       delete ui._stgDevResume;
       var selected = options.querySelector('[data-scene-choice="' + resume.group + '"]');
       if (selected) chooseSceneGroup(ui, selected);
+      var tray = nativeList.querySelector('[data-scene-tray="' + resume.tray + '"]');
+      if (tray) setTray(tray, true);
       nativeList.scrollTop = resume.scrollTop;
     }
     return true;
+  }
+  function revealScene(entry) {
+    var list = entry.closest('[data-ms-class~="stg-ms-dev-list"]');
+    if (!list) return;
+    var frame = list.getBoundingClientRect(), row = entry.getBoundingClientRect();
+    if (row.bottom > frame.bottom - 8) list.scrollTop += Math.ceil(Math.min(row.top - frame.top, row.bottom - frame.bottom + 8));
   }
   async function showScene(entry, open, animate) {
     var prior = entry._stgSceneMotion;
@@ -392,18 +473,17 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     var expanded = String(open);
     if (!animate || !live || reducedMotion() || entry.getAttribute("aria-expanded") === expanded) {
       entry.setAttribute("aria-expanded", expanded);
+      if (open && live) {
+        live.setAttribute("aria-expanded", expanded);
+        revealScene(live);
+      }
       return;
     }
-    var caption = live.firstElementChild;
-    var wraps = open ? caption.scrollWidth > caption.clientWidth + 1
-      : caption.scrollHeight > parseFloat(getComputedStyle(caption).lineHeight) + 1;
-    if (!wraps) {
-      entry.setAttribute("aria-expanded", expanded);
-      return;
-    }
+    // The icon moves above the caption even for single-line labels.
+    var content = Array.from(live.children);
     var motion = {
       cancelled: false, heights: new Set(),
-      opacity: MOONSHINE_ANIMATION.fade([caption], null, 0, MOONSHINE_ACCORDION.fadeMs)
+      opacity: MOONSHINE_ANIMATION.fade(content, null, 0, MOONSHINE_ACCORDION.fadeMs)
     };
     entry._stgSceneMotion = motion;
     try {
@@ -414,7 +494,8 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
       live.setAttribute("aria-expanded", expanded);
       await MOONSHINE_ACCORDION.height(live, priorHeight, { fromRadius: 8, toRadius: 8, track: motion.heights });
       if (motion.cancelled || !entry.isConnected || !live.isConnected) return;
-      var appearance = MOONSHINE_ANIMATION.fade([caption], 0, 1, MOONSHINE_ACCORDION.fadeMs);
+      if (open) revealScene(live);
+      var appearance = MOONSHINE_ANIMATION.fade(content, 0, 1, MOONSHINE_ACCORDION.fadeMs);
       motion.opacity.cancel();
       motion.opacity = appearance;
       await appearance.finished;
@@ -438,26 +519,74 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     button.setAttribute("aria-label", label + ": " + choice.textContent);
     disclose(button, options, false);
   }
-  function chooseSceneGroup(ui, choice) {
-    var id = choice.dataset.sceneChoice;
+  function setTray(button, open) {
+    button.setAttribute("aria-expanded", String(open));
+    var body = button.nextElementSibling;
+    // Leave opened rows mounted through the reverse fade and height change.
+    if (open && body.firstElementChild.hidden) {
+      var rows = body.firstElementChild;
+      for (var entry of rows.children) {
+        if (entry._sceneIcon) entry.prepend(MOONSHINE_SYMBOLS.outlined(entry._sceneIcon));
+      }
+      rows.hidden = false;
+    }
+    body.inert = !open;
+  }
+  function toggleTray(ui, button) {
+    var previous = ui.querySelector('[data-scene-tray][aria-expanded="true"]');
+    ui.querySelector(".stg-ms-dev-list").style.removeProperty("--ms-tray-tail");
     clearSelectedScene(ui, false);
-    ui.querySelectorAll("[data-scene-group]").forEach(function (group) {
-      group.hidden = !!id && group.dataset.sceneGroup !== id;
-    });
+    if (previous) setTray(previous, false);
+    if (previous !== button) setTray(button, true);
+    settingsLog.debug('DEV_TRAY_TOGGLED', { group: button.dataset.sceneTray, open: previous !== button });
+  }
+  async function chooseSceneGroup(ui, choice) {
+    var id = choice.dataset.sceneChoice;
+    var list = ui.querySelector(".stg-ms-dev-list");
+    var prior = ui.querySelector('[data-scene-choice][aria-pressed="true"]').dataset.sceneChoice;
     selectPicker(choice, "Select Scenes");
-    ui.querySelector(".stg-ms-dev-list").scrollTop = 0;
+    if (id === prior) return;
+    var live = visibleSettings(ui);
+    var viewport = live && live.querySelector('[data-ms-class~="stg-ms-dev-list"]');
+    // Anchor the filtered tray, including any scroll within a long tray,
+    // while Display All restores the headings above it.
+    var anchor = !id && viewport && viewport.querySelector('[data-scene-group="' + prior + '"]');
+    var top = anchor && anchor.getBoundingClientRect().top;
+    list.style.removeProperty("--ms-tray-tail");
+    list.querySelectorAll("[data-scene-group]").forEach(function (group) {
+      group.hidden = !!id && group.dataset.sceneGroup !== id;
+      if (group.hidden && group.firstElementChild.getAttribute("aria-expanded") === "true") {
+        clearSelectedScene(ui, false);
+        setTray(group.firstElementChild, false);
+      }
+    });
+    await project(list);
+    if (viewport && viewport.isConnected) {
+      var target = anchor ? viewport.scrollTop + anchor.getBoundingClientRect().top - top : 0;
+      // Near the end, leave only enough trailing space to avoid clamping the
+      // old focus down the screen. The next tray/filter action releases it.
+      var tail = Math.ceil(target - (viewport.scrollHeight - viewport.clientHeight));
+      if (tail > 0) {
+        list.style.setProperty("--ms-tray-tail", tail + "px");
+        viewport.style.setProperty("--ms-tray-tail", tail + "px");
+      }
+      viewport.scrollTop = target;
+      list.scrollTop = viewport.scrollTop;
+    }
   }
   function keepDeveloperList(ui, entry) {
     var menu = entry.closest(".stg-ms-dev-inline");
     var selected = menu.querySelector('[data-scene-choice][aria-pressed="true"]');
     var live = visibleSettings();
     var list = live && live.querySelector('[data-ms-class~="stg-ms-dev-list"]');
-    var resume = { group: selected.dataset.sceneChoice, scrollTop: list ? list.scrollTop : 0 };
+    var resume = { group: selected.dataset.sceneChoice, tray: entry.closest("[data-scene-group]").dataset.sceneGroup,
+      scrollTop: list ? list.scrollTop : 0 };
     // Native shortcuts close their source menu before running. When a shortcut
     // stays in Settings, restore the same group through the native menu builder.
     queueMicrotask(function () {
       if (!ui.isConnected || currentTab !== "developer" || viewDocument.getElementById("stg-dev-menu") ||
           LUNAR.api.moonshine.chrome.presentation().sceneId !== "Menu" ||
+          LUNAR.api.moonshine.chrome.presentation().mode !== "OUTSIDE" ||
           LUNAR.api.moonshine.transitions.status().kind === "scene") return;
       ui._stgSelectedScene = null;
       ui._stgDevResume = resume;
@@ -475,20 +604,35 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     // The inline shell projects the native backdrop, whose click closes the menu.
     // Only a confirmed scene shortcut should reach the native click dispatcher.
     if (!activateScene && event.target.closest(".stg-ms-dev-inline")) event.stopPropagation();
+    if(sceneEntry) settingsLog.debug('DEV_SCENE_INPUT',{confirm:!!activateScene});
+    // 041 keeps the launcher and its scroll position in the Developer tray.
+    // Stop here so the projected shortcut cannot also start the PC player.
+    if (activateScene && sceneEntry.dataset.clipMarker === "1") {
+      event.stopPropagation();
+      event.preventDefault();
+      var settings = visibleSettings(ui);
+      var opener = settings && settings.querySelector('[data-clip-marker="1"]');
+      if (opener) MOONSHINE_CLIP_MARKER.open(LUNAR.api.moonshine.clipMarker.open(), opener);
+      return;
+    }
     if (activateScene) { keepDeveloperList(ui, sceneEntry); return; }
     var sceneGroup = event.target.closest("[data-scene-choice]");
     if (sceneGroup) {
+      settingsLog.debug('DEV_GROUP_SELECTED',{group:sceneGroup.dataset.sceneChoice});
       chooseSceneGroup(ui, sceneGroup);
       return;
     }
     var textWidth = event.target.closest("[data-display-width]");
     if (textWidth) {
+      settingsLog.debug('SETTINGS_INPUT',{action:'text-width',width:textWidth.dataset.displayWidth});
       call("stgSetTextWidth", textWidth.dataset.displayWidth);
       selectPicker(textWidth, "Text Width");
       return;
     }
     var picker = ui.querySelector("[data-ms-dropdown-trigger][aria-expanded='true']");
     if (picker && !event.target.closest("[data-ms-dropdown]")) disclose(picker, picker.nextElementSibling, false);
+    var tray = event.target.closest("[data-scene-tray]");
+    if (tray) { toggleTray(ui, tray); return; }
     if (sceneEntry && !activateScene) {
       if (sceneEntry !== ui._stgSelectedScene) {
         clearSelectedScene(ui, true);
@@ -500,9 +644,11 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     var actionButton = event.target.closest("[data-ms-action]");
     if (actionButton) {
       var id = actionButton.dataset.msAction, on = actionButton.getAttribute("aria-checked") === "true";
+      settingsLog.debug('SETTINGS_INPUT',{action:id,ingame:!!ui.dataset.igPage});
       if (id === "mute") {
-        call("stgToggleMute");
-        actionButton.setAttribute("aria-checked", String(!surface.STG_MUTED));
+        var audio = LUNAR.api.moonshine.audio;
+        audio.set('master', !on);
+        actionButton.setAttribute("aria-checked", String(audio.read().master));
         // Sound does not dirty the compatibility scene. Publish this switch locally.
         project(actionButton);
       } else if (id === "shake") {
@@ -515,8 +661,14 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
       } else if (id === "banner-expand") {
         call("stgSetBannerCondensed", on);
         actionButton.setAttribute("aria-checked", String(!call("stgGetBannerCondensed")));
+      } else if (id === "development") {
+        var development = LUNAR.api.moonshine.development;
+        development.set(!on);
+        actionButton.setAttribute("aria-checked", String(development.enabled()));
+        project(actionButton);
       } else if (id === "dev") {
         if (on) {
+          developerListOpen = false;
           clearSelectedScene(ui, false);
           call("stgCloseDevMenu");
           ui.querySelector(".stg-ms-dev-slot").hidden = true;
@@ -533,6 +685,17 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     }
   }
   function commitScale(event) {
+    var slider = event.target.closest('[data-range]');
+    if (slider) settingsLog.debug('SETTINGS_RANGE_COMMIT',{control:slider.dataset.range,value:Number(slider.value)});
+    if (slider && slider.dataset.range === "video") {
+      event.stopPropagation();
+      var media = LUNAR.api.moonshine.media;
+      media.set(videoModes[Number(slider.value)]);
+      slider.value = String(Math.max(0, videoModes.indexOf(media.mode())));
+      onInput(event);
+      project(slider.closest("label"));
+      return;
+    }
     var range = event.target.closest('[data-range="ui-scale"]');
     if (!range) return;
     event.stopPropagation();
@@ -551,6 +714,12 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     var id = range.getAttribute("data-range");
     var value = Number(range.value);
     var output = event.currentTarget.querySelector('[data-output="' + id + '"]');
+    if (id === "video") {
+      event.stopPropagation();
+      range.setAttribute("aria-valuetext", videoLabels[value]);
+      if (output) output.textContent = videoLabels[value];
+      return;
+    }
     if (id === "ui-scale") {
       event.stopPropagation();
       var label = scaleText(value);
@@ -562,8 +731,7 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
       return;
     }
     if (output) output.textContent = String(Math.round(value));
-    if (id === "music") { call("stgSetVolumeMusic", value / 100); call("stgSetMuteMusic", value === 0); }
-    else if (id === "sfx") { call("stgSetVolumeSfx", value / 100); call("stgSetMuteSfx", value === 0); }
+    if (id === "music" || id === "sfx") LUNAR.api.moonshine.audio.set(id,value);
     else if (id === "brightness") MOONSHINE_STORY.setBrightness(value);
     else if (id === "gradient") call("stgSetBgiGradient", value);
     else if (id === "opacity") {
@@ -654,6 +822,7 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     ui.addEventListener("change", commitScale);
     ui.addEventListener("keydown", onKeydown);
     root.appendChild(ui);
+    settingsLog.info('SETTINGS_OPEN',{tab:currentTab});
     render(ui, false);
   }
   function updateFullscreen() {
@@ -684,6 +853,7 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     if (swap) swap.cancel();swap = null;
     if (saveObserver) saveObserver.disconnect();saveObserver = null;
     var committed=root&&window.MOONSHINE_GRAPHICS_QUALITY?MOONSHINE_GRAPHICS_QUALITY.exit():Promise.resolve();
+    if (root) settingsLog.info('INGAME_OPTIONS_CLOSE');
     if (root) root.remove();
     root = null;
     if (surface.STG_MOBILE_PAUSE) surface.STG_MOBILE_PAUSE.release('options');
@@ -701,27 +871,38 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
       if (button) button.focus({ preventScroll: true });
     });
   }
+  // STG synchronously asks the installed confirmation route to present the
+  // prompt. Consume only this launch, without replacing the global function.
+  var exitIntent = null;
   function confirmExit(kind) {
     var sheet = root;
-    var original = surface.stgShowConfirmModal;
-    // Keep the complete panel painted beneath the confirmation scrim.
+    if (!sheet || sheet.inert || exitIntent) return;
     sheet.inert = true;
-    surface.stgShowConfirmModal = function (options) {
-      var confirm = options.onConfirm, cancel = options.onCancel;
-      var result = original(Object.assign({}, options, {
-        danger: true,
-        onCancel: function () {
-          resume(sheet, kind);
-          if (cancel) cancel();
-        },
-        onConfirm: async function () { await close(); if (confirm) confirm(); }
-      }));
-      var dialog = viewDocument.getElementById('stg-confirm-modal');
-      if (dialog) dialog.classList.add('stg-ig-confirm');
-      return result;
-    };
-    try { surface[kind === 'menu' ? 'stgConfirmExitToMenu' : 'stgConfirmQuit'](); }
-    finally { surface.stgShowConfirmModal = original; }
+    exitIntent = kind;
+    try {
+      surface[kind === 'menu' ? 'stgConfirmExitToMenu' : 'stgConfirmQuit']();
+    } finally {
+      if (exitIntent) sheet.inert = false;
+      exitIntent = null;
+    }
+  }
+  function takeExitConfirmation(options) {
+    if (!exitIntent || !root) return options;
+    var kind = exitIntent, sheet = root;
+    exitIntent = null;
+    return Object.assign({}, options, {
+      danger: true,
+      onCancel: function () {
+        if (root !== sheet) return;
+        resume(sheet, kind);
+        if (options.onCancel) options.onCancel();
+      },
+      onConfirm: async function () {
+        if (root !== sheet) return;
+        await close();
+        if (options.onConfirm) options.onConfirm();
+      }
+    });
   }
   function render() {
     if (!root) return;
@@ -738,6 +919,7 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     }
     root.querySelector('h1').textContent = 'Ingame Options - ' + (page === 0 ? 'Audio' : 'Display');
     root.querySelector('[data-ig="reset"]').hidden = page === 0;
+    if (root.dataset.igPage !== tab) settingsLog.debug('INGAME_OPTIONS_TAB',{tab:tab});
     root.dataset.igPage = tab;
     if (window.MOONSHINE_GRAPHICS_QUALITY) MOONSHINE_GRAPHICS_QUALITY.refresh();
     panel.scrollTop = 0;
@@ -793,6 +975,7 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
       + '<button type="button" class="stg-ms-back" data-ms-button="translucent" data-ms-button-appearance="panel" data-ms-button-size="regular" data-ms-button-tone="lavender" data-ig="close">Close</button></footer></section>';
     root._stgRender = render;
     viewDocument.body.appendChild(root);
+    settingsLog.info('INGAME_OPTIONS_OPEN',{tab:'audio'});
     if (surface.STG_MOBILE_PAUSE) surface.STG_MOBILE_PAUSE.acquire('options');
     render();
     root.addEventListener('input', surface.STG_MOBILE_SETTINGS.onInput);
@@ -803,6 +986,7 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
       }
       var button = event.target.closest('[data-ig]');
       if (!button) { if (event.target === root) close(); return; }
+      settingsLog.debug('INGAME_OPTIONS_INPUT',{action:button.dataset.ig,tab:page?'display':'audio'});
       switch (button.dataset.ig) {
         case 'prev': case 'next': flip(); break;
         case 'reset': surface.STG_MOBILE_SETTINGS.handleAction('display-defaults', root); break;
@@ -839,7 +1023,7 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
   window.addEventListener('LUNAR-navigation', function (event) {
     if (root && event.detail && event.detail.type === ':passageinit') close();
   });
-  surface.STG_MOBILE_INGAME_OPTIONS = { mount: mount, cleanup: close, open: open };
+  surface.STG_MOBILE_INGAME_OPTIONS = { mount: mount, cleanup: close, open: open, takeExitConfirmation: takeExitConfirmation };
 })();
 
 })(window.MOONSHINE_WORKSPACE.window,window.MOONSHINE_WORKSPACE.document);

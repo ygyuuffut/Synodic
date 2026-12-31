@@ -22,19 +22,36 @@
  }
  // Build 2001 normally serializes currentSubmap as a key. The saved resume
  // passage takes precedence over the manor map retained during a detour.
- function location(snapshot,meta){
+ function location(snapshot,meta,hasAnnex){
   if(!snapshot||!snapshot.state)return meta;
   var state=snapshot.state,map=state.mapState||{},key=map.currentSubmap;
   var area=typeof key==='string'?map.submaps&&map.submaps[key]:key;
   var name=area&&area.name||meta.submap;
+  // 0.3000 keeps the preceding map during a Lab or stomach detour.
+  // Only the saved view can identify the Annex, never the live session.
+  var region=hasAnnex&&(key==='vents'?'East Vent':key==='vents_w'?'West Vent':key==='foyer'?'Entrance Foyer':'');
+  var stomach=hasAnnex?"Avery's Stomach":'Avery’s Stomach';
   switch(snapshot.resume){
-   case 'StomachMap':case 'StomachFate':name='Avery’s Stomach';break;
-   case 'RestSite':name=state._stomachRestActive?'Avery’s Stomach · Rest Site':'Rest Site';break;
+   case 'Lab':name=snapshot.globals&&snapshot.globals._stgLabView==='annex'?'Lab Annex':'Lab';break;
+   case 'StomachMap':case 'StomachFate':name=stomach;break;
+   case 'RestSite':name=state._stomachRestActive?(hasAnnex?stomach:stomach+' · Rest Site'):region||'Rest Site';break;
    case 'Blessing':name='Blessing';break;
    default:
+    if(region)name=region;
     if(!name&&typeof key==='string')name=key.replace(/_/g,' ').replace(/\b[a-z]/g,function(c){return c.toUpperCase();});
   }
   return name?Object.assign({},meta,{submap:name}):meta;
  }
- L.adapter.saves={intent:intent,named:named,location:location};
+ // 0.3000 ranks ties by template insertion order. Keep the whole tally,
+ // including templates no longer in the deck, never just the favourite.
+ function cardPlays(raw){
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
+  var copy={};
+  for(var key of Object.keys(raw)){
+   if(!key||Object.hasOwn(Object.prototype,key)||!Number.isSafeInteger(raw[key])||raw[key]<0)return null;
+   copy[key]=raw[key];
+  }
+  return copy;
+ }
+ L.adapter.saves={intent:intent,named:named,location:location,cardPlays:cardPlays};
 })();

@@ -13,12 +13,27 @@
   var out=Array.isArray(value)?[]:{};
   // Bound iteration itself: Object.keys on a huge game object is forbidden too.
   var count=0;for(var key in value){if(!Object.prototype.hasOwnProperty.call(value,key))continue;if(count++>=8)break;
-   if(/password|passphrase|token|secret|saveName|userInput|html|snapshot|gameState|^_STG$|^state$|^dom$/i.test(key)){out[key]='[redacted]';continue;}
+   if(/password|passphrase|passkey|token|secret|saveName|userInput|html|snapshot|gameState|^_STG$|^state$|^dom$/i.test(key)){out[key]='[redacted]';continue;}
    var descriptor=Object.getOwnPropertyDescriptor(value,key);out[key.slice(0,60)]=descriptor&&'value' in descriptor?small(descriptor.value,depth+1,budget):'[accessor omitted]';
   }return out;
  }
  function payload(value){try{return small(value,0,{left:32});}catch(_){return '[unreadable payload]';}}
- function errorData(error){var result={};try{result.message=bounded(error&&error.message||error,500);result.stack=bounded(error&&error.stack,4096);}catch(_){result.message='Unreadable exception';}return result;}
+ function errorData(error){
+  var result={};
+  try{result.message=bounded(error&&error.message||error,500);}catch(_){result.message='Unreadable exception';}
+  try{result.name=bounded(error&&error.name,80);}catch(_){}
+  try{result.stack=bounded(error&&error.stack,4096);}catch(_){}
+  // Only one cause. Ignore custom accessors, cycles and arbitrary object fields.
+  try{
+   var descriptor=error && Object.getOwnPropertyDescriptor(error,'cause');
+   if(descriptor && 'value' in descriptor && descriptor.value!==error){
+    var cause=descriptor.value;
+    var message=cause && Object.getOwnPropertyDescriptor(cause,'message');
+    result.cause=bounded(message && message.value || cause,240);
+   }
+  }catch(_){}
+  return result;
+ }
  function entries(){var result=new Array(size);for(var i=0;i<size;i++)result[i]=ring[(head+i)%capacity];return result;}
  var node=document.getElementById('LUNAR-diagnostic-config'),config={};try{config=node?JSON.parse(node.textContent):{};}catch(_){}
  var quotes=Array.isArray(config.quotes)?config.quotes.filter(function(q){return typeof q==='string'&&q.trim();}):[],catalog=config.modules||[];

@@ -286,7 +286,12 @@
   min-height: 24px;
   font-weight: 600;
 }
-:is(.MOONSHINE-source-stg-ms-switch,[data-ms-switch]) {
+/* The hit area stays clear, including native button:hover and button:disabled. */
+button:is(.MOONSHINE-source-stg-ms-switch,[data-ms-switch])[role="switch"] {
+  --ms-switch-line: #573894;
+  --ms-switch-off: var(--ms-settings-surface);
+  --ms-switch-on: var(--ms-settings-ink);
+  appearance: none;
   flex: 0 0 32px;
   width: 32px;
   min-height: 24px !important;
@@ -295,7 +300,15 @@
   padding: 0;
   border: 0;
   background: transparent;
+  box-shadow: none;
   cursor: pointer;
+}
+button:is(.MOONSHINE-source-stg-ms-switch,[data-ms-switch])[role="switch"]:disabled {
+  --ms-switch-line: #404040;
+  --ms-switch-off: #1f1f1f;
+  --ms-switch-on: #737373;
+  opacity: 1;
+  cursor: default;
 }
 :is(.MOONSHINE-source-stg-ms-switch,[data-ms-switch]) span {
   box-sizing: border-box;
@@ -304,9 +317,9 @@
   width: 32px;
   height: 16px;
   padding-inline: 1px;
-  border: 2px solid #573894;
+  border: 2px solid var(--ms-switch-line);
   border-radius: 999px;
-  background: var(--ms-settings-surface);
+  background: var(--ms-switch-off);
   transition: background-color .18s ease;
 }
 :is(.MOONSHINE-source-stg-ms-switch,[data-ms-switch]) span::before {
@@ -314,14 +327,13 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #573894;
+  background: var(--ms-switch-line);
   transition: transform .18s ease;
 }
 :is(.MOONSHINE-source-stg-ms-switch,[data-ms-switch])[aria-checked="true"] span {
-  background: var(--ms-settings-ink);
+  background: var(--ms-switch-on);
 }
 :is(.MOONSHINE-source-stg-ms-switch,[data-ms-switch])[aria-checked="true"] span::before { transform: translateX(16px); }
-:is(.MOONSHINE-source-stg-ms-switch,[data-ms-switch]):disabled { opacity: .45; cursor: default; }
 .MOONSHINE-source-stg-ms-viewport-range {
   display: grid;
   grid-template: auto 24px / minmax(0, 1fr) auto;
@@ -366,6 +378,12 @@
   font-weight: 600;
 }
 .MOONSHINE-source-stg-ms-fixed-layout output { font-weight: 400; }
+.MOONSHINE-source-stg-ms-video {
+  grid-template-columns: minmax(0, 1fr) fit-content(50%);
+  overflow-wrap: anywhere;
+}
+.MOONSHINE-source-stg-ms-video output { text-align: end; }
+.MOONSHINE-source-stg-ms-video [data-ms-slider] { grid-column: 1 / -1; }
 .MOONSHINE-source-stg-ms-layout-track {
   grid-column: 1 / -1;
   --ms-slider-disabled-line: #4d4d4d;
@@ -419,6 +437,9 @@
   position: static !important;
   display: grid !important;
   grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  /* Native 0.3000 centres short lists. Filtering must preserve the viewport. */
+  margin: 0 !important;
   align-items: stretch !important;
   justify-content: stretch !important;
   box-sizing: border-box;
@@ -436,28 +457,70 @@
 .MOONSHINE-source-stg-ms-dev-inline { grid-template-rows: auto minmax(0, 1fr); }
 .MOONSHINE-source-stg-ms-dev-inline > div:has(> .MOONSHINE-source-stg-ms-dev-list) > :not(.MOONSHINE-source-stg-ms-dev-list) { display: none !important; }
 .MOONSHINE-source-stg-ms-scene-filter { margin-block: 4px 10px; }
+.MOONSHINE-source-stg-ms-dev-inline > .MOONSHINE-source-stg-ms-scene-filter { margin-bottom: 12px; }
 .MOONSHINE-source-stg-ms-scene-filter > [data-ms-dropdown] {
   --ms-dropdown-layout-width: 128px;
   flex: 0 1 var(--ms-dropdown-layout-width);
 }
 .MOONSHINE-source-stg-ms-dev-list {
   padding: 0 !important;
+  margin: 0 -14px -8px;
   min-height: 0;
   overflow: auto !important;
   overscroll-behavior: contain;
   border-top: 1px solid var(--ms-settings-strip);
 }
+.MOONSHINE-source-stg-ms-dev-list::after {
+  content: "";
+  display: block;
+  height: var(--ms-tray-tail, 0px);
+}
+.MOONSHINE-source-stg-ms-scene-group {
+  padding-inline: 14px;
+  border-bottom: 1px solid var(--ms-settings-strip);
+}
 .MOONSHINE-source-stg-ms-scene-heading {
-  margin: 8px 0 4px !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+  min-height: 35px;
+  margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
+  background: transparent !important;
+  cursor: pointer;
+  text-align: start;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
   font: 700 var(--ms-settings-text)/1.3 var(--SYNODIC-font-ui) !important;
   letter-spacing: 0 !important;
   text-shadow: none !important;
 }
+.MOONSHINE-source-stg-ms-scene-heading > svg { color: var(--ms-settings-label); }
+.MOONSHINE-source-stg-ms-scene-heading[aria-expanded="true"] > svg { transform: rotate(180deg); }
+/* 005 trays use the Accordion's 280ms height and 140ms reveal in reverse
+   order on close. An open track follows changes to its nested entry height. */
+.MOONSHINE-source-stg-ms-scene-tray-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .14s, grid-template-rows .28s .14s cubic-bezier(.4,0,.2,1), visibility 0s .14s;
+}
+.MOONSHINE-source-stg-ms-scene-tray-body > div { min-height: 0; overflow: hidden; }
+.MOONSHINE-source-stg-ms-scene-tray-body:not([inert]) {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  opacity: 1;
+  transition: grid-template-rows .28s cubic-bezier(.4,0,.2,1), opacity .14s .28s;
+}
 .MOONSHINE-source-stg-ms-scene-entry {
   box-sizing: border-box;
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   width: calc(100% - 16px) !important;
   min-width: 0 !important;
   min-height: 32px !important;
@@ -468,7 +531,7 @@
   background: transparent !important;
   color: var(--ms-settings-ink) !important;
   font: 400 calc(13.333333px * var(--stg-prose-scale, 1))/1.18 var(--SYNODIC-font-ui) !important;
-  text-align: center;
+  text-align: start;
   letter-spacing: normal !important;
   overflow: hidden;
   transition: border-color .28s ease, background-color .28s ease, color .28s ease !important;
@@ -476,6 +539,8 @@
 }
 .MOONSHINE-source-stg-ms-scene-caption {
   display: block;
+  min-width: 0;
+  max-width: 100%;
   font: inherit !important;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -486,6 +551,9 @@
   overflow-wrap: anywhere;
 }
 .MOONSHINE-source-stg-ms-scene-entry[aria-expanded="true"] {
+  flex-direction: column;
+  text-align: center;
+  gap: 4px;
   color: var(--ms-settings-label) !important;
   border-color: var(--ms-settings-label) !important;
 }
@@ -494,6 +562,7 @@
   .MOONSHINE-source-stg-ms-tab,
   :is(.MOONSHINE-source-stg-ms-switch,[data-ms-switch]) span,
   :is(.MOONSHINE-source-stg-ms-switch,[data-ms-switch]) span::before,
+  .MOONSHINE-source-stg-ms-scene-tray-body,
   .MOONSHINE-source-stg-ms-scene-entry { transition: none !important; }
   .MOONSHINE-source-stg-mobile-settings-ui,
   .MOONSHINE-source-stg-ms-tab[aria-selected="true"] > span,

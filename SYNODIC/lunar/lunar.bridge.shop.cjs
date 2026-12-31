@@ -6,7 +6,8 @@ L.bridge.shop={};
     var shopBoot=window.stgUpgradeBoot;
     if(typeof shopBoot==='function' && !shopBoot._lunarBuffer){
       var wrappedShop=function(){
-        if(STG_DISPLAY_CONFIG.detectMode()!=='mobile')return shopBoot.apply(this,arguments);
+        // Lab stock is persisted and rebuilt by STG after each purchase.
+        if(window._stgMerlinAtLab||STG_DISPLAY_CONFIG.detectMode()!=='mobile')return shopBoot.apply(this,arguments);
         var g=window._STG||{},map=g.mapState||{};
         var point=L.adapter.shop.point(map);
         var cached=B.shop.read(point,'merlin');
@@ -16,6 +17,7 @@ L.bridge.shop={};
           window._stgUpgradeSelectedIdx=-1;window._stgMerlinLine=cached.line;
         }
         var result=shopBoot.apply(this,arguments);
+        L.logger.scope('LUNAR.shop').info('SHOP_BOOT',{cached:!!cached,count:(window._stgUpgradePicks||[]).length});
         B.shop.freeze(point,'merlin',function(){return {offers:L.adapter.data.shop(window._stgUpgradePicks||[],window._stgUpgradeCosts||[]),point:point,line:window._stgMerlinLine};});
         return result;
       };

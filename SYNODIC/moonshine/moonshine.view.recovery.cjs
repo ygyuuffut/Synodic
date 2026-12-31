@@ -1,17 +1,109 @@
-/* Standalone survival presentation. No scene renderer, translator or assets. */
-(function(){'use strict';var api=LUNAR.api.moonshine,recovery=api.recovery,root=null,notice=null,emergency=false,ackRoot=null,ackTimer=null,blocked=recovery.status().phase!=='NORMAL';
- function node(tag,text,cls){var el=document.createElement(tag);if(text)el.textContent=text;if(cls)el.className='MOONSHINE-recovery-'+cls;return el;}
- function geometry(){if(!root&&!ackRoot)return;try{var v=api.display.viewport();[root,ackRoot].filter(Boolean).forEach(function(el){el.style.setProperty('visibility','visible','important');el.style.setProperty('pointer-events','auto','important');el.style.zoom=String(1/(v.scale||1));el.style.width=v.width+'px';el.style.height=v.height+'px';el.style.top=(v.offsetTop||0)+'px';});}catch(_){} }
- function mount(value){if(value.phase!=='RECOVERY_ACTIVE'||root)return;try{root=node('section',null,'scrim');root.id='MOONSHINE-recovery';root.setAttribute('data-MOONSHINE-owned','');root.setAttribute('role','alertdialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-labelledby','MOONSHINE-recovery-title');root.setAttribute('popover','manual');var panel=node('article',null,'panel'),title=node('h1','Synodic Recovery');title.id='MOONSHINE-recovery-title';var intro=node('p','The STG has likely hit a fatal error and the game cannot proceed further.'),label=node('p','The original fatal error is as follows:'),error=node('pre',value.displayMessage,'error');error.setAttribute('translate','no');var footer=node('footer'),choices=node('p','You have the following options:'),download=node('button','Export Crash Log','export'),restart=node('button','Restart the Game','restart');download.type=restart.type='button';notice=node('p',null,'notice');notice.setAttribute('role','status');download.disabled=!value.crashSnapshotAvailable;download.addEventListener('click',async function(){try{var file=await recovery.exportCrash();if(!file.available)throw Error('Crash snapshot unavailable');var url=URL.createObjectURL(new Blob([file.text],{type:'text/plain;charset=utf-8'})),a=node('a');a.href=url;a.download=file.filename;root.append(a);try{a.click();}finally{a.remove();api.timing.ui(function(){setTimeout(function(){URL.revokeObjectURL(url);},1000);});}notice.textContent='';}catch(error){recovery.exportFailed(error);notice.textContent='Unable to export the crash log.';}});restart.addEventListener('click',recovery.restart);footer.append(choices,download,restart,notice);panel.append(title,intro,label,error,footer);root.append(panel);document.body.append(root);if(root.showPopover)root.showPopover();root.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();}if(e.key==='Tab'){var controls=[download,restart].filter(function(n){return !n.disabled;});if(e.shiftKey&&document.activeElement===controls[0]){e.preventDefault();controls[controls.length-1].focus();}else if(!e.shiftKey&&document.activeElement===controls[controls.length-1]){e.preventDefault();controls[0].focus();}}});restart.focus({preventScroll:true});
-  }catch(error){fallback(value);}}
- function fallback(value){if(emergency)return;emergency=true;try{if(root)root.remove();root=node('section');root.id='MOONSHINE-recovery';root.setAttribute('data-MOONSHINE-owned','');root.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#100e14;color:#eee;padding:20px;overflow:auto;font:18px system-ui';var error=node('pre',value.displayMessage);error.setAttribute('translate','no');error.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%';root.append(node('h1','Synodic Recovery'),error);var restart=node('button','Restart the Game');restart.addEventListener('click',recovery.restart);root.append(restart);root.setAttribute('popover','manual');document.body.append(root);if(root.showPopover)root.showPopover();}catch(_){} }
- function acknowledgeFallback(value){if(ackRoot||recovery.status().phase!=='AWAITING_ACKNOWLEDGMENT')return;var ordinary=document.querySelector('#MOONSHINE-root [data-ms-id="stg-alert-ok"]');if(ordinary&&ordinary.checkVisibility&&ordinary.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}))return;
-  ackRoot=node('section');ackRoot.id='MOONSHINE-recovery-acknowledgment';ackRoot.setAttribute('data-MOONSHINE-owned','');ackRoot.setAttribute('popover','manual');ackRoot.setAttribute('role','alertdialog');ackRoot.setAttribute('aria-modal','true');var card=node('article'),label=node('p','A fatal error has occurred. Aborting.'),error=node('pre',value.displayMessage),ok=node('button','OK');error.setAttribute('translate','no');ok.type='button';ok.addEventListener('click',recovery.acknowledge);card.append(label,error,ok);ackRoot.append(card);document.body.append(ackRoot);if(ackRoot.showPopover)ackRoot.showPopover();geometry();ok.focus({preventScroll:true});ackRoot.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();recovery.acknowledge();}else if(e.key==='Tab'){e.preventDefault();ok.focus();}});
+/* 014 emergency presentation. Independent of the ordinary scene and media lifecycle. */
+(function(){'use strict';
+ var api=LUNAR.api.moonshine,recovery=api.recovery,root=null,blocked=false;
+ function node(tag,text,cls){
+  var el=document.createElement(tag);
+  if(text)el.textContent=text;
+  if(cls)el.className='MOONSHINE-recovery-'+cls;
+  return el;
  }
- function suspend(value){blocked=value.phase!=='NORMAL';if(!blocked)return;if(value.phase==='AWAITING_ACKNOWLEDGMENT'&&!ackTimer){api.timing.ui(function(){ackTimer=setTimeout(function(){ackTimer=null;try{acknowledgeFallback(value);}catch(_){recovery.acknowledge();}},200);});}
-  if(value.phase==='RECOVERY_ACTIVE'){clearTimeout(ackTimer);if(ackRoot){ackRoot.remove();ackRoot=null;}var owned=document.querySelector('#MOONSHINE-root');if(owned)owned.inert=true;}mount(value);geometry();}
- // Capture phase protects input even if ordinary owned UI has partially failed.
- ['click','pointerdown','pointerup','keydown','input','change','submit'].forEach(function(type){window.addEventListener(type,function(event){if(!blocked)return;var state=recovery.status();if(root&&root.contains(event.target)||ackRoot&&ackRoot.contains(event.target))return;if(state.phase==='AWAITING_ACKNOWLEDGMENT'&&event.target.closest&&event.target.closest('[data-ms-id="stg-confirm-modal"],#stg-confirm-modal'))return;event.preventDefault();event.stopImmediatePropagation();},true);});
- window.addEventListener('resize',geometry);if(window.visualViewport)visualViewport.addEventListener('resize',geometry);
- recovery.subscribe(suspend);if(document.body)suspend(recovery.status());else document.addEventListener('DOMContentLoaded',function(){suspend(recovery.status());});
+ function geometry(){
+  if(!root)return;
+  try{
+   var v=api.display.viewport();
+   root.style.zoom=String(1/(v.scale||1));root.style.width=v.width+'px';
+   root.style.height=v.height+'px';root.style.top=(v.offsetTop||0)+'px';
+  }catch(_){}
+ }
+ // Keep the shared 018 skin even if the component registry did not finish booting.
+ function button(label,cls,style){
+  var b=node('button',label,cls);b.type='button';
+  if(window.MOONSHINE_COMPONENTS&&typeof MOONSHINE_COMPONENTS.button==='function'){
+   MOONSHINE_COMPONENTS.button(b,{style:style,size:'regular',appearance:'panel',tone:'danger'});
+  }else{
+   Object.assign(b.dataset,{msButton:style,msButtonSize:'regular',msButtonShape:'pill',msButtonAppearance:'panel',msButtonTone:'danger'});
+   if(/[gjpqy]/.test(label))b.dataset.msDescent='';
+  }
+  return b;
+ }
+ function mount(value){
+  var panel;
+  try{panel=node('article',null,'panel');}catch(_){panel=node('div',null,'panel');}
+  var title=node('h1','Fatal Warning - Synodic Recovery'),intro=node('div',null,'intro');
+  title.id='MOONSHINE-recovery-title';
+  intro.append(node('p','The STG has encountered an unrecoverable Exception and the game process is thereby terminated.'),
+   node('p','What you could do:'),node('p','Export Error Log\nRestart the Game\nSubmit Report on Github'));
+  var bar=node('div',null,'bar'),report=node('a',null,'report');
+  report.href='https://github.com/ygyuuffut/Theia-Synodic-Issues/issues';
+  report.target='_blank';report.rel='noopener noreferrer';
+  try{report.append(MOONSHINE_COMBAT_SYMBOLS.guide('flag'));}catch(_){}
+  report.append('Report');bar.append(node('span','Detected Exceptions'),report);
+  var message=node('pre',value.displayMessage,'error');
+  message.setAttribute('translate','no');message.tabIndex=0;
+  var footer=node('footer'),notice=node('div',null,'notice');
+  notice.setAttribute('role','status');
+  var download=button('Export Log','export','translucent'),restart=button('Restart','restart','solid');
+  download.disabled=!value.crashSnapshotAvailable;
+  download.addEventListener('click',async function(){
+   try{
+    var file=await recovery.exportCrash();if(!file.available)throw Error('Crash snapshot unavailable');
+    var url=URL.createObjectURL(new Blob([file.text],{type:'text/plain;charset=utf-8'})),a=node('a');
+    a.href=url;a.download=file.filename;root.append(a);
+    try{a.click();}finally{a.remove();api.timing.ui(function(){setTimeout(function(){URL.revokeObjectURL(url);},1000);});}
+    notice.textContent='';
+   }catch(error){recovery.exportFailed(error);notice.textContent='Unable to export the crash log.';}
+  });
+  restart.addEventListener('click',function(){
+   if(!recovery.restart())notice.textContent='Restart failed. Export the log and reopen the game in a new tab.';
+  });
+  footer.append(download,restart);panel.append(title,intro,bar,message,notice,footer);
+  root=node('section',null,'scrim');root.id='MOONSHINE-recovery';
+  root.setAttribute('data-MOONSHINE-owned','');root.setAttribute('role','alertdialog');
+  root.setAttribute('aria-modal','true');root.setAttribute('aria-labelledby',title.id);
+  root.addEventListener('keydown',function(e){
+   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();}
+   if(e.key!=='Tab')return;
+   if(e.shiftKey&&document.activeElement===report){e.preventDefault();restart.focus();}
+   else if(!e.shiftKey&&document.activeElement===restart){e.preventDefault();report.focus();}
+  });
+  // Boot and transition masks may still hide every ordinary body child.
+  root.style.setProperty('visibility','visible','important');
+  root.style.setProperty('pointer-events','auto','important');
+  root.append(panel);document.body.append(root);
+  if(root.showPopover){
+   try{root.setAttribute('popover','manual');root.showPopover();}
+   catch(_){root.removeAttribute('popover');}
+  }
+  geometry();restart.focus({preventScroll:true});
+ }
+ function suspend(value){
+  blocked=value.phase!=='NORMAL';
+  if(value.phase!=='RECOVERY_ACTIVE'||root||!document.body)return;
+  var owned=document.getElementById('MOONSHINE-root');if(owned)owned.inert=true;
+  try{mount(value);}catch(_){
+   // A failure in shared controls must not strand the user behind loading.
+   if(root)root.remove();
+   root=node('section');root.id='MOONSHINE-recovery';
+   root.setAttribute('data-MOONSHINE-owned','');root.setAttribute('role','alertdialog');
+   root.style.setProperty('visibility','visible','important');
+   root.style.setProperty('pointer-events','auto','important');
+   var fallback=node('div'),error=node('pre',value.displayMessage,'error'),retry=node('button','Restart','restart');
+   error.setAttribute('translate','no');error.style.maxHeight='60dvh';
+   retry.addEventListener('click',recovery.restart);
+   fallback.append(node('h1','Fatal Warning - Synodic Recovery'),error,retry);
+   root.append(fallback);document.body.append(root);geometry();
+   if(root.showPopover){root.setAttribute('popover','manual');try{root.showPopover();}catch(_){root.removeAttribute('popover');}}
+   retry.focus();
+  }
+ }
+ ['click','pointerdown','pointerup','keydown','input','change','submit'].forEach(function(type){
+  window.addEventListener(type,function(event){
+   if(!blocked||root&&root.contains(event.target))return;
+   event.preventDefault();event.stopImmediatePropagation();
+  },true);
+ });
+ window.addEventListener('resize',geometry);
+ if(window.visualViewport)visualViewport.addEventListener('resize',geometry);
+ recovery.subscribe(suspend);suspend(recovery.status());
+ if(!document.body)document.addEventListener('DOMContentLoaded',function(){suspend(recovery.status());});
 })();

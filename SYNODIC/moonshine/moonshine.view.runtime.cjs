@@ -22,6 +22,8 @@
     for(var i=0;i<style.length;i++){var prop=style[i];if(prop.indexOf('--')===0)set(prop,style.getPropertyValue(prop));}
   }
   function focusDialogs(){
+      // A 010 detail dialog lives above the projected Compendium and owns its focus.
+      if(document.activeElement?.closest('#MOONSHINE-catalog-root:not([hidden])'))return;
       var dialogs=Array.from(root.querySelectorAll('[aria-modal="true"],[role="dialog"]')).filter(function(el){return !el.closest('[inert],#MOONSHINE-run-report,#MOONSHINE-combat-dialog,#MOONSHINE-result,#MOONSHINE-card-panel')&&el.getBoundingClientRect().width&&getComputedStyle(el).visibility!=='hidden';}),top=dialogs[dialogs.length-1];
       if(top){
         var key=top.dataset.msKey,index=modalHistory.findIndex(function(entry){return entry.key===key;});
@@ -33,7 +35,7 @@
   }
   function render(){
     queued=false;var domains=Array.from(pendingDomains),targets=Array.from(pendingTargets.values()),locals=Array.from(pendingLocal);pendingDomains.clear();pendingTargets.clear();pendingLocal.clear();if(!document.body||api.recovery.status().phase==='RECOVERY_ACTIVE')return;
-    if(!mobile()){MOONSHINE_LAB_NOTICE.destroy();MOONSHINE_RUN_REPORT.destroy();MOONSHINE_MAP.destroy();MOONSHINE_COMBAT.destroy();MOONSHINE_CARD_PANEL.destroy();if(window.MOONSHINE_LOADING)MOONSHINE_LOADING.presented('common');MOONSHINE_PROSE_ANIMATION.cleanup();api.detach();if(root)root.remove();root=null;MOONSHINE_ENCOUNTER_ASSETS.refresh();signature='';MOONSHINE_DISPLAY.sync();MOONSHINE_MAIN_MENU_WATERMARK.refresh();MOONSHINE_LOCATION.refresh(['scene']);return;}
+    if(!mobile()){MOONSHINE_CLIP_MARKER.destroy();MOONSHINE_MENU_INFO.destroy();MOONSHINE_TUTORIAL_NOTICE.destroy();MOONSHINE_NEURA.destroy();MOONSHINE_LAB_NOTICE.destroy();MOONSHINE_RUN_REPORT.destroy();MOONSHINE_MAP.destroy();MOONSHINE_COMBAT.destroy();MOONSHINE_CARD_PANEL.destroy();if(window.MOONSHINE_LOADING)MOONSHINE_LOADING.presented('common');MOONSHINE_PROSE_ANIMATION.cleanup();api.detach();if(root)root.remove();root=null;MOONSHINE_ENCOUNTER_ASSETS.refresh();signature='';MOONSHINE_DISPLAY.sync();MOONSHINE_MAIN_MENU_WATERMARK.refresh();MOONSHINE_LOCATION.refresh(['scene']);return;}
     rendering=true;lastViewportKey=viewportKey();MOONSHINE_GEOMETRY.begin();
     var log=api.logger.scope('MOONSHINE.runtime');
     try {
@@ -43,7 +45,7 @@
         // Only changed source subtrees pass through compatibility templates.
         workspace.fragments(targets).forEach(function(fragment){var el=root.querySelector('[data-lunar-source-key="'+CSS.escape(fragment.source.key)+'"]');if(el){if(!el.closest('#MOONSHINE-persistent-chrome'))MOONSHINE_COMPONENTS.patchTarget(el,fragment.node);MOONSHINE_UPDATE_VIEWS.indexPart(el,fragment.source.domain);}});
         locals.filter(function(el){return el.isConnected;}).forEach(function(el){var localNode=workspace.snapshot(el);if(!localNode)return;var key=el.getAttribute('data-lunar-source-key')||el._lunarActionKey,visible=key?root.querySelector('[data-lunar-source-key="'+CSS.escape(key)+'"]'):null;if(!visible)visible=root.querySelector('[data-ms-key="'+CSS.escape(localNode.key)+'"]');if(visible&&!visible.closest('#MOONSHINE-persistent-chrome'))MOONSHINE_COMPONENTS.patchTarget(visible,localNode);});
-        if(domains.includes('viewport')){workspace.viewport();publishViewport();}
+        if(domains.includes('viewport')){workspace.viewport();publishViewport();MOONSHINE_CLIP_MARKER.refresh();MOONSHINE_MENU_INFO.refresh();MOONSHINE_TUTORIAL_NOTICE.refresh();}
         MOONSHINE_UPDATE_VIEWS.dispatch(domains,targets);
         if(domains.some(function(d){return d==='story'||d==='dialogue';}))MOONSHINE_PROSE_ANIMATION.sync(root);
         if(domains.includes('viewport')){
@@ -61,8 +63,8 @@
       publishViewport();
       var next=JSON.stringify(data);
       if(next!==signature){signature=next;api.exchange(data);MOONSHINE_COMPONENTS.patch(sceneLayer,data);MOONSHINE_UPDATE_VIEWS.index(root);MOONSHINE_GEOMETRY.flush();}
-      MOONSHINE_GRAPHICS_QUALITY.refresh();MOONSHINE_ACTIONS.refresh();MOONSHINE_MODS.refresh();MOONSHINE_MAIN_MENU_WATERMARK.refresh();MOONSHINE_LOCATION.refresh(['scene']);
-      MOONSHINE_MAP.refresh(domains);MOONSHINE_COMBAT.refresh(domains);MOONSHINE_CARD_PANEL.refresh(domains);MOONSHINE_RUN_REPORT.refresh();MOONSHINE_LAB_NOTICE.refresh();MOONSHINE_STORY.geometry();MOONSHINE_STORY.refresh();MOONSHINE_STORY.hud();MOONSHINE_PRESENTATION.refresh();MOONSHINE_STORY_PHASE.refresh();MOONSHINE_ENCOUNTER_ASSETS.refresh();MOONSHINE_BACKGROUND.refresh();
+      MOONSHINE_CLIP_MARKER.refresh();MOONSHINE_MENU_INFO.refresh();MOONSHINE_TUTORIAL_NOTICE.refresh();MOONSHINE_GRAPHICS_QUALITY.refresh();MOONSHINE_ACTIONS.refresh();MOONSHINE_MODS.refresh();MOONSHINE_MAIN_MENU_WATERMARK.refresh();MOONSHINE_LOCATION.refresh(['scene']);
+      MOONSHINE_MAP.refresh(domains);MOONSHINE_COMBAT.refresh(domains);MOONSHINE_CARD_PANEL.refresh(domains);MOONSHINE_RUN_REPORT.refresh();MOONSHINE_LAB_NOTICE.refresh();MOONSHINE_NEURA.refresh();MOONSHINE_STORY.geometry();MOONSHINE_STORY.refresh();MOONSHINE_STORY.hud();MOONSHINE_PRESENTATION.refresh();MOONSHINE_STORY_PHASE.refresh();MOONSHINE_ENCOUNTER_ASSETS.refresh();MOONSHINE_BACKGROUND.refresh();
       MOONSHINE_PROSE_ANIMATION.sync(root);
       if(window.MOONSHINE_LOADING&&(sceneLayer.querySelector('button,input,[role="button"]')||api.chrome.sceneReady()||MOONSHINE_COMBAT.active()))MOONSHINE_LOADING.presented(api.assets.scene ? api.assets.scene() : 'menu');
       var completed=new Set(api.story.read().filter(function(entry){return entry.complete;}).map(function(entry){return entry.id;}));

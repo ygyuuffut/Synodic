@@ -255,6 +255,7 @@
 }
 #MOONSHINE-root [data-ms-library-row] .MOONSHINE-source-stg-msave-delete { inset-inline-start: 0; color:#cc3333; }
 #MOONSHINE-root [data-ms-library-row] .MOONSHINE-source-stg-msave-rename { inset-inline-end: 0; }
+#MOONSHINE-root [data-ms-library-row] [data-save-unavailable],
 #MOONSHINE-root [data-ms-library-row] :is(.MOONSHINE-source-stg-msave-delete,.MOONSHINE-source-stg-msave-rename,.MOONSHINE-source-stg-msave-overwrite):disabled {
   color: #4d4d4d;
   opacity: 1;

@@ -1,6 +1,6 @@
 /* Narrow native location/legend/roster queries. Never capture the game or mutate pools. */
 (function(){'use strict';var L=window.LUNAR,A=L.adapter.location;
- function source(){if(document.querySelector('#stg-defeat-cine,#stg-pyl-victory,#stg-route-finale-ov,#stg-run-stats,#stg-tease,#stg-demo-end'))return null;var passage=window.SugarCube&&SugarCube.State&&SugarCube.State.passage;
+ function source(){if(L.bridge.chrome&&L.bridge.chrome.endingRoot&&L.bridge.chrome.endingRoot()||document.querySelector('#stg-defeat-cine,#stg-pyl-victory,#stg-route-finale-ov,#stg-run-stats,#stg-tease,#stg-demo-end'))return null;var passage=window.SugarCube&&SugarCube.State&&SugarCube.State.passage;
   var id=passage==='MapScreen'?'stg-mapscreen-root':passage==='StomachMap'?'stg-stomach-root':passage==='Lab'?'stg-lab-root':passage==='Start'?'stg-root':null;
   var root=id&&document.getElementById(id);return root&&!root.closest('.passage-out')?{root:root,kind:passage==='Start'?'combat':'map'}:null;
  }
@@ -13,25 +13,45 @@
    var hp=g[id+'HpPool'],max=g[id+'HpPoolMax'];
    if(id==='avery'){var health=averyHealth(g);hp=health.current;max=health.maximum;}
    else if(id==='gilly'){max=max||350;hp=typeof hp==='number'?hp:max;}
+   else if(id==='beth'){max=max||window.STG_BETH_MAXHP;hp=typeof hp==='number'?hp:max;}
+   var portrait=id==='avery'?window.STG_AVERY_BAR_PORTRAIT:id==='beth'?window.STG_BETH_PORTRAIT:(window.STG_ENEMY_BAR_PORTRAITS||{})[label];
+   portrait=String(portrait||'').trim()||(window.STG_PORTRAITS||{})[label]||'';
    var passive=id==='avery'&&root.id==='stg-stomach-root'?1:0,catalog=scans[id]||[];
-   return A.nearby({id:id,name:label,subtitle:subtitle,portrait:(window.STG_PORTRAITS||{})[label],hp:hp,maxHp:max,affinity:g[id+'LovePool'],
+   return A.nearby({id:id,name:label,subtitle:subtitle,portrait:portrait,crop:(window.STG_PORTRAIT_CROP||{})[portrait],hp:hp,maxHp:max,affinity:g[id+'LovePool'],
     collectedData:passive+catalog.reduce(function(n,entry){return n+(captured[entry.key]?1:0);},0),collectedDataTotal:passive+catalog.length});
   }
   var rows=Array.from(root.querySelectorAll('.stg-nearby-row')).map(function(row){
-   var name=row.querySelector('.stg-nearby-name'),subtitle=row.querySelector('.stg-nearby-sub'),label=name?name.textContent.trim():'',id=label==='Avery'?'avery':label==='Gilly'?'gilly':null;if(!id)return null;
+   var name=row.querySelector('.stg-nearby-name'),subtitle=row.querySelector('.stg-nearby-sub'),label=name?name.textContent.trim():'',id=label==='Avery'?'avery':label==='Gilly'?'gilly':label==='Beth'?'beth':null;if(!id)return null;
    return stats(id,label,subtitle&&subtitle.textContent);
   }).filter(Boolean);if(root.id==='stg-stomach-root'&&!rows.some(function(r){return r.id==='avery';}))rows.push(stats('avery','Avery','The Maid Girl'));return Object.freeze(rows);
  }
  function read(part){var c=context(),s=source();if(!c.available||c.kind==='combat')return c;
-  var result={available:true,kind:c.kind,name:c.name,key:c.key};if(part!=='nearby')result.legend=legend(s.root);if(part!=='legend')result.nearby=nearby(s.root);return Object.freeze(result);
+  var sub=s.root.querySelector('.mapscreen-fixedtop .lab-subtitle,.mapscreen-fixedtop .mapscreen-subtitle');
+  var map=(window._STG||{}).mapState||{};
+  var area=s.root.id==='stg-mapscreen-root'&&((map.submaps||{})[c.key]||(window.STG_SUBMAPS||{})[c.key]);
+  var description=sub?sub.textContent:area&&(area.description||area.subtitle||area.desc);
+  var result={available:true,kind:c.kind,name:c.name,key:c.key,description:typeof description==='string'?description.trim():''};
+  if(part!=='nearby')result.legend=legend(s.root);if(part!=='legend')result.nearby=nearby(s.root);return Object.freeze(result);
  }
- function stamp(){var g=window._STG||{},m=g.mapState||{};return [m.currentSubmap,m.currentNode,g._stomachNode,g.averyHpPool,g.averyHpPoolMax,g.averyLovePool,g.gillyHpPool,g.gillyHpPoolMax,g.gillyLovePool,g.firstEncounterDone,g.gillyMet];}
- function hasCharacter(id){var s=source(),name={avery:'Avery',gilly:'Gilly'}[id];return !!(s&&s.kind==='map'&&name&&Array.from(s.root.querySelectorAll('.stg-nearby-name')).some(function(el){return el.textContent.trim()===name;}));}
- function storyCharacter(){
-  var root=document.querySelector('.passage:not(.passage-out) :is(#stg-blessing-root,#stg-encounter-root,#stg-body-root,#stg-event-root,#stg-stomach-fate-root)');
-  var status=root&&root.querySelector('.avery-love-wrap .avery-love-num,.avery-love-wrap .fate-avery-hpnum');
-  if(!status)return null;
-  return {root:root,status:status.closest('.avery-love-wrap'),character:root.querySelector('.sav-dlg-text')?'savannah':'avery'};
+ function stamp(){var g=window._STG||{},m=g.mapState||{};return [m.currentSubmap,m.currentNode,g._stomachNode,g.averyHpPool,g.averyHpPoolMax,g.averyLovePool,g.gillyHpPool,g.gillyHpPoolMax,g.gillyLovePool,g.firstEncounterDone,g.gillyMet,g.bethMet,g.bethHpPool,g.bethHpPoolMax,g.bethLovePool];}
+ function hasCharacter(id){var s=source(),name={avery:'Avery',gilly:'Gilly',beth:'Beth'}[id];return !!(s&&s.kind==='map'&&name&&Array.from(s.root.querySelectorAll('.stg-nearby-name')).some(function(el){return el.textContent.trim()===name;}));}
+ function storyCharacter(root,panel){
+  // The active Deal has its own status above the still-mounted talk panel.
+  if(!root&&!panel)root=document.querySelector('#stg-meadcon-root:has(#stg-meadcon-cards)');
+  root=root||document.querySelector('.passage:not(.passage-out) :is(#stg-blessing-root,#stg-encounter-root,#stg-body-root,#stg-event-root,#stg-stomach-fate-root)');
+  panel=panel||root&&(root.querySelector('.arc-dialogue,#enc-text-panel')||root.querySelector('#ev-content'));
+  var row=panel&&panel.querySelector('.avery-love-wrap .avery-love-num,.avery-love-wrap .fate-avery-hpnum');
+  if(!row)return null;
+  // STG shares the same meter classes across unrelated speakers. Identify
+  // its owner before reading a portrait or permitting a scan archive lookup.
+  var status=row.closest('.avery-love-wrap'),character;
+  if(status.closest('#gl-status'))character='gilly';
+  else if(status.closest('#stg-arc-status'))character='arc';
+  else if(status.closest('#stg-mead-status,#stg-meadcon-love'))character='meadows';
+  else if(status.matches('#avery-love-wrap,#fate-avery-wrap'))character='avery';
+  else if(panel.querySelector('.sav-dlg-text'))character='savannah';
+  else return null;
+  return {root:root,status:status,character:character};
  }
  function averyHealth(game){
   var maximum=game.averyHpPoolMax;
@@ -57,13 +77,18 @@
   if(!player)return null;
   if(kind==='enemy'){
    var source=storyCharacter();if(!source)return null;
-   var character=source.character,isAvery=character==='avery',name=isAvery?'Avery':'Savannah';
+   var character=source.character,isAvery=character==='avery';
+   var entry=(window.STG_GAL_GIANTESSES||[]).find(function(item){return item.id===character;});
+   var name=entry&&entry.name||{arc:'Professor Arc',avery:'Avery',gilly:'Gilly',meadows:'Mistress Meadows',savannah:'Savannah'}[character];
+   var head=source.status.closest('.arc-dlg-head'),image=head&&head.querySelector('.arc-dlg-portrait img');
+   var portrait=image&&image.getAttribute('src')||character==='arc'&&window.STG_LAB_ARC_ICON||
+    entry&&entry.portrait||(window.STG_PORTRAITS||{})[name]||'';
    var scans=(window.STG_CHARACTER_SCANS||{})[character]||[],captured=game.scansCaptured||{};
    var hpLabel=source.status.querySelector('.fate-avery-hpnum'),loveLabel=source.status.querySelector('.avery-love-num');
    var hp=hpLabel&&L.adapter.chrome.hp(hpLabel.textContent);
    var love=loveLabel&&L.adapter.chrome.love(loveLabel.textContent);
    if(!hp&&isAvery)hp=averyHealth(game);
-   return {character:character,name:name,subtitle:isAvery?'The Maid Girl':'',portrait:(window.STG_PORTRAITS||{})[name]||'',
+   return {character:character,name:name,subtitle:entry&&entry.title||(isAvery?'The Maid Girl':''),portrait:portrait,
     hp:hp&&hp.current,maxHp:hp&&hp.maximum,affinity:love?love.current:isAvery?game.averyLovePool:null,
     data:scans.length?{count:scans.filter(function(entry){return captured[entry.key];}).length,total:scans.length}:null};
   }

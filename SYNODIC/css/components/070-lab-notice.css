@@ -9,3 +9,33 @@
 .MOONSHINE-lab-notice-body { white-space:pre-wrap; }
 .MOONSHINE-lab-notice-subtitle { margin:0 0 6px; color:#f4d878; font:inherit; }
 @media (prefers-reduced-motion:reduce) { #MOONSHINE-lab-notice { animation:none; } }
+
+/* 014 level entry keeps the original exit or continuation at the bottom. */
+#MOONSHINE-lab-notice.MOONSHINE-entry {
+  --ms-prompt-strip:#422e6b;
+  --ms-prompt-title:#9f81e4;
+}
+#MOONSHINE-lab-notice.MOONSHINE-entry:has(.MOONSHINE-lab-notice-confirm) {
+  padding-block-start:max(12px,var(--ms-safe-top,env(safe-area-inset-top))) !important;
+}
+#MOONSHINE-lab-notice.MOONSHINE-entry .MOONSHINE-prompt-body { align-content:start; }
+.MOONSHINE-lab-notice-paragraph { margin:0; font:inherit; color:inherit; }
+.MOONSHINE-lab-notice-paragraph + .MOONSHINE-lab-notice-paragraph { margin-top:.85em; }
+.MOONSHINE-lab-notice-paragraph [data-ms-entry-role="gain"] { color:#8ee8a0; }
+.MOONSHINE-lab-notice-paragraph [data-ms-entry-role="loss"] { color:#ff8a7a; }
+.MOONSHINE-lab-notice-paragraph [data-ms-entry-role="upgrade"] { color:#ffc0b4; }
+.MOONSHINE-lab-notice-paragraph [data-ms-entry-role="card"] { color:#e8d0f0; }
+.MOONSHINE-lab-notice-paragraph [data-ms-entry-role="note"] { color:#a89cbc; }
+.MOONSHINE-lab-notice-paragraph [data-ms-entry-role="gilly"] { color:#6f956f; }
+.MOONSHINE-lab-notice-paragraph [data-ms-entry-role="merlin"] { color:#bdb96d; }
+.MOONSHINE-lab-notice-paragraph [data-ms-entry-role="chaos"] { color:#ff8a5c; }
+.MOONSHINE-lab-notice-paragraph [data-ms-entry-role="grace"] { color:#6fe3ff; }
+
+/* 003 Letter-Panel, shared reading geometry with the Credits screen. */
+#MOONSHINE-lab-notice.MOONSHINE-reading-overlay {
+  --ms-reading-line:#7e57db;
+  --ms-reading-strip:#422e6b;
+  --ms-reading-surface:#171320;
+  --ms-reading-heading:#9f81e4;
+  --ms-reading-ink:#c0adeb;
+}

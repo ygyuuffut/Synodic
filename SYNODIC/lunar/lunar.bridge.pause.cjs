@@ -13,7 +13,7 @@
   function controlMutation(record){if(record.type!=='attributes')return false;var attributes=controls.get(record.target),values=attributes&&attributes.get(record.attributeName),count=values&&values.get(record.oldValue);if(!count)return false;if(count===1)values.delete(record.oldValue);else values.set(record.oldValue,count-1);if(!values.size)attributes.delete(record.attributeName);if(!attributes.size)controls.delete(record.target);return true;}
   var uiDepth = 0, started = 0, pausedStats = null, heldAnimations = [], heldMedia = [], inertNodes = [];
   var playing = new Set(), mediaHooks = new WeakSet(), deferred = [];
-  var safe = '#stg-mobile-tiny-info, #stg-mobile-ingame-options, .stg-mobile-deck-modal, .stg-card-popup-scrim, #stg-confirm-modal, #stg-alert-modal, #stg-slot-picker, .stg-msave-root, #stg-prompt-modal';
+  var safe = '#stg-mobile-tiny-info, #stg-mobile-ingame-options, .stg-mobile-deck-modal, .stg-card-popup-scrim, #stg-confirm-modal, #stg-cw, #stg-alert-modal, #stg-slot-picker, .stg-msave-root, #stg-prompt-modal';
   function active() { return owners.size > 0; }
   function ui(fn) { uiDepth++; try { return fn(); } finally { uiDepth--; } }
   function isUi() {

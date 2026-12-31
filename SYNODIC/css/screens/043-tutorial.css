@@ -1,0 +1,69 @@
+/* 043 / 330 x 456 diagram at 360 x 800. The explanation, not its title, scrolls. */
+#MOONSHINE-menu-info .MOONSHINE-tut-title {
+  background:#422e6b;color:#bba3f3;min-height:22px;display:flex;align-items:center;
+  font-weight:600;flex:none;padding:2px 6px;overflow-wrap:anywhere;
+}
+#MOONSHINE-menu-info .MOONSHINE-mc-nav {
+  background:#171320;height:30px;align-items:center;
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x;
+}
+#MOONSHINE-menu-info .MOONSHINE-mc-nav::-webkit-scrollbar {display:none;width:0;height:0;}
+#MOONSHINE-menu-info .MOONSHINE-mc-tab {
+  display:flex;flex:none;align-items:center;justify-content:center;min-width:36px;max-width:100%;
+  padding:0 10px!important;margin:0!important;border:0!important;background:transparent!important;color:#9f81e4;box-shadow:none!important;
+  height:100%;min-height:0;outline:0;appearance:none;-webkit-tap-highlight-color:transparent;
+  font:500 1.2em/1 var(--SYNODIC-font-ui);white-space:nowrap;cursor:pointer;
+}
+#MOONSHINE-menu-info .MOONSHINE-mc-tab[aria-selected=true] {color:#e3d8f7;}
+#MOONSHINE-menu-info .MOONSHINE-mc-tab-label {
+  width:auto;max-width:0;min-width:0;line-height:1.45;text-transform:uppercase;
+}
+#MOONSHINE-menu-info [aria-selected=true] .MOONSHINE-mc-tab-label {max-width:13em;}
+#MOONSHINE-menu-info .MOONSHINE-mc-tab:focus-visible {outline:1px solid #bfaeeb;outline-offset:-2px;}
+#MOONSHINE-menu-info [data-turning] .MOONSHINE-mc-tab:focus-visible {outline:none;}
+@media(prefers-reduced-motion:no-preference){
+  #MOONSHINE-menu-info .MOONSHINE-mc-tab-label {transition:max-width .2s ease,opacity .16s ease,margin-inline-start .2s ease;}
+  #MOONSHINE-menu-info .MOONSHINE-mc-tab {transition:color .15s ease;}
+}
+.MOONSHINE-tut-viewport {
+  --tut-gap:36px;position:relative;flex:1;min-height:0;
+  overflow:clip;touch-action:pan-y pinch-zoom;overscroll-behavior-x:contain;
+}
+.MOONSHINE-tut-track {position:relative;width:calc(100% + var(--tut-gap));height:100%;}
+.MOONSHINE-tut-page {
+  position:absolute;inset:0 auto 0 0;width:calc(100% - var(--tut-gap));
+  display:grid;grid-template-rows:minmax(0,1fr) min(132px,32%);min-height:0;
+}
+.MOONSHINE-tut-viewport[aria-busy=true] .MOONSHINE-tut-scene {border-radius:18px;}
+#MOONSHINE-menu-info .MOONSHINE-tut-reading {
+  border-top:1px solid #422e6b;display:grid!important;grid-template-rows:auto minmax(0,1fr);
+  padding:7px 10px;gap:5px;min-height:0;min-width:0;overflow:hidden;
+}
+.MOONSHINE-tut-heading {font-weight:600;color:#e0d7f3;overflow-wrap:anywhere;}
+#MOONSHINE-menu-info .MOONSHINE-tut-text {
+  min-width:0;min-height:0;max-height:100%;line-height:1.27;color:#b49ae8;overflow:auto;overflow-wrap:anywhere;
+  overscroll-behavior:contain;white-space:pre-wrap;touch-action:pan-y;
+}
+.MOONSHINE-tut-scene {
+  position:relative;overflow:hidden;container-type:size;touch-action:pan-y pinch-zoom;
+  background:#100d17;display:grid;place-items:center;
+}
+.MOONSHINE-tut-example {position:relative;width:min(100%,72.36842cqh);aspect-ratio:330/456;min-height:0;}
+.MOONSHINE-tut-drawing {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none;}
+/* The same faint circle as 026, with the hit area fitted to each illustrated layout. */
+#MOONSHINE-menu-info .MOONSHINE-scan-region {
+  position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;
+  width:min(44px,13cqw,10.4cqh);aspect-ratio:1;min-width:0;min-height:0;
+  cursor:pointer;padding:0;border:0;outline:0;border-radius:50%;appearance:none;
+  background:transparent!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent;
+}
+#MOONSHINE-menu-info .MOONSHINE-scan-region::before {
+  background:rgb(255 213 64 / 32%);box-shadow:0 0 0 1px #ffe58b,0 0 5px 2px #171320;
+}
+#MOONSHINE-menu-info .MOONSHINE-scan-region:is([aria-pressed=true],:focus-visible)::before {
+  background:#ffe380;box-shadow:0 0 0 2px #171320,0 0 0 4px #ffdd70,0 0 10px 4px #f0bf3380;
+}
+@media(prefers-reduced-motion:no-preference){
+  #MOONSHINE-menu-info .MOONSHINE-scan-region::before {transition:background .17s,box-shadow .17s;}
+}
+.MOONSHINE-tut-title::after {content:attr(data-position);margin-inline-start:auto;white-space:nowrap;font-weight:400;}
