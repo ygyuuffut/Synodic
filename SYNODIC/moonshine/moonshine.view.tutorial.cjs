@@ -16,7 +16,7 @@
       [214, 292, "Deploy", "Use the arrows on Select Your Tiny to choose an unlocked character. Tap Deploy at the bottom right to meet Professor Arc.", [233, 273, 96, 41]],
       [246, 345, "Continue Run", "Resume the newest save for this edition (PC or DEMO). If you see Run Interrupted after reloading the map, tap OK, then choose Continue Run or Load.", [35, 327, 260, 37]],
       [84, 386, "New Run", "The next Auto Save replaces only this edition’s previous Auto Save. You keep your manual slots and the other edition’s saves. Tap Cancel to go back.", [35, 368, 260, 37]],
-      [232, 428, "Load", "Choose a slot to load. If you see Older saves, back them up first. Only import a save if you played it in this edition.", [35, 410, 260, 37]]
+      [232, 428, "Load", "Open a current slot to resume. To recover an older save, use EXPORT to keep a backup, then IMPORT to copy it to an empty manual slot. Check the edition before importing a shared save.", [35, 410, 260, 37]]
     ]],
     ["Upgrade", "manufacturing", "Your first upgrade", "At Professor Arc, open Actions and choose Upgrade. Finish any card removal before you choose Explore Lab or Embark.", [
       [245, 56, "Upgrade", "Tap the gold row to highlight it, then tap it again to see the offers. If it’s already highlighted, tap once.", [15, 37, 290, 36]],
@@ -59,11 +59,11 @@
       [124, 119, "Check an outcome", "The percentage on a small card is its chance. Tap a card to read its effect. Previewing it doesn’t grant it or use a charge. If there are more than four cards, scroll down to see them.", [43, 65, 243, 313]],
       [304, 330, "Go back", "Tap outside a child card to return to the same position in the list. Tap the background outside the main panel to close it.", [294, 39, 36, 380]]
     ]],
-    ["Scan", "scanner", "Catch the hearts", "In Actions, tap a scan choice to read it and again to confirm. Tap Scan to open the scanner. Some scans show hearts and others show a map with circles.", [
-      [232, 58, "Scan", "Tap the gold Scan row in Actions to select it. Tap again to open the scanner. Continue is unavailable until the scan is complete.", [12, 37, 300, 37]],
+    ["Scan", "scanner", "Catch the hearts", "Tap a scan choice in Actions twice to confirm. Switched from desktop mid-scan? Open Actions and tap Scan twice to resume with the hearts you already caught.", [
+      [232, 58, "Scan", "Tap the gold Scan row in Actions to select it. Tap again to open the scanner. For scans started here, finish the scan to unlock Continue.", [12, 37, 300, 37]],
       [104, 293, "Catch a heart", "Tap the gold hearts as they appear. Each hit reveals a clue. If Freeze is available, use it once to hold the hearts still for a moment.", [30, 246, 100, 100]],
       [268, 128, "Report", "Open the report to read the clues you’ve found. Switch back to Scanner to catch the remaining hearts.", [277, 99, 51, 29]],
-      [219, 423, "Close", "Return to Actions. Reopen Scan if you missed any hearts. Once the scan is complete, tap Continue to move on.", [235, 403, 94, 44]]
+      [219, 423, "Close", "Return to Actions. A scan started on desktop keeps its original story choices. Reopen Scan to catch more hearts before moving on.", [235, 403, 94, 44]]
     ]],
     ["Regions", "scan_report", "Explore a scan map", "The pin shows your current location. Look for faint circles across the map. These examples explain the controls without using a real scan.", [
       [124, 36, "Viewing angles", "This map has one view. When other numbered tabs appear, tap them to find more circles. Your discoveries carry over between angles.", [112, 23, 100, 23]],
@@ -71,7 +71,7 @@
       [231, 229, "Zoom and pan", "Spread two fingers to zoom in. Drag the map to reach a small target. Pinch to zoom back out.", [222, 275, 51, 68]],
       [250, 37, "Check your report", "Open Report to check for missing entries. Read all required regions to collect the bonus automatically.", [225, 8, 50, 30]],
       [124, 394, "Scan bonus", "Complete a diagram for the first time to raise your Data cap. Completing it again in a later run earns Data instead.", [56, 346, 217, 72]],
-      [195, 426, "Close the scanner", "Close returns you to the map or scene. You can open the scanner again to inspect the diagram.", [215, 418, 59, 31]]
+      [195, 426, "Close the scanner", "Switching from desktop keeps the regions you read. Tap Scan on the map toolbar or reopen Scan in the story’s Actions menu.", [215, 418, 59, 31]]
     ]],
     ["Results", "dev_report", "After combat", "The upper panel shows a win. The lower panel shows a defeat. Your buttons and what happens next depend on the outcome.", [
       [226, 135, "Rewards", "The folder shows Data. The sprout and the burst show Grace and Chaos. Check the amounts offered for this fight.", [15, 122, 299, 63]],
@@ -79,15 +79,19 @@
       [300, 207, "Accept", "Collect the listed rewards. If a card notice has a page count, swipe to review the cards before tapping outside to continue.", [241, 191, 80, 31]],
       [207, 421, "After a defeat", "Tap Continue to follow the outcome. If a run report appears, scroll through the results, then use its Continue button.", [243, 408, 79, 34]]
     ]],
-    ["Save", "save", "Save or resume", "On the map, tap the gear and open Save and Load. Check the edition in the title. These examples show an older save, a manual slot and a grey save disk.", [
-      [298, 51, "In-Game Settings", "From the map, tap the gear. In Ingame Options, tap the disk at the top right to open Save and Load.", [290, 12, 34, 37]],
-      [260, 125, "Auto Save", "PC and DEMO keep separate saves. Continue Run opens the newest manual or automatic save for this edition. Use a manual slot to keep a particular moment.", [27, 103, 277, 41]],
-      [138, 330, "Save in a slot", "Expand a manual slot and tap the disk at the bottom to save. In a filled slot it sits between LOAD and EXPORT. Check the slot before confirming Overwrite.", [122, 310, 84, 38]],
-      [47, 330, "Load a specific save", "Choose Load on the home screen, open the slot you want, then tap LOAD.", [30, 309, 92, 38]],
-      [286, 330, "Keep a backup", "Tap EXPORT to download a copy of a saved run. To restore a file from this edition, open Load and tap Import in an empty manual slot.", [210, 309, 94, 38]],
-      [139, 381, "Cannot save here", "Tap a grey save disk during a story or battle for a reminder. Return to the map to save. In Load, the Import button beside a grey disk lets you restore a file.", [37, 357, 256, 97]],
-      [112, 217, "Back up an older save", "In Load, open a row under Older saves and tap Back up to download the original. You can still back it up when all your slots are full.", [30, 224, 96, 40]],
-      [218, 217, "Import an older save", "Only import saves you played in this edition. Tap Import and confirm the first empty manual slot. The original and Auto Save stay intact. Tap LOAD on the copy to resume.", [204, 224, 96, 40]]
+    ["Save", "save", "Save or resume", "Open Save and Load from the gear on the map. Only the demo adds DEMO to the title. These examples show the controls for a current slot and an older save.", [
+      [298, 51, "In-Game Settings", "Tap the gear on the map, then tap the disk at the top right of Ingame Options.", [290, 12, 34, 37]],
+      [260, 113, "Auto Save", "Continue Run uses the newest manual or automatic save for this edition. Auto Save updates as you play. You cannot write to it by hand, rename it or delete it here.", [27, 96, 277, 38]],
+      [163, 211, "Save in a slot", "Open a current manual slot and tap the disk to save your run. If the slot is filled, check which save will be replaced before confirming Overwrite.", [122, 195, 84, 38]],
+      [47, 213, "Load a specific save", "Choose Load on the home screen, open a current slot and tap LOAD. To play an older save, import a copy first.", [30, 195, 91, 38]],
+      [286, 213, "Keep a backup", "Tap EXPORT to download a copy. To restore a file from this edition, choose Load and tap Import in an empty manual slot.", [210, 195, 94, 38]],
+      [142, 385, "Cannot save here", "During a story or battle, tap the grey disk in a current manual slot for a reminder. Return to the map to save.", [37, 357, 256, 97]],
+      [285, 333, "Export an older save", "Open the row with the history icon and tap EXPORT to download the original. This works even when all your current slots are full.", [211, 316, 92, 38]],
+      [48, 333, "Import an older save", "Tap IMPORT and confirm the first empty manual slot. The original and Auto Save stay intact. Tap LOAD on the copy to resume. Only import shared saves you played in this edition.", [30, 316, 91, 38]],
+      [104, 249, "Version history", "When the game version changes, each edition keeps the latest older Auto Save and three latest older manual saves. Older entries drop out as newer ones replace them. Shared saves are listed separately.", [34, 235, 260, 24]],
+      [223, 182, "Game version", "The line above the buttons shows the STG version recorded in that save. Unknown means the file has no version label. Only the demo shows DEMO after the title.", [64, 175, 201, 19]],
+      [158, 337, "Save the current run", "The disk on an older manual save writes your current run to an empty slot in this edition. It leaves the older save untouched. Use IMPORT for a copy of the older run.", [122, 316, 84, 38]],
+      [281, 271, "Manage an older slot", "Use the pencil to rename a manual save or the red bin to delete it after confirmation. Export a backup first. Changes to shared saves affect both editions.", [29, 261, 274, 36]]
     ]],
     ["Report", "download", "Finish a run", "Scroll down past Final Upgrades. If this ending brings resources back to the Lab, Statistics Recovery lists them there. Tap Continue to follow your ending.", [
       [272, 31, "Download the report", "Tap the download icon to keep a picture of your results, including any recovered resources. Use EXPORT in Save and Load for a playable backup.", [286, 15, 38, 30]],

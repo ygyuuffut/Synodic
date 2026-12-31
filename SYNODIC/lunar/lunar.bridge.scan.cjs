@@ -1,4 +1,4 @@
-/* Deferred native choice handles. No scanner DOM, timers, motion or game fork. */
+/* Native choice and readout lifetimes. MOONSHINE owns the mobile scanner. */
 (function(){'use strict';var L=window.LUNAR,log=L.logger.scope('LUNAR.scan'),pending=null,replaying=false,sequence=0,tokens=new Set(),tokenSequence=0;
  function mobile(){return STG_DISPLAY_CONFIG.detectMode()==='mobile';}
  function root(kind){return Array.from(document.querySelectorAll(kind==='body'?'#stg-body-root':'#stg-encounter-root')).find(function(el){return !el.closest('.passage-out');});}
@@ -13,10 +13,28 @@
  // Presentation shares the live, unclaimed choice order and the same image
  // lookup as capture. A preview must not create a scanner session.
  function hasBodyScan(index){return !!bodyImage(choice('body',index));}
- function cancel(reason){if(!pending)return;log.info('SCAN_CANCELLED',{transaction:pending.id,reason:reason});pending=null;tokens.clear();if(typeof window.stgHeartsStop==='function')window.stgHeartsStop();L.bridge.port.emit(['scan','actions']);}
+ function cancel(reason){
+  if(!pending)return;
+  var prior=pending;pending=null;tokens.clear();
+  log.info('SCAN_CANCELLED',{transaction:prior.id,reason:reason});
+  if(prior.session===window._stgHeartsSession&&typeof window.stgHeartsStop==='function')window.stgHeartsStop();
+  L.bridge.port.emit(['scan','actions']);
+ }
+ function sameResponse(transaction){
+  return !window._stgGalReplay&&transaction.game.player&&
+   (transaction.kind==='body'?transaction.character===window._stgBodyChar&&transaction.nodeKey===window._stgBodyNode:
+    transaction.kind==='encounter'?transaction.event===window.stgCurrentEncounterEv:true);
+ }
+ function sameStory(transaction){
+  if(!transaction.resumed)return choice(transaction.kind,transaction.index)===transaction.choice;
+  // The desktop choice is already consumed. Its response, not the old
+  // visible choice index, is the lifetime of the remaining heart targets.
+  return transaction.session.claimKey===transaction.key&&sameResponse(transaction);
+ }
  function valid(){
   if(!pending)return false;
-  if(!mobile()||pending.scope!==L.buffer.getScope()||pending.game!==window._STG||!pending.root.isConnected||pending.root!==root(pending.kind)||pending.root.closest('.passage-out')||pending.session!==window._stgHeartsSession||choice(pending.kind,pending.index)!==pending.choice){cancel('stale-context');return false;}
+  if(!mobile()||pending.scope!==L.buffer.getScope()||pending.game!==window._STG||!pending.root.isConnected||pending.root!==root(pending.kind)||pending.root.closest('.passage-out')||pending.session!==window._stgHeartsSession||!sameStory(pending)){cancel('stale-context');return false;}
+  if(pending.resumed&&!pending.image)pending.image=L.adapter.images.scan(pending.art);
   return true;
  }
  function read(){if(!valid())return null;return L.adapter.scan.read(pending,pending.session,pending.config,pending.data,!!(window._STG&&_STG.advancedScans),{minimum:Number(window.STG_HEART_SPAWN_INTERVAL_MIN)||1400,maximum:Number(window.STG_HEART_SPAWN_INTERVAL_MAX)||3200,flight:Number(window.STG_HEART_FLIGHT_MS)||16000,limit:Math.max(1,Math.min(2,Number(window.STG_HEART_MAX_ON_SCREEN)||2))});}
@@ -24,7 +42,12 @@
  function inspection(id){if(!valid()||pending.id!==id||!(Number(pending.config.maxClicks)>0)||!(Number(pending.session.clickedTotal)>=Number(pending.config.maxClicks)))return null;return {id:pending.id,image:pending.image};}
  function capture(kind,original,self,args){
   if(!mobile()||replaying)return original.apply(self,args);
-  if(valid())return false;
+  if(valid()){
+   // A retired Body index may now point at a different unclaimed option.
+   var list=pending.resumed&&pending.root.querySelector('#enc-choices');
+   if(!list||list.style.display==='none'||pending.kind!==kind||choice(kind,args[0])===pending.choice)return false;
+   cancel('new-choice');
+  }
   var c=choice(kind,args[0]),key=kind==='body'?c&&c.claimKey:c&&(c.scanKey||'enc_'+((window.stgCurrentEncounterEv||{}).id||'scan'));
   var image=kind==='body'?bodyImage(c):c&&c.scanImage;
   if(!image)return original.apply(self,args);
@@ -40,11 +63,19 @@
  function release(id,key){if(!valid()||pending.id!==id)return false;return tokens.delete(key);}
  function feedback(name){L.bridge.pause.ui(function(){if(typeof window.stgSfx==='function')window.stgSfx(name);});}
  function hit(id,key){var value=read();if(!value||value.id!==id||value.complete||!tokens.delete(key))return false;pending.session.clickedTotal++;pending.session.heartIdCounter++;feedback('purple');
-  var next=read();log.info(next.complete?'SCAN_COMPLETE':'SCAN_REPORT_UNLOCKED',{transaction:id,count:next.count,maximum:next.maximum});L.bridge.port.emit(['scan']);return next;
+  var next=read();
+  if(next.complete&&pending.resumed&&pending.finish){
+   // Only the last newly earned hit can finish the native capture. No
+   // choice callback, data payment, or response playback belongs here.
+   var finish=pending.finish;pending.finish=null;
+   L.bridge.pause.game(function(){finish.call(window);});
+   log.info('SCAN_DESKTOP_COMPLETION',{transaction:id,captured:!!window._stgScanCompletionGrantFired});
+  }
+  log.info(next.complete?'SCAN_COMPLETE':'SCAN_REPORT_UNLOCKED',{transaction:id,count:next.count,maximum:next.maximum});L.bridge.port.emit(['scan']);return next;
  }
  function freeze(id){var value=read();if(!value||value.id!==id||!value.freezeAvailable)return false;pending.session.freezeUsed=true;feedback('block');L.bridge.port.emit(['scan']);return true;}
  function suspend(id){if(!valid()||pending.id!==id)return false;tokens.clear();return true;}
- function proceed(id){var value=read();if(!value||value.id!==id)return false;if(!value.canContinue){log.info('SCAN_CONTINUE_BLOCKED',{transaction:id,count:value.count,maximum:value.maximum});return false;}var transaction=pending;pending=null;tokens.clear();replaying=true;
+ function proceed(id){var value=read();if(!value||value.id!==id)return false;if(value.resumed||!value.canContinue){log.info('SCAN_CONTINUE_BLOCKED',{transaction:id,count:value.count,maximum:value.maximum,resumed:value.resumed});return false;}var transaction=pending;pending=null;tokens.clear();replaying=true;
   log.info('SCAN_SETTLE_START',{transaction:id,count:value.count,complete:value.complete});
   try{return L.bridge.pause.game(function(){
    // Native rewards/effects, authored outcome chunks and callback chain run once.
@@ -63,18 +94,38 @@
  // The retained native overlay owns hit rules, saved progress and the
  // once-per-run reward. Only expose a bounded snapshot and current handles.
  var live=null,angles=['kneel','below','close'];
+ function parentFor(ov){
+  return ov._rsSpec==='stomach'?document.querySelector('.passage:not(.passage-out) #stg-stomach-root'):root('encounter')||root('body');
+ }
+ function interactiveContext(ov,parent,resumed){
+  return {id:'interactive-'+(++sequence),node:ov,parent:parent,game:window._STG,
+   kind:ov._rsSpec==='stomach'?'map':parent.id==='stg-body-root'?'body':'encounter',
+   event:window.stgCurrentEncounterEv,character:window._stgBodyChar,nodeKey:window._stgBodyNode,
+   scope:L.buffer.getScope(),resumed:resumed,diagrams:new Map()};
+ }
  function current(){
   if(!mobile())return null;
+  if(live&&live.resumed&&!sameResponse(live))live=null;
+  if(window._stgGalReplay)return null;
   var ov=document.getElementById('stg-scan-overlay');
-  if(!ov||!ov._rsSpec||!ov.classList.contains('stg-rs')||!window.STG_INSIDE_SCAN_SPECS[ov._rsSpec])return null;
-  var parent=ov._rsSpec==='stomach'?document.querySelector('.passage:not(.passage-out) #stg-stomach-root'):root('encounter')||root('body');
-  if(!parent||parent.closest('.passage-out'))return null;
-  if(!live||live.node!==ov){
-   live={id:'interactive-'+(++sequence),node:ov,parent:parent,game:window._STG,diagrams:new Map()};
+  if(!ov&&live&&live.resumed)ov=live.node;
+  if(!ov||!ov._rsSpec||!ov.classList.contains('stg-rs')||!(window.STG_INSIDE_SCAN_SPECS||{})[ov._rsSpec])return null;
+  var parent=parentFor(ov);
+  if(live&&live.node===ov){
+   if(live.parent===parent&&live.game===window._STG&&live.scope===L.buffer.getScope())return live;
+   if(live.resumed)live=null;
+   return null;
   }
-  return live.parent===parent&&live.game===window._STG?live:null;
+  if(!parent||parent.closest('.passage-out'))return null;
+  live=interactiveContext(ov,parent,false);
+  return live;
  }
  function source(){var ctx=current();return ctx&&ctx.node._rsSpec;}
+ function resumedInteractive(){
+  var ctx=current();
+  if(!ctx||!ctx.resumed||ctx.node._rsSpec==='stomach')return null;
+  return {id:ctx.id,complete:!!window.stgInsideRectumState(ctx.node._rsSpec).done};
+ }
  function gillyComplete(){
   var ctx=current();
   if(!ctx||ctx.node._rsSpec!=='gillyButt')return false;
@@ -148,11 +199,21 @@
   return interactive();
  }
  function installInteractive(){
-  var info=window.stgInsideRectumInfo,hide=window.stgHideScanOverlay;
+  var info=window.stgInsideRectumInfo,hide=window.stgHideScanOverlay,open=window.stgInsideRectumScan;
   if(!info||info._lunarScan)return;
+  // Skip-to-end can run the same chunk's onShow again. A desktop-to-mobile
+  // readout is detached, so STG's usual getElementById reuse path cannot
+  // see it. Refresh that same location without scheduling a second window.
+  if(typeof open==='function')window.stgInsideRectumScan=function(where,key){
+   var ctx=live&&live.resumed&&current();
+   if(!ctx||ctx.node._rsSpec!==(key||'rectum'))return open.apply(this,arguments);
+   ctx.node._rsWhere=where||window.stgInsideScanSpec(ctx.node._rsSpec).where;
+   window.stgInsideRectumInfo(ctx.node);
+   L.bridge.port.emit(['scan','location']);
+  };
   window.stgInsideRectumInfo=function(ov,type){
    if(!mobile()||!ov||!ov._rsSpec)return info.apply(this,arguments);
-   L.bridge.native.suppress(ov);
+   if(ov.isConnected)L.bridge.native.suppress(ov);
    // Skip the desktop typewriter timers. The native claim listener is
    // installed synchronously by the same readout.
    var result=info.call(this,ov);
@@ -162,28 +223,73 @@
   window.stgInsideRectumInfo._lunarScan=true;
   window.stgHideScanOverlay=function(){
    var had=!!live;live=null;
+   if(pending&&pending.resumed)cancel('native-close');
    var result=hide.apply(this,arguments);
    if(had&&mobile())L.bridge.port.emit(['scan','location']);
    return result;
   };
  }
- // Hand off only after the original desktop overlay has finished leaving.
- // The game drops its id at fade-out start, before removing the node.
- var desktopScan=null;
- function retainDesktop(){
-  if(desktopScan)return true;
-  var node=document.getElementById('stg-scan-overlay');
-  if(!node||!node.parentNode)return false;
-  desktopScan=node;
-  log.info('DESKTOP_SCAN_HANDOFF_DEFERRED');
-  var observer=new MutationObserver(function(){
-   if(node.isConnected)return;
-   observer.disconnect();desktopScan=null;
-   log.info('DESKTOP_SCAN_HANDOFF_READY');
-   window.dispatchEvent(new Event('stg-display-config-change'));
+ // A desktop-only boot need not have installed any scanner hooks yet. Read
+ // the native live session and the authored response, including a Body
+ // choice already filtered out of the visible list by its claim.
+ function desktopStory(){
+  var session=window._stgHeartsSession,key=session&&session.claimKey;
+  var config=(window.STG_SCAN_HEART_CONFIG||{})[key],data=(window.STG_SCAN_DATA||{})[key];
+  if(!key||!config||!data||typeof window.stgScanRefreshDataReadout!=='function')return null;
+  var body=root('body'),kind=body?'body':'encounter',parent=body||root('encounter');
+  if(!parent)return null;
+  var character=window._stgBodyChar,node=window._stgBodyNode,ev=window.stgCurrentEncounterEv;
+  var ch=(window.STG_BODY_EXPLORATION||{})[character],page=body?ch&&ch.nodes&&ch.nodes[node]:ev;
+  var c=page&&(page.choices||[]).find(function(option){
+   return body?option.claimKey===key:option.scanKey===key;
   });
-  observer.observe(node.parentNode,{childList:true});
-  return true;
+  var art=body?bodyImage(c):c&&c.scanImage;
+  if(!art)return null;
+  return {id:'scan-'+(++sequence),resumed:true,scope:L.buffer.getScope(),game:window._STG,
+   root:parent,kind:kind,character:character,nodeKey:node,event:ev,choice:c,session:session,
+   key:key,art:art,label:c.scanLabel||c.label||'Scan',config:config,data:data,
+   finish:!window._stgScanCompletionGrantFired&&session.clickedTotal<config.maxClicks?window.stgScanRefreshDataReadout:null};
+ }
+ function retiredClick(event){event.stopImmediatePropagation();event.preventDefault();}
+ function retireDesktop(node){
+  // An old detached heart listener would otherwise credit the next session.
+  node.querySelectorAll('button,.stg-heart,.stg-rs-hot').forEach(function(el){
+   el.addEventListener('click',retiredClick,true);
+   if(el._stgPingT)clearTimeout(el._stgPingT);
+  });
+  var info=node.querySelector('.stg-rs-info');
+  if(info&&info._twTimers){info._twTimers.forEach(clearTimeout);info._twTimers=[];}
+  // Native hide releases the freeze/spawn timers and animations. Its 280ms
+  // decorative exit cannot straddle the change of renderer.
+  window.stgHideScanOverlay();
+  node.remove();
+  window.stgScanRefreshDataReadout=null;
+ }
+ function handoffDesktop(){
+  var node=document.getElementById('stg-scan-overlay');
+  document.querySelectorAll('.stg-scan-overlay.stg-scan-leaving').forEach(function(el){el.remove();});
+  if(!node||!node.isConnected)return;
+  try{
+   install();
+   var gallery=!!window._stgScanGallery||!!window._stgGalReplay;
+   var eligible=!gallery&&window._STG&&window._STG.player;
+   var spec=node._rsSpec,story=null,map=null;
+   if(eligible&&spec&&node.classList.contains('stg-rs')&&(window.STG_INSIDE_SCAN_SPECS||{})[spec]){
+    var parent=parentFor(node);
+    // Native region/pose commands take the original readout as a handle.
+    // Retain it detached until its parent, run or native scan is retired.
+    if(parent)map=interactiveContext(node,parent,true);
+   }else if(eligible&&!spec)story=desktopStory();
+   retireDesktop(node);
+   if(gallery)document.body.classList.remove('gal-scan-up');
+   if(story){
+    pending=story;tokens.clear();window._stgHeartsSession=story.session;
+   }
+   live=map;
+   log.info('DESKTOP_SCAN_HANDOFF',{source:gallery?'gallery':map?spec:story?story.kind:'closed',
+    transaction:story?story.id:map?map.id:null,count:story?story.session.clickedTotal:0});
+   L.bridge.port.emit(['scan','actions','location']);
+  }catch(error){log.error('DESKTOP_SCAN_HANDOFF_FAILED',error);throw error;}
  }
  function install(){
   installInteractive();
@@ -192,7 +298,7 @@
   [['stgBodyExplorationChoose','body'],['stgEncounterEventChoose','encounter']].forEach(function(entry){var original=window[entry[0]];if(typeof original!=='function'||original._lunarScan)return;var wrapped=function(){return capture(entry[1],original,this,arguments);};Object.assign(wrapped,original);wrapped._lunarScan=true;window[entry[0]]=wrapped;});
   var show=window.stgShowScanOverlay;if(typeof show==='function'&&!show._lunarScan){var wrapper=function(){try{if(mobile()&&replaying)return;return show.apply(this,arguments);}catch(error){if(L.recovery)L.recovery.remember(error);throw error;}};Object.assign(wrapper,show);wrapper._lunarScan=true;window.stgShowScanOverlay=wrapper;}
  }
- L.bridge.scan=Object.freeze({install:install,retainDesktop:retainDesktop,source:source,interactive:interactive,part:part,angle:angle,gillyComplete:gillyComplete,hasBodyScan:hasBodyScan,read:read,inspection:inspection,token:token,release:release,hit:hit,freeze:freeze,suspend:suspend,proceed:proceed,cancel:cancel});
- window.addEventListener('LUNAR-navigation',function(e){if(e.detail&&e.detail.type===':passageinit')cancel('navigation');});
- window.addEventListener('stg-display-config-change',function(){if(!mobile())cancel('mode-change');});
+ L.bridge.scan=Object.freeze({install:install,handoffDesktop:handoffDesktop,resumedInteractive:resumedInteractive,source:source,interactive:interactive,part:part,angle:angle,gillyComplete:gillyComplete,hasBodyScan:hasBodyScan,read:read,inspection:inspection,token:token,release:release,hit:hit,freeze:freeze,suspend:suspend,proceed:proceed,cancel:cancel});
+ window.addEventListener('LUNAR-navigation',function(e){if(e.detail&&e.detail.type===':passageinit'){live=null;cancel('navigation');}});
+ window.addEventListener('stg-display-config-change',function(){if(!mobile()){live=null;cancel('mode-change');}});
 })();

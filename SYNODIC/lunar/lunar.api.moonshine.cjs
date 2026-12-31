@@ -42,6 +42,7 @@
   var acceptFullVersion=command('compendium.resolveFullVersion',L.bridge.compendium.resolveFullVersion);
   L.api.moonshine=Object.freeze({
     version:1,apiVersion:L.bridge.mods.apiVersion,
+    settings:Object.freeze({takeDeveloperEntry:L.bridge.settings.takeDeveloperEntry}),
     audio:Object.freeze({read:function(){return immutable(L.bridge.settings.audio());},
       set:command('audio.set',L.bridge.settings.setAudio)}),
     clipMarker:Object.freeze({open:command('clipMarker.open',function(){return immutable(L.bridge.settings.clipMarker());})}),
@@ -95,6 +96,9 @@
       legacy:L.bridge.saves.legacy,
       exportLegacy:command('saves.exportLegacy',L.bridge.saves.exportLegacy),
       importLegacy:command('saves.importLegacy',L.bridge.saves.importLegacy),
+      renameLegacy:command('saves.renameLegacy',L.bridge.saves.renameLegacy),
+      deleteLegacy:command('saves.deleteLegacy',L.bridge.saves.deleteLegacy),
+      saveCurrentCopy:command('saves.saveCurrentCopy',L.bridge.saves.saveCurrentCopy),
       refreshMenu:command('saves.refreshMenu',L.bridge.main_menu.refreshSaves),
       subscribeAutosave:L.bridge.saves.subscribeAutosave,
       loadAutosave:command('saves.loadAutosave',L.bridge.saves.loadAutosave)

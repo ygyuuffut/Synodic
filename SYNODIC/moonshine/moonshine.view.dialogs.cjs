@@ -242,14 +242,10 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     }
   }
 
-  // The normal Developer route owns its filter and trays inside Settings.
-  // A menu already open on desktop can arrive without that host. Keep its
-  // legend, tabs, buttons and original Close together in the reading panel.
-  function readingDialog(id, dev) {
-    var overlay = viewDocument.getElementById(id);
-    if (!overlay || !mobile() || overlay.classList.contains("stg-ms-dev-inline")) return;
+  function credits() {
+    var overlay = viewDocument.getElementById("stg-credits");
+    if (!overlay || !mobile()) return;
     if (overlay._stgReadingDialog) { syncOverlay(overlay); return; }
-    if (dev && surface.STG_MOBILE_SETTINGS && surface.STG_MOBILE_SETTINGS.mountDeveloperMenu(overlay)) return;
     var card = overlay.firstElementChild;
     var header = card && card.children[0];
     var body = card && card.children[1];
@@ -257,45 +253,32 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     var title = header && header.firstElementChild;
     if (!body || !close || !title) return;
     syncOverlay(overlay);
-    if (dev) {
-      // 0.3000's second child may be the legend, not the action list.
-      body = viewDocument.createElement("div");
-      body.append(...Array.from(card.children).slice(1));
-      card.appendChild(body);
-    }
     var footer = viewDocument.createElement("footer");
     var parts = { overlay: overlay, panel: card, layout: card, header: header,
       title: title, copy: body, actions: footer };
-    var state = { parts: parts, close: close, dev: dev, defaults: [], copyTabIndex: body.getAttribute("tabindex") };
+    var state = { parts: parts, close: close, defaults: [], copyTabIndex: body.getAttribute("tabindex") };
     overlay._stgReadingDialog = state;
-    setText(title, dev ? (overlay.classList.contains("stg-pt-menu") ? "Playtester Links" : "Dev Features") : "Credits");
+    setText(title, "Credits");
     setText(close, "Close");
     body.tabIndex = 0;
-    overlay.classList.add(dev ? "stg-mobile-dev-reading" : "stg-mobile-credits-panel");
+    overlay.classList.add("stg-mobile-credits-panel");
     readingPanel(parts, true);
     footer.appendChild(close);
     card.appendChild(footer);
-    if (dev) {
-      MOONSHINE_COMPONENTS.button(close, { style: "translucent", size: "regular", appearance: "panel" });
-      LUNAR.api.moonshine.logger.scope('MOONSHINE.dialogs').info('DEV_MENU_STANDALONE', {
-        playtester: overlay.classList.contains("stg-pt-menu")
-      });
-    } else {
-      close.classList.add("stg-mobile-credits-close");
-      // Keep native names, individual accents and the final thank-you.
-      body.querySelectorAll("[style]").forEach(function (node) {
-        var color = node.style.color;
-        var role = color === "rgb(255, 158, 208)" ? "heading" : color === "rgb(232, 214, 238)" ? "default" : null;
-        if (!role) return;
-        var className = "stg-mobile-credit-" + role;
-        node.classList.add(className);
-        state.defaults.push({ node: node, className: className });
-      });
-    }
+    close.classList.add("stg-mobile-credits-close");
+    // Keep native names, individual accents and the final thank-you.
+    body.querySelectorAll("[style]").forEach(function (node) {
+      var color = node.style.color;
+      var role = color === "rgb(255, 158, 208)" ? "heading" : color === "rgb(232, 214, 238)" ? "default" : null;
+      if (!role) return;
+      var className = "stg-mobile-credit-" + role;
+      node.classList.add(className);
+      state.defaults.push({ node: node, className: className });
+    });
   }
 
-  function restoreReadingDialog(id) {
-    var overlay = viewDocument.getElementById(id);
+  function restoreCredits() {
+    var overlay = viewDocument.getElementById("stg-credits");
     var state = overlay && overlay._stgReadingDialog;
     if (!state) return;
     var parts = state.parts;
@@ -304,22 +287,17 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     restoreText(parts.title);
     readingPanel(parts, false);
     parts.actions.remove();
-    if (state.dev) {
-      parts.copy.replaceWith(...Array.from(parts.copy.childNodes));
-    } else {
-      state.defaults.forEach(function (item) { item.node.classList.remove(item.className); });
-      state.close.classList.remove("stg-mobile-credits-close");
-      if (state.copyTabIndex === null) parts.copy.removeAttribute("tabindex");
-      else parts.copy.setAttribute("tabindex", state.copyTabIndex);
-    }
-    overlay.classList.remove("stg-mobile-dev-reading", "stg-mobile-credits-panel");
+    state.defaults.forEach(function (item) { item.node.classList.remove(item.className); });
+    state.close.classList.remove("stg-mobile-credits-close");
+    if (state.copyTabIndex === null) parts.copy.removeAttribute("tabindex");
+    else parts.copy.setAttribute("tabindex", state.copyTabIndex);
+    overlay.classList.remove("stg-mobile-credits-panel");
     restoreOverlay(overlay);
     delete overlay._stgReadingDialog;
   }
 
   function restore() {
-    restoreReadingDialog("stg-credits");
-    restoreReadingDialog("stg-dev-menu");
+    restoreCredits();
     var fs = viewDocument.getElementById("stg-fs-prompt");
     if (fs) {
       fs.classList.remove("stg-mobile-fs-dialog");
@@ -384,20 +362,26 @@ var setTimeout=surface.setTimeout,setInterval=surface.setInterval,requestAnimati
     hooked._stgMobileDialogHook = true;
     surface[name] = hooked;
   }
+  function developer() {
+    var overlay = viewDocument.getElementById("stg-dev-menu");
+    if (overlay && mobile() && !overlay.classList.contains("stg-ms-dev-inline") && surface.STG_MOBILE_SETTINGS) {
+      surface.STG_MOBILE_SETTINGS.mountDeveloperMenu(overlay);
+    }
+  }
   function mount() {
     wrap("stgMaybeShowFullscreenPrompt", fullscreen);
     wrap("stgShowConfirmModal", confirm);
     wrap("stgShowAlertModal", confirm);
     wrap("stgShowPromptModal", confirm);
     wrap("stgShowConsentOverlay", age);
-    wrap("stgOpenCredits", function () { readingDialog("stg-credits", false); });
-    wrap("stgShowDevMenu", function () { readingDialog("stg-dev-menu", true); });
+    wrap("stgOpenCredits", credits);
+    wrap("stgShowDevMenu", developer);
     fullscreen();
     confirm();
     confirm(null, true);
     age();
-    readingDialog("stg-credits", false);
-    readingDialog("stg-dev-menu", true);
+    credits();
+    developer();
   }
   surface.STG_MOBILE_DIALOGS = { mount: mount, cleanup: restore };
 })();

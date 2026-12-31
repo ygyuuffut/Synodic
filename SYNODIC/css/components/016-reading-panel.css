@@ -90,7 +90,7 @@
 }
 
 /* Page Guide 004. Keep the native credits content and exit. */
-.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-portrait :is(.MOONSHINE-source-stg-mobile-credits-panel, .MOONSHINE-source-stg-mobile-dev-reading) {
+.MOONSHINE-document-body.MOONSHINE-source-stg-mobile-portrait .MOONSHINE-source-stg-mobile-credits-panel {
   --ms-reading-surface: #171320;
   --ms-reading-strip: #422e6b;
   --ms-reading-line: #7e57db;
@@ -116,31 +116,15 @@
   letter-spacing: 0 !important;
   text-shadow: none !important;
 }
-.MOONSHINE-source-stg-mobile-credits-panel .MOONSHINE-source-stg-mobile-reading-actions .MOONSHINE-source-stg-mobile-credits-close,
-.MOONSHINE-source-stg-mobile-dev-reading .MOONSHINE-source-stg-mobile-reading-actions button {
+.MOONSHINE-source-stg-mobile-credits-panel .MOONSHINE-source-stg-mobile-reading-actions .MOONSHINE-source-stg-mobile-credits-close {
   --ms-button-text-default: #c0adeb;
   --ms-button-text-hover: #dfd6f5;
   --ms-button-text-pressed: #dfd6f5;
   margin: 0;
 }
 
-/* Only the standalone developer menu. The 005 trays use 032-settings. */
-.MOONSHINE-source-stg-mobile-dev-reading #MOONSHINE-source-stg-dev-legend,
-.MOONSHINE-source-stg-mobile-dev-reading #MOONSHINE-source-stg-dev-body {
-  overflow: visible !important;
-  padding: 0 !important;
-  font: inherit !important;
-  color: inherit !important;
-}
-.MOONSHINE-source-stg-mobile-dev-reading #MOONSHINE-source-stg-dev-body > button {
-  --ms-button-layout-width: 100%;
-}
-.MOONSHINE-source-stg-mobile-dev-reading #MOONSHINE-source-stg-dev-body > div:has(> button) {
-  flex-wrap: wrap;
-}
-.MOONSHINE-source-stg-mobile-dev-reading .MOONSHINE-source-stg-dev-head {
-  font: inherit !important;
-  font-weight: 600 !important;
-  letter-spacing: normal !important;
-  text-shadow: none !important;
+/* Developer belongs to 005 only. Never paint a detached source between
+   the native callback and inline tray mounting. */
+#MOONSHINE-source-stg-dev-menu:not(.MOONSHINE-source-stg-ms-dev-inline) {
+  display: none !important;
 }

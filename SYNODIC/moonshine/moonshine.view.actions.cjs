@@ -131,7 +131,7 @@
  function itemsFor(){
   // During a scan only its own Continue is dispatchable. Native choices
   // (including the disabled launch row) belong to the previous phase.
-  if(model.scan)return [{id:model.scan.id,label:'Scan',category:'scan',complete:model.scan.complete}]
+  if(model.scan&&!model.scan.resumed)return [{id:model.scan.id,label:'Scan',category:'scan',complete:model.scan.complete}]
    .concat(model.items.filter(function(item){return item.id===model.scan.id+':continue';}));
   var rank={alignment:-1,dialogue:0,explore:1,embark:2,continue:3};
   var hasSenses=model.items.some(function(item){return item.category==='same-passage';});
@@ -309,6 +309,15 @@
   var card=button.closest('[data-action-id]'),row=card&&rows.get(card.dataset.actionId);if(!row)return;
   if(card.dataset.category==='scan'){
    if(!controller.ready(row)){controller.request(row);return;}
+   if(row.source.resumeScan){
+    var current=row.source.resumeScan==='regions'?api.scan.interactive():api.scan.read();
+    if(!current||current.id!==row.source.id){refresh();return;}
+    api.logger.scope('MOONSHINE.actions').info('SCAN_RESUME_PRESS',{kind:row.source.resumeScan});
+    if(row.source.resumeScan==='regions'){
+     close();MOONSHINE_SCAN.openInteractive();
+    }else if(MOONSHINE_SCAN.open(function(){scanState();stack();}))stack();
+    return;
+   }
    if(row.source.interactive){
     if(row.source.disabled)return;
     var command=card.dataset.actionId;

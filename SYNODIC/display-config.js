@@ -52,12 +52,13 @@
     },
 
     detectMode: function () {
-      var requested = this.requestedMode();
-      // A desktop scan has its own live callbacks. Let the game finish it
-      // before mounting a different renderer. Never change the preference.
-      if (lastMode === "desktop" && requested === "mobile" &&
-          window.LUNAR?.bridge?.scan?.retainDesktop?.()) return lastMode;
-      return lastMode = requested;
+      var previous = lastMode;
+      // Commit first. Native teardown can synchronously ask for the mode.
+      lastMode = this.requestedMode();
+      if (previous === "desktop" && lastMode === "mobile") {
+        window.LUNAR?.bridge?.scan?.handoffDesktop?.();
+      }
+      return lastMode;
     },
 
     requestedMode: function () {

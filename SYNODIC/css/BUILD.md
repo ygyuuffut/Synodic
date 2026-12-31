@@ -1,5 +1,7 @@
 # CSS 組裝與交付
 
+1.2.0-0006 的 18 個輸出共 441806 bytes。016 存檔版本與 005 開發者轉入改用現行設定頁，先前值見 build120_0006OriginTargets。
+
 1.2.0-0005 的 18 個輸出共 442028 bytes。source_styles 與 runtime-layout 變更，保留 build120_0005OriginTargets 對照。
 
 1.2.0-0004 的 18 個輸出共 450335 bytes。只有 card_thumbnail 變動，舊值保留於 tests/fixtures/css-migration-baseline.json 的 build120_0004OriginTargets。

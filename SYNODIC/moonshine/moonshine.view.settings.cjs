@@ -326,6 +326,7 @@ var settingsLog=LUNAR.api.moonshine.logger.scope('MOONSHINE.settings');
   async function returnToMenu(ui) {
     if (ui._stgClosing) return;
     ui._stgClosing = true;
+    settingsLog.info('SETTINGS_CLOSE_PRESS',{tab:currentTab});
     clearSelectedScene(ui, false);
     if (ui.querySelector(".stg-ms-dev-inline")) call("stgCloseDevMenu");
     if(window.MOONSHINE_GRAPHICS_QUALITY)await MOONSHINE_GRAPHICS_QUALITY.exit();
@@ -354,7 +355,21 @@ var settingsLog=LUNAR.api.moonshine.logger.scope('MOONSHINE.settings');
   function mountDeveloperMenu(overlay) {
     var ui = viewDocument.querySelector(".stg-mobile-settings-ui");
     var slot = ui && ui.querySelector(".stg-ms-dev-slot");
-    if (!slot || currentTab !== "developer") return false;
+    // A direct mobile call outside 005 (including a pending desktop warning
+    // accepted after the switch) is an entry, never a request to run a scene.
+    if (!slot || currentTab !== "developer" || overlay.classList.contains("stg-pt-menu")) {
+      if (!mobileMode() || !viewDocument.getElementById("stg-menu-root")) return false;
+      var playtester = overlay.classList.contains("stg-pt-menu");
+      call("stgCloseDevMenu");
+      if (overlay.isConnected) return false;
+      developerListOpen = false;
+      currentTab = "developer";
+      settingsLog.debug('DEV_MENU_DIRECT',{playtester:playtester});
+      if (ui) render(ui, false);
+      else if (viewDocument.querySelector("#stg-menu-root .menu-content-settings")) mount();
+      else call("stgOpenSettings");
+      return true;
+    }
     if (overlay.parentNode === slot) return true;
     var nativeList = overlay.querySelector("#stg-dev-body") ||
       (overlay.firstElementChild && overlay.firstElementChild.children[1]);
@@ -801,9 +816,21 @@ var settingsLog=LUNAR.api.moonshine.logger.scope('MOONSHINE.settings');
     if (!viewDocument.body || !viewDocument.body.classList.contains("stg-mobile-ui")) return;
     var root = viewDocument.querySelector("#stg-menu-root .menu-content-settings");
     if (!root) return;
-    if (root.querySelector(".stg-mobile-settings-ui")) return;
+    var entry = LUNAR.api.moonshine.settings.takeDeveloperEntry();
+    var ui = root.querySelector(".stg-mobile-settings-ui");
+    if (entry) {
+      // The desktop menu has already closed. A prior in-session tray choice
+      // cannot authorize a new catalog. Leave Development Mode untouched.
+      developerListOpen = false;
+      currentTab = "developer";
+      if (ui) render(ui, false);
+    }
+    if (ui) {
+      if (entry) settingsLog.info('DEV_MENU_REDIRECT',entry);
+      return;
+    }
     root.classList.add("stg-mobile-settings-ready");
-    var ui = viewDocument.createElement("div");
+    ui = viewDocument.createElement("div");
     ui.id = "stg-mobile-settings-ui";
     ui.className = "stg-mobile-settings-ui";
     ui.innerHTML = '<div class="stg-ms-tabs" role="tablist" aria-label="Settings sections">'
@@ -827,6 +854,7 @@ var settingsLog=LUNAR.api.moonshine.logger.scope('MOONSHINE.settings');
     root.appendChild(ui);
     settingsLog.info('SETTINGS_OPEN',{tab:currentTab});
     render(ui, false);
+    if (entry) settingsLog.info('DEV_MENU_REDIRECT',entry);
   }
   function updateFullscreen() {
     var button = viewDocument.querySelector('.stg-mobile-settings-ui [data-ms-action="fullscreen"]');

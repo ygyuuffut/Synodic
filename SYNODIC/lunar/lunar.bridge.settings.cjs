@@ -4,6 +4,7 @@
   'use strict';
   var L = window.LUNAR, log = L.logger.scope('LUNAR.settings');
   var installed = false, pendingLink = new WeakMap();
+  var menuMode, openSettings, developerEntry = null, entryId = 0;
   // 005. Native sliders already persist. STG resets only its master flag on
   // reload, and also stores two independent PC mute flags. On mobile a zero
   // slider is the only per-channel mute. Never reapply defaults over a level.
@@ -65,6 +66,63 @@
       document.querySelector('#stg-menu-root .menu-content-settings');
   }
 
+  // Both editions use the same body-mounted developer window. PC also
+  // uses it for Playtester Links. Retire that window before the mobile
+  // source snapshot, without acknowledging a warning or running a link.
+  function changeMenuMode() {
+    var mode = STG_DISPLAY_CONFIG.detectMode();
+    if (mode === menuMode) return;
+    menuMode = mode;
+    developerEntry = null;
+    if (mode !== 'mobile') return;
+    var source = document.getElementById('stg-dev-menu');
+    if (!source || source.parentNode !== document.body) return;
+    var id = ++entryId, playtester = source.classList.contains('stg-pt-menu');
+    var menu = document.getElementById('stg-menu-root');
+    var host = menu && menu.querySelector('.menu-content-settings');
+    var existing = !!host;
+    try {
+      window.stgCloseDevMenu();
+      if (source.isConnected || !menu || menu.closest('.passage-out')) {
+        log.warn('DEV_MENU_HANDOFF_SKIPPED', {id:id,reason:source.isConnected?'still_open':'no_menu'});
+        return;
+      }
+      // A direct desktop shortcut may be over the home page. Use the
+      // original STG builder once, bypassing the mobile entrance animation.
+      if (!host) openSettings.call(window);
+      host = mobileSettings();
+      if (!host || !menu.contains(host)) {
+        log.warn('DEV_MENU_HANDOFF_SKIPPED', {id:id,reason:'no_settings'});
+        return;
+      }
+      developerEntry = {host:host, value:Object.freeze({id:id,playtester:playtester})};
+      log.info('DEV_MENU_HANDOFF', {id:id,playtester:playtester,existing:existing});
+    } catch (error) {
+      log.error('DEV_MENU_HANDOFF_FAILED',error,{id:id});
+      throw error;
+    }
+  }
+  function takeDeveloperEntry() {
+    if (!developerEntry) return null;
+    var entry = developerEntry;
+    developerEntry = null;
+    if (entry.host !== mobileSettings() || entry.host.closest('.passage-out')) {
+      log.debug('DEV_MENU_HANDOFF_SKIPPED', {id:entry.value.id,reason:'expired'});
+      return null;
+    }
+    return entry.value;
+  }
+
+  function installMenuHandoff() {
+    if (openSettings || typeof window.stgOpenSettings !== 'function' ||
+        typeof window.stgCloseDevMenu !== 'function') return;
+    openSettings = window.stgOpenSettings;
+    menuMode = STG_DISPLAY_CONFIG.detectMode();
+    window.addEventListener('stg-display-config-change',changeMenuMode,true);
+    var pointer = window.matchMedia(STG_DISPLAY_CONFIG.mobile.pointerQuery);
+    if (pointer.addEventListener) pointer.addEventListener('change',changeMenuMode);
+  }
+
   function entries() {
     var body = document.getElementById('stg-dev-body');
     return body ? Array.from(body.querySelectorAll(':scope > .stg-dev-head, :scope > .stg-dev-item')) : [];
@@ -97,6 +155,7 @@
 
   function install() {
     installAudio();
+    installMenuHandoff();
     var show = window.stgShowDevMenu, play = window.stgShowPlaytesterMenu;
     if (installed || typeof show !== 'function' || typeof play !== 'function' ||
         typeof window.stgOpenPlaytesterMenu !== 'function') return;
@@ -148,5 +207,6 @@
     };
   }
 
-  L.bridge.settings = Object.freeze({install:install,clipMarker:clipMarker,audio:audioState,setAudio:setAudio});
+  L.bridge.settings = Object.freeze({install:install,takeDeveloperEntry:takeDeveloperEntry,
+    clipMarker:clipMarker,audio:audioState,setAudio:setAudio});
 })();

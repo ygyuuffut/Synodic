@@ -8,7 +8,7 @@
   return {schema:1,id:transaction.id,scope:transaction.scope,key:transaction.key,title:'Scan — '+transaction.label.replace(/^scan\s+(?:[—–:-]\s*)?/i,''),image:transaction.image,
    count:count,maximum:maximum,complete:maximum>0&&count>=maximum,canContinue:maximum<=0||count>=maximum,whack:!!config.whackAMole,freezeAvailable:!!advanced&&!session.freezeUsed,
    header:(data.header||[]).map(normalize),headerReports:(data.header||[]).map(function(text,i){return report(text,'header-'+i,true);}),reports:reveals,trait:count>=maximum&&maximum>0?(data.trait||[]).map(normalize):[],
-   spawn:rules};
+   resumed:!!transaction.resumed,spawn:rules};
  }
  function archive(transaction,data){var value=read(transaction,{clickedTotal:Math.max(1,(data.reveals||[]).length)},{maxClicks:Math.max(1,(data.reveals||[]).length)},data,false,null);value.readOnly=true;value.collectionId=transaction.collectionId;return value;}
  // The PC hit rectangles refer to labels. Match each leader's label

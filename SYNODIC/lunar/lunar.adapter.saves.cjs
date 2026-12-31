@@ -70,11 +70,32 @@
     return key==='_stgLabView'||globals.includes(key);
    }));
  }
- function legacyEntry(id,slot,payload,valid){
-  return Object.freeze({id:id,slot:slot,valid:valid,
+ // STG_SAVE_VERSION / payload.v identify the serializer, not the game.
+ // Neither the launch version nor the shape of a run dates an old file.
+ function gameVersion(value){
+  var match=typeof value==='string'&&/^v?(\d{1,4}\.\d{1,8})(?: DEMO)?$/.exec(value);
+  return match?match[1]:null;
+ }
+ function timestamp(payload){
+  return Number.isFinite(payload?.ts)&&payload.ts>0&&payload.ts<=8640000000000000?payload.ts:0;
+ }
+ function details(payload,meta){
+  var f=meta.fetish||{};
+  function number(n){return Number.isFinite(n)?n:0;}
+  return Object.freeze({
+   gameVersion:gameVersion(payload?.synodicGameVersion),
+   edition:['pc','demo'].includes(payload?.synodicEdition)?payload.synodicEdition:null,
+   submap:typeof meta.submap==='string'?meta.submap:'',floor:number(meta.floor),
+   hp:number(meta.hp),maxHp:number(meta.maxHp),deckSize:number(meta.deckSize),
+   chaos:number(meta.chaos),grace:number(meta.grace),data:number(meta.data),
+   fetish:Object.freeze({feet:number(f.feet),butt:number(f.butt),mouth:number(f.mouth),pussy:number(f.pussy)})});
+ }
+ function legacyEntry(id,slot,payload,valid,origin,meta){
+  return Object.freeze({id:id,slot:slot,valid:valid,origin:origin,meta:meta,
    name:typeof payload?.saveName==='string'?payload.saveName.trim():'',
-   ts:Number.isFinite(payload?.ts)&&payload.ts>0&&payload.ts<=8640000000000000?payload.ts:0});
+   ts:timestamp(payload)});
  }
  L.adapter.saves={intent:intent,named:named,location:location,cardPlays:cardPlays,
+  gameVersion:gameVersion,timestamp:timestamp,details:details,
   parse:parse,compatible:compatible,importable:importable,legacyEntry:legacyEntry};
 })();

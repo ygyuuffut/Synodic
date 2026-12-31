@@ -1,5 +1,9 @@
 # MOONSHINE 元件與樣式地圖
 
+## 1.2.0-0006 · 016 與 Developer
+
+screens/036-saves.css 共用本版及過往存檔列。歷史圖示、STG 版本、操作列和唯讀限制由同一套元件呈現。桌面開發者選單轉入既有 005，取消 components/016-reading-panel.css 的獨立開發者分支。026 沿用手機掃描面板和既有狀態。
+
 ## 1.2.0-0005 · 存檔與獨立視窗
 
 014-main-menu.css 和 036-saves.css 處理僅有舊存檔的入口、版別及備份列。016-reading-panel.css 承接獨立開發者視窗，005 設定內仍用原分組。017 和 200 移除舊高面板規則。022-scanner-source.css 只保留非掃描的原生相容樣式。手機掃描沿用 026。
