@@ -6,6 +6,7 @@
  var A=L.adapter.saves,active=null,prefix=null,autoKey=null;
  var legacySlots=['auto',0,1,2],sessions=new WeakMap(),sequence=0,fileSequence=0;
  var gameVersion=null,historyChecked=false,held=new Set();
+ var importListener=null,proposal=null,pickerRows=new WeakMap();
  function edition(){return active||(window.STG_DEMO===true?'demo':'pc');}
  function hasSave(){return typeof window.stgHasAnySave==='function'&&window.stgHasAnySave();}
  // The two exports share a SugarCube story id. Scope only this page's
@@ -36,20 +37,24 @@
   });
  }
  function resetStorage(){
-  if(!active||pending(false)||!prepareHistory()||held.size)return false;
-  var keys=[autoKey];
-  for(var i=0;i<window.STG_SAVE_SLOT_COUNT;i++)keys.push(prefix+i);
+  if(!sameGame()||pending(false)||!prepareHistory()||held.size)return false;
+  var rows=legacySlots.map(function(slot){return readTarget(slot);});
+  if(rows.some(function(row){return !row.view.available||localStorage.getItem(row.key)!==row.raw;}))return false;
   // Delete only known edition-owned keys. In particular, preserve legacy
   // saves, shared preferences and unrelated keys which happen to start stg_.
-  keys.forEach(function(k){localStorage.removeItem(k);});
+  for(var row of rows){
+   if(localStorage.getItem(row.key)!==row.raw)return false;
+   if(row.raw!==null)localStorage.removeItem(row.key);
+   if(localStorage.getItem(row.key)!==null)return false;
+  }
   if(window.SugarCube)[SugarCube.session,SugarCube.storage].forEach(function(store){
    if(store&&scopedStores.has(store))store.clear();
   });
-  sessions=new WeakMap();fileSequence++;
+  sessions=new WeakMap();retireImport();
   log.info('SAVE_EDITION_RESET',{edition:active});
   return true;
  }
- function slotIndex(index){return Number.isInteger(index)&&index>=0&&index<window.STG_SAVE_SLOT_COUNT;}
+ function slotIndex(index){return Number.isInteger(index)&&index>=0&&index<3&&index<window.STG_SAVE_SLOT_COUNT;}
  function legacyKey(slot){return slot==='auto'?'stg_save_auto':'stg_save_slot_'+slot;}
  function currentKey(slot){return slot==='auto'?autoKey:prefix+slot;}
  function previousKey(slot){return 'stg_save_'+active+'_previous_'+(slot==='auto'?'auto':'slot_'+slot);}
@@ -64,7 +69,7 @@
   var slots=row.slot==='auto'?['auto']:[0,1,2];
   var history=slots.map(function(slot){
    var key=previousKey(slot),raw=localStorage.getItem(key),payload=A.parse(raw);
-   return {slot:slot,key:key,raw:raw,ts:A.timestamp(payload),owned:payload?.synodicEdition===active};
+   return {slot:slot,key:key,raw:raw,ts:A.timestamp(payload),owned:payload?.synodicEdition===active&&allowed(payload)};
   });
   // Prefer the matching slot when empty. Once full, compare the timestamps
   // across all three manual slots, including survivors of earlier upgrades.
@@ -74,7 +79,7 @@
   var empty=history.filter(function(item){return item.raw===null;});
   var dest=duplicate||empty.find(function(item){return item.slot===row.slot;})||empty[0];
   if(!dest){
-   if(history.some(function(item){return !item.owned||!item.ts;})||!row.ts)return false;
+   if(history.some(function(item){return !item.owned||!item.ts;})||!row.ts||!allowed(A.parse(row.raw)))return false;
    var oldest=history.reduce(function(a,b){return a.ts<=b.ts?a:b;});
    if(row.ts>oldest.ts)dest=oldest;
   }
@@ -123,12 +128,6 @@
   }catch(_){log.warn('SAVE_HISTORY_UNAVAILABLE',{edition:active});return false;}
  }
  function available(slot){return prepareHistory()&&!held.has(slot);}
- function firstEmpty(){
-  // A damaged slot can look empty to the game. Never overwrite it on import.
-  if(!prepareHistory())return null;
-  for(var i=0;i<window.STG_SAVE_SLOT_COUNT;i++)if(!held.has(i)&&localStorage.getItem(prefix+i)===null)return i;
-  return null;
- }
  function sources(){
   var list=[];
   legacySlots.forEach(function(slot){list.push({origin:'previous',slot:slot,key:previousKey(slot)});});
@@ -146,189 +145,330 @@
   });}catch(_){return false;}
  }
  function currentPicker(){return document.getElementById('stg-slot-picker');}
+ function sameGame(){
+  return !!active&&(window.STG_DEMO===true?'demo':'pc')===active&&A.gameVersion(window.STG_VERSION)===gameVersion&&
+   window.STG_SAVE_KEY_PREFIX===prefix&&window.STG_SAVE_SLOT_COUNT===3&&window.STG_SAVE_VERSION===1;
+ }
+ function context(){
+  return {picker:currentPicker(),scope:L.buffer.getScope(),game:window._STG,passage:window.State?.passage,
+   mode:window._stgSlotPickerMode,display:window.STG_DISPLAY_CONFIG?.detectMode?.()};
+ }
+ function current(ctx){
+  return !!ctx&&ctx.picker===currentPicker()&&ctx.scope===L.buffer.getScope()&&ctx.game===window._STG&&
+   ctx.passage===window.State?.passage&&ctx.mode===window._stgSlotPickerMode&&
+   ctx.display===window.STG_DISPLAY_CONFIG?.detectMode?.()&&sameGame();
+ }
+ function admitted(ctx){
+  return current(ctx)&&!pending(false)&&!L.recovery?.blocked()&&!L.assets?.locked();
+ }
+ function owned(payload){
+  // 0005 tagged this edition before source versions existed. A migrated
+  // copy has a separate slot version and remains loadable on next boot.
+  if(!allowed(payload)||payload.synodicEdition!==active)return false;
+  if(Object.hasOwn(payload,'synodicSlotVersion'))return A.gameVersion(payload.synodicSlotVersion)===gameVersion;
+  return !Object.hasOwn(payload,'synodicGameVersion')||A.gameVersion(payload.synodicGameVersion)===gameVersion;
+ }
+ function readTarget(slot,previous){
+  var ready=available(slot),key=currentKey(slot),raw=localStorage.getItem(key),payload=A.parse(raw);
+  var ok=ready&&(raw===null||owned(payload)&&(slot!=='auto'||!Object.hasOwn(payload,'synodicSlotVersion')));
+  var old=previous?.rows.get('current:'+slot);
+  var id=old&&old.raw===raw?old.id:'current-'+(++sequence);
+  return {id:id,slot:slot,key:key,origin:'current',raw:raw,
+   view:A.target(id,slot,ok?payload:null,raw!==null,ok)};
+ }
  function legacy(){
-  var entries=[],target=null,picker=currentPicker();
-  if(active&&picker&&prepareHistory())try{
-   target=firstEmpty();
-   var previous=sessions.get(picker),scope=L.buffer.getScope(),rows=new Map();
+  var entries=[],slots=[],auto=null,ctx=context(),picker=ctx.picker;
+  if(active&&picker&&current(ctx)&&prepareHistory())try{
+   var previous=sessions.get(picker);
+   if(!current(previous))previous=null;
+   ctx.rows=new Map();
+   legacySlots.forEach(function(slot){
+    var row=readTarget(slot,previous);
+    ctx.rows.set('current:'+slot,row);
+    if(slot==='auto')auto=row.view;
+    else slots.push(row.view);
+   });
    sources().forEach(function(source){
     var slot=source.slot,raw=localStorage.getItem(source.key);
     if(raw===null)return;
     var payload=A.parse(raw);
     if(payload&&!A.compatible(payload,active))return;
-    var prior=previous&&previous.rows.get(source.key);
-    var id=prior&&prior.raw===raw&&previous.target===target&&previous.scope===scope&&previous.game===window._STG?
-     prior.id:'legacy-'+(++sequence);
-    rows.set(source.key,{key:source.key,slot:slot,raw:raw,id:id,origin:source.origin});
+    var key=source.origin+':'+slot,prior=previous?.rows.get(key);
+    var id=prior&&prior.raw===raw?prior.id:'legacy-'+(++sequence);
+    ctx.rows.set(key,{key:source.key,slot:slot,raw:raw,id:id,origin:source.origin});
     var valid=allowed(payload);
     entries.push(A.legacyEntry(id,slot,payload,valid,source.origin,valid?summary(payload):null));
    });
-   // Only this native picker holds a receipt for the bytes the player saw.
-   sessions.set(picker,{scope:scope,game:window._STG,target:target,rows:rows});
-  }catch(_){sessions.delete(picker);entries=[];target=null;}
-  return Object.freeze({edition:edition(),entries:Object.freeze(entries),target:target});
+   sessions.set(picker,ctx);
+  }catch(_){
+   sessions.delete(picker);entries=[];slots=[];auto=null;
+   log.warn('SAVE_PICKER_UNAVAILABLE',{reason:'storage'});
+  }
+  return Object.freeze({edition:edition(),entries:Object.freeze(entries),slots:Object.freeze(slots),auto:auto});
  }
- function receipt(id){
+ function receipt(id,isCurrent){
   var session=sessions.get(currentPicker());
-  if(!session||session.scope!==L.buffer.getScope()||session.game!==window._STG)return null;
+  if(!admitted(session))return null;
   for(var row of session.rows.values()){
-   if(row.id===id&&localStorage.getItem(row.key)===row.raw)return {session:session,row:row};
+   if(row.id===id&&isCurrent===(row.origin==='current')&&row.raw!==null&&
+      (!isCurrent||row.view.available)&&localStorage.getItem(row.key)===row.raw)return row;
   }
   return null;
  }
- function exportLegacy(id){
+ function exportSave(id,isCurrent){
+  var event=isCurrent?'SAVE_EXPORT':'LEGACY_EXPORT';
   try{
-   var item=receipt(id);
-   if(!item){log.debug('LEGACY_EXPORT_REJECTED',{reason:'stale'});return false;}
-   var slot=item.row.slot,name=slot==='auto'?'auto':'slot'+(slot+1);
-   log.info('LEGACY_EXPORT_READY',{slot:slot});
-   return Object.freeze({filename:'slay-the-giantess-legacy-'+name+'.json',text:item.row.raw});
-  }catch(_){log.warn('LEGACY_EXPORT_REJECTED',{reason:'storage'});return false;}
+   var row=receipt(id,isCurrent);
+   if(!row){log.debug(event+'_REJECTED',{reason:'stale'});return false;}
+   var slot=row.slot,name=slot==='auto'?'auto':'slot'+(slot+1);
+   log.info(event+'_READY',{slot:slot});
+   return Object.freeze({filename:'slay-the-giantess-'+(isCurrent?'':'legacy-')+name+'.json',text:row.raw});
+  }catch(_){log.warn(event+'_REJECTED',{reason:'storage'});return false;}
  }
- function importLegacy(id,target){
+ function editSave(id,isCurrent,remove,name){
+  var event=(isCurrent?'SAVE_':'LEGACY_')+(remove?'DELETE':'RENAME');
   try{
-   var item=receipt(id),payload=item&&A.parse(item.row.raw);
-   if(!item||item.row.origin==='held'||!slotIndex(target)||item.session.target!==target||!allowed(payload)||firstEmpty()!==target){
-    log.debug('LEGACY_IMPORT_REJECTED',{reason:'stale-or-invalid'});return false;
-   }
-   copyToSlot(payload,target);
-   sessions.delete(currentPicker());
-   log.info('LEGACY_IMPORT_COMMITTED',{slot:target,edition:active});
-   return true;
-  }catch(_){log.error('LEGACY_IMPORT_FAILED',null,{reason:'storage'});return false;}
- }
- function copyToSlot(payload,target){
-  payload.synodicEdition=active;
-  if(gameVersion)payload.synodicSlotVersion=gameVersion;
-  delete payload.auto;
-  localStorage.setItem(prefix+target,JSON.stringify(payload));
- }
- function manualReceipt(id){
-  var item=receipt(id);
-  if(!item||item.row.origin==='held'||!slotIndex(item.row.slot))return null;
-  item.payload=A.parse(item.row.raw);
-  return allowed(item.payload)?item:null;
- }
- function editLegacy(id,remove,name){
-  var event=remove?'LEGACY_DELETE':'LEGACY_RENAME';
-  try{
-   var item=manualReceipt(id);
-   if(!item||!remove&&typeof name!=='string'){
+   var row=receipt(id,isCurrent),payload=row&&A.parse(row.raw);
+   if(!row||row.origin==='held'||!slotIndex(row.slot)||!allowed(payload)||!remove&&typeof name!=='string'){
     log.debug(event+'_REJECTED',{reason:'stale-or-invalid'});return false;
    }
-   var row=item.row,updated=null;
-   if(remove)localStorage.removeItem(row.key);
-   else{
-    item.payload.saveName=name.trim().slice(0,40);
-    updated=JSON.stringify(item.payload);
-    localStorage.setItem(row.key,updated);
+   var updated=null;
+   if(!remove){
+    payload.saveName=name.trim().slice(0,40);
+    updated=JSON.stringify(payload);
    }
    sessions.delete(currentPicker());
+   retireImport();
+   if(localStorage.getItem(row.key)!==row.raw){
+    log.debug(event+'_REJECTED',{reason:'changed'});return false;
+   }
+   if(remove)localStorage.removeItem(row.key);
+   else localStorage.setItem(row.key,updated);
    if(localStorage.getItem(row.key)!==updated){
-    log.warn(event+'_REJECTED',{reason:'changed'});return false;
+    log.warn(event+'_REJECTED',{reason:'unverified'});return false;
    }
    log.info(event+'_COMMITTED',{slot:row.slot,origin:row.origin});
    return true;
   }catch(_){log.error(event+'_FAILED',null,{reason:'storage'});return false;}
  }
- function saveCurrentCopy(id,target){
-  try{
-   var item=manualReceipt(id);
-   if(!item||window._stgSlotPickerMode!=='save'||!slotIndex(target)||item.session.target!==target||
-      !window.stgCanSave()||firstEmpty()!==target){
-    log.debug('SAVE_CURRENT_COPY_REJECTED',{reason:'stale-or-invalid'});return false;
-   }
-   sessions.delete(currentPicker());
-   // The disk saves the live game. Import, separately, copies the archive.
-   return window.stgWriteSaveSlot(target);
-  }catch(_){log.error('SAVE_CURRENT_COPY_FAILED',null,{reason:'storage'});return false;}
+ function retireImport(){
+  proposal=null;
+  fileSequence++;
  }
- // STG's two importers open their own file input and write directly from
- // onchange, bypassing both the serializer and stgWriteSaveSlot. Replace only
- // that input's handler, before the chooser can deliver its change event.
+ function rejected(reason,payload){
+  var result=A.importError(payload,active,window.STG_SAVE_VERSION);
+  log.warn('SAVE_IMPORT_REJECTED',{reason:reason,error:result.error});
+  return result;
+ }
+ // A proposal owns the bytes the player saw, including all three destinations.
+ // Only its one-shot id and immutable display data leave the bridge.
+ function prepareImport(ctx,row,filename){
+  if(!admitted(ctx)||!gameVersion||!prepareHistory())return rejected('unavailable');
+  var payload=A.parse(row.raw);
+  if(!allowed(payload))return rejected('invalid',payload);
+  var slots=[0,1,2].map(function(slot){return readTarget(slot);});
+  var source=A.saveName(payload)||filename||(row.slot==='auto'?'Previous Auto Save':'Previous Slot '+(row.slot+1));
+  var id='import-'+(++sequence);
+  proposal={id:id,ctx:ctx,row:row,slots:slots,name:source};
+  log.info('SAVE_IMPORT_READY',{origin:row.origin,edition:active});
+  return Object.freeze({id:id,name:source,origin:row.origin,sourceSlot:row.slot,edition:payload.synodicEdition||null,
+   gameVersion:A.gameVersion(payload.synodicGameVersion),
+   targets:Object.freeze(slots.map(function(target){return target.view;}))});
+ }
+ function beginImport(id){
+  try{
+   var row=receipt(id,false);
+   if(!row||row.origin==='held')return rejected('stale-or-held');
+   retireImport();
+   return prepareImport(context(),row);
+  }catch(_){return rejected('storage');}
+ }
+ function resolveImport(id,slot){
+  var item=proposal;
+  if(!item||item.id!==id){log.debug('SAVE_IMPORT_REJECTED',{reason:'stale'});return false;}
+  retireImport();
+  if(slot===null){log.info('SAVE_IMPORT_CANCELLED',{origin:item.row.origin});return true;}
+  try{
+   var row=item.row,target=slotIndex(slot)&&item.slots[slot],payload=A.parse(row.raw);
+   if(!target||!target.view.available||!admitted(item.ctx)||!allowed(payload)||!available(slot)){
+    log.debug('SAVE_IMPORT_REJECTED',{reason:'stale-or-invalid'});return false;
+   }
+   var version=A.gameVersion(payload.synodicGameVersion);
+   if(version)payload.synodicGameVersion=version;
+   else delete payload.synodicGameVersion;
+   payload.synodicEdition=active;
+   payload.synodicSlotVersion=gameVersion;
+   payload.saveName=item.name;
+   delete payload.auto;
+   // Discard foreign display metadata. STG rebuilds it from the saved state.
+   delete payload.meta;
+   var bytes=JSON.stringify(payload);
+   if(row.key&&localStorage.getItem(row.key)!==row.raw||localStorage.getItem(target.key)!==target.raw){
+    log.warn('SAVE_IMPORT_REJECTED',{reason:'changed'});return false;
+   }
+   localStorage.setItem(target.key,bytes);
+   if(localStorage.getItem(target.key)!==bytes){
+    log.warn('SAVE_IMPORT_REJECTED',{reason:'unverified'});return false;
+   }
+   sessions.delete(item.ctx.picker);
+   log.info('SAVE_IMPORT_COMMITTED',{origin:row.origin,slot:slot,edition:active,replaced:target.raw!==null});
+   return true;
+  }catch(_){log.error('SAVE_IMPORT_FAILED',null,{reason:'storage'});return false;}
+ }
+ function subscribeImport(fn){
+  importListener=fn;
+  return function(){
+   if(importListener!==fn)return;
+   importListener=null;
+   if(proposal?.ctx.display==='mobile')retireImport();
+  };
+ }
+ function desktopImport(dto,ctx){
+  function fail(){
+   var version=dto.error==='version'?dto.gameVersion:'';
+   window.stgShowAlertModal({title:'Import Failed',body:version?'This save is for an incompatible version of STG ('+version+').':
+    'Could not import the save. Check the file, destination and available storage.'});
+  }
+  if(dto.error)return fail();
+  var labels=dto.targets.map(function(target){
+   var name=target.name||(target.occupied?'Occupied':'Empty');
+   return (target.slot+1)+' · '+A.literal(name)+(target.available?'':' (protected)');
+  });
+  window.stgShowPromptModal({title:'Save Importing',value:'',maxLength:1,okLabel:'Import',cancelLabel:'Cancel',
+   body:A.literal(dto.name)+'<br>'+labels.join('<br>')+
+    (dto.edition?'':'<br>This save is unlabelled. Check that it came from '+active.toUpperCase()+'.')+
+    '<br>Enter a '+active.toUpperCase()+
+    ' slot number. This permanently replaces the selected save. Back up important saves first.',
+   onConfirm:function(value){
+    if(proposal?.id!==dto.id)return;
+    var slot=/^[123]$/.test(value)?Number(value)-1:-1;
+    if(!resolveImport(dto.id,slot)){if(current(ctx))fail();return;}
+    if(ctx.picker)window.stgOpenSlotPicker(ctx.mode||'load');
+    else if(document.getElementById('stg-menu-root'))window.stgMenuBoot();
+    window.stgFlashSaveToast('Imported to Slot '+(slot+1)+'.');
+   },
+   onCancel:function(){resolveImport(dto.id,null);}});
+ }
+ // STG opens a file chooser but otherwise writes straight from onchange.
+ // Bind the original chooser to the same proposal as a previous save.
  function installImporter(name,fromSlot){
   var original=window[name];
   if(typeof original!=='function')return;
   window[name]=function(index){
-   if(!slotIndex(index)&&(fromSlot||index!=null&&index!==-1))return false;
-   var picker=currentPicker(),scope=L.buffer.getScope(),game=window._STG,token=++fileSequence;
-   var before=document.body.lastElementChild,result=original.apply(this,arguments);
+   var ctx=context();
+   if(!admitted(ctx)||fromSlot&&!ctx.picker||!slotIndex(index)&&(fromSlot||index!=null&&index!==-1))return false;
+   retireImport();
+   var token=fileSequence,listener=importListener,before=document.body.lastElementChild,result=original.apply(this,arguments);
    var input=document.body.lastElementChild;
    if(!input||before===input||input.type!=='file'||input.accept!=='application/json,.json'){
     log.warn('SAVE_IMPORT_UNAVAILABLE');return false;
    }
-   function valid(){
-    return token===fileSequence&&game===window._STG&&scope===L.buffer.getScope()&&picker===currentPicker()
-     &&!L.recovery?.blocked()&&!L.assets?.locked();
-   }
-   function fail(reason,message){
-    if(!valid())return;
+   function live(){return token===fileSequence&&admitted(ctx)&&(ctx.display!=='mobile'||listener===importListener);}
+   function deliver(file,raw){
+    if(!live())return;
     fileSequence++;
-    log.warn('SAVE_IMPORT_REJECTED',{reason:reason});
-    window.stgShowAlertModal({title:'Import failed',body:message});
-   }
-   function storageFailed(){
-    log.error('SAVE_IMPORT_FAILED',null,{reason:'storage'});
-    fail('storage','Could not save the file. Check your available browser storage.');
-   }
-   function read(raw){
-    if(!valid())return;
-    var payload=A.parse(raw);
-    if(payload&&!A.compatible(payload,active))return fail('edition','This save belongs to a different edition. Open it in the matching edition.');
-    if(!allowed(payload))return fail('invalid','The file is damaged or uses an incompatible save version.');
-    var target,full,prior,unknown=!Object.hasOwn(payload,'synodicEdition');
+    var dto;
     try{
-     target=slotIndex(index)?index:firstEmpty();
-     full=target===null;
-     if(full)target=0;
-     if(!available(target))return fail('held','Free some browser storage and reopen the game to finish preserving older saves.');
-     prior=localStorage.getItem(prefix+target);
-    }catch(_){return storageFailed();}
-    if(prior!==null&&(unknown||!window.stgReadSaveSlot(target))){
-     return fail('occupied','Choose an empty manual slot to import this save.');
+     var name=(file.name||'').replace(/\.json$/i,'').trim()||'Imported Save';
+     dto=raw==null?rejected('read'):prepareImport(ctx,{origin:'file',slot:null,raw:raw},name);
+    }catch(_){dto=rejected('storage');}
+    if(ctx.display==='mobile'){
+     if(importListener&&importListener(dto))return;
+     if(dto.id)resolveImport(dto.id,null);
+     log.warn('SAVE_IMPORT_UNAVAILABLE',{reason:'consumer'});
+     return;
     }
-    function commit(){
-     if(!valid())return false;
-     try{
-      if(localStorage.getItem(prefix+target)!==prior){
-       fail('changed','The destination slot changed. Open the save picker and try again.');return false;
-      }
-      copyToSlot(payload,target);
-     }catch(_){storageFailed();return false;}
-     fileSequence++;
-     log.info('SAVE_IMPORT_COMMITTED',{slot:target,edition:active,legacy:unknown});
-     if(fromSlot){
-      if(picker)window.stgOpenSlotPicker(window._stgSlotPickerMode||'save');
-      window.stgFlashSaveToast('Imported to Slot '+(target+1)+'.');
-     }else{
-      window.stgShowAlertModal({body:'Save imported to Slot '+(target+1)+'.'});
-      if(document.getElementById('stg-menu-root'))window.stgMenuBoot();
-     }
-     return true;
-    }
-    if(!unknown&&prior===null)return commit();
-    var title=unknown?'Import an older save?':full?'All Slots Full':'Overwrite Slot '+(target+1)+'?';
-    var body=unknown?'This file has no edition label. Only import it if it came from '+active.toUpperCase()+
-     '. Copy it to '+active.toUpperCase()+' Slot '+(target+1)+'?':
-     full?'Overwrite Slot 1 with the imported save?':'The existing save will be lost.';
-    window.stgShowConfirmModal({title:title,body:body,okLabel:unknown?'Import':'Overwrite',cancelLabel:'Cancel',
-     onConfirm:commit,onCancel:function(){
-      if(token===fileSequence){fileSequence++;log.info('SAVE_IMPORT_CANCELLED',{slot:target});}
-     }});
+    desktopImport(dto,ctx);
    }
+   input.oncancel=function(){if(token===fileSequence){retireImport();log.info('SAVE_IMPORT_CANCELLED',{origin:'file'});}};
    input.onchange=function(){
     input.onchange=null;
     var file=input.files&&input.files[0];
-    if(!file||!valid())return;
-    var reader=new FileReader();
-    reader.onload=function(){read(reader.result);};
-    reader.onerror=function(){fail('read','Could not read this file.');};
-    reader.readAsText(file);
+    if(!file||!live())return;
+    try{
+     var reader=new FileReader();
+     reader.onload=function(){deliver(file,reader.result);};
+     reader.onerror=reader.onabort=function(){deliver(file,null);};
+     reader.readAsText(file);
+    }catch(_){deliver(file,null);}
    };
    log.info('SAVE_IMPORT_REQUEST',{edition:active});
    return result;
   };
   Object.assign(window[name],original);
+ }
+ // Keep the desktop commands and STG's native slot controls. Their callbacks
+ // may outlive the picker or a slot changed in another tab. A stale click,
+ // including one on a formerly empty slot, must never authorize a write.
+ function pickerMatches(index,raw){
+  var shown=pickerRows.get(currentPicker());
+  return !shown||shown[index]?.raw===raw;
+ }
+ function guardDialog(options){
+  if(!options||typeof options.onConfirm!=='function')return options;
+  var match=/^(Overwrite|Load|Delete|Rename) Slot ([1-3])\??$/.exec(options.title||'');
+  if(!match||!currentPicker())return options;
+  var ctx=context(),index=Number(match[2])-1,prior;
+  try{prior=readTarget(index);}catch(_){}
+  return Object.assign({},options,{onCancel:function(){
+   if(!ctx)return false;
+   ctx=prior=null;
+   return options.onCancel?.apply(this,arguments);
+  },onConfirm:function(){
+   if(!ctx)return false;
+   var valid=false;
+   try{
+    valid=prior?.view.occupied&&prior.view.available&&admitted(ctx)&&pickerMatches(index,prior.raw)&&
+     localStorage.getItem(prior.key)===prior.raw;
+   }catch(_){log.warn('SAVE_DIALOG_REJECTED',{slot:index,reason:'storage'});return false;}
+   finally{ctx=prior=null;}
+   if(valid)return options.onConfirm.apply(this,arguments);
+   log.warn('SAVE_DIALOG_REJECTED',{slot:index,reason:'stale'});
+   return false;
+  }});
+ }
+ function installPicker(){
+  var open=window.stgOpenSlotPicker,list=window.stgListSaveSlots,rendering=false;
+  if(typeof open!=='function'||typeof list!=='function')return;
+  window.stgListSaveSlots=function(){
+   var slots=list.apply(this,arguments);
+   if(!rendering)return slots;
+   // The native picker interpolates names and metadata into markup. Escape
+   // only that projection, never the stored name or the plain-text UI DTO.
+   return slots.map(function(payload){
+    if(!payload)return null;
+    var meta=A.details(payload,window.stgBuildSaveMeta(payload));
+    return {saveName:A.literal(A.saveName(payload)),ts:A.timestamp(payload),
+     meta:Object.assign({},meta,{submap:A.literal(meta.submap)})};
+   });
+  };
+  window.stgOpenSlotPicker=function(){
+   retireImport();
+   var result;
+   rendering=true;
+   try{result=open.apply(this,arguments);}finally{rendering=false;}
+   var picker=currentPicker();
+   if(picker)try{
+    var rows=[0,1,2].map(function(index){return readTarget(index);});
+    pickerRows.set(picker,rows);
+    rows.forEach(function(row){
+     if(row.view.canWrite)return;
+     var button=picker.querySelector?.('[data-action="overwrite"][data-slot="'+row.slot+'"]');
+     if(button)button.disabled=true;
+    });
+   }catch(_){log.warn('SAVE_PICKER_UNAVAILABLE',{reason:'storage'});}
+   return result;
+  };
+  Object.assign(window.stgOpenSlotPicker,open);
+  ['stgShowConfirmModal','stgShowPromptModal'].forEach(function(name){
+   var original=window[name];
+   if(typeof original!=='function')return;
+   window[name]=function(options){
+    arguments[0]=guardDialog(options);
+    return original.apply(this,arguments);
+   };
+   Object.assign(window[name],original);
+  });
  }
  function isolate(){
   active=edition();
@@ -341,11 +481,12 @@
   var read=window.stgReadSaveSlot;
   window.stgReadSaveSlot=function(index){
    var payload=slotIndex(index)&&available(index)&&read.apply(this,arguments);
-   return A.compatible(payload,active)?payload:null;
+   return owned(payload)?payload:null;
   };
   var remove=window.stgDeleteSaveSlot;
   if(typeof remove==='function')window.stgDeleteSaveSlot=function(index){
-   if(!slotIndex(index)||!window.stgReadSaveSlot(index))return;
+   if(!slotIndex(index)||!window.stgReadSaveSlot(index)||!admitted(context()))return false;
+   try{if(!pickerMatches(index,localStorage.getItem(prefix+index)))return false;}catch(_){return false;}
    var result=remove.apply(this,arguments),gone=false;
    // Native deletion returns undefined even on a storage failure.
    try{gone=localStorage.getItem(prefix+index)===null;}catch(_){}
@@ -359,7 +500,7 @@
    try{
     if(!available('auto'))return null;
     var payload=A.parse(localStorage.getItem(autoKey));
-    return A.compatible(payload,active)&&payload.v===window.STG_SAVE_VERSION?payload:null;
+    return owned(payload)?payload:null;
    }catch(_){return null;}
   };
   window.stgWriteAutosave=function(){
@@ -373,6 +514,7 @@
     return true;
    }catch(_){return false;}
   };
+  installPicker();
   installImporter('stgImportRun',false);
   installImporter('stgImportToSlot',true);
   var exportRun=window.stgExportRun;
@@ -440,12 +582,16 @@
    function wrapped(index){
     var slot=auto?'auto':Number.isInteger(index)?index:null, result;
     if(active&&!auto&&!slotIndex(index))return false;
-    if(active&&!available(slot)){
-     log.warn('SAVE_WRITE_REJECTED',{slot:slot,reason:'history'});return false;
-    }
     if(pending(auto)){
      log.debug(auto?'AUTOSAVE_DEFERRED':'SAVE_WRITE_BLOCKED',{reason:'cleanser',slot:slot});return false;
     }
+    if(active)try{
+     if(!sameGame()){log.warn('SAVE_WRITE_REJECTED',{slot:slot,reason:'game'});return false;}
+     var target=readTarget(slot);
+     if(!target.view.available||!auto&&(!target.view.canWrite||!pickerMatches(slot,target.raw))){
+      log.warn('SAVE_WRITE_REJECTED',{slot:slot,reason:'protected'});return false;
+     }
+    }catch(_){log.warn('SAVE_WRITE_REJECTED',{slot:slot,reason:'storage'});return false;}
     try{result=original.apply(this,arguments);}
     catch(error){log.error('SAVE_WRITE_FAILED',error,{slot:slot});throw error;}
     // Native storage failures are also reported as false without an exception.
@@ -469,7 +615,7 @@
   var operation=L.adapter.saves.intent(options);
   if(!operation||typeof window.stgReadSaveSlot!=='function')return options;
   var payload=window.stgReadSaveSlot(operation.index);
-  return L.adapter.saves.named(options,operation,payload&&payload.saveName);
+  return L.adapter.saves.named(active?guardDialog(options):options,operation,payload&&payload.saveName);
  }
  function loadAutosave(){
   var picker=document.getElementById('stg-slot-picker'),payload=typeof window.stgReadAutosave==='function'&&window.stgReadAutosave();
@@ -497,9 +643,14 @@
  }
  L.bridge.saves={summary:summary,confirmOptions:confirmOptions,install:install,loadAutosave:loadAutosave,
   resetStorage:resetStorage,scopedStore:function(store){return scopedStores.has(store);},
-  edition:edition,hasSave:hasSave,hasLegacy:hasLegacy,legacy:legacy,exportLegacy:exportLegacy,importLegacy:importLegacy,
-  renameLegacy:function(id,name){return editLegacy(id,false,name);},
-  deleteLegacy:function(id){return editLegacy(id,true);},saveCurrentCopy:saveCurrentCopy,
+  edition:edition,hasSave:hasSave,hasLegacy:hasLegacy,legacy:legacy,
+  beginImport:beginImport,resolveImport:resolveImport,subscribeImport:subscribeImport,
+  exportLegacy:function(id){return exportSave(id,false);},
+  renameLegacy:function(id,name){return editSave(id,false,false,name);},
+  deleteLegacy:function(id){return editSave(id,false,true);},
+  exportCurrent:function(id){return exportSave(id,true);},
+  renameCurrent:function(id,name){return editSave(id,true,false,name);},
+  deleteCurrent:function(id){return editSave(id,true,true);},
   subscribeAutosave:function(fn){install();listeners.add(fn);return function(){listeners.delete(fn);};}};
  // The story script supplies STG_DEMO after injection. Attach before the
  // first passage boots, even if the player never enters mobile mode.

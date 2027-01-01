@@ -11,11 +11,14 @@
    return {index:0,action:'Overwrite',field:'body'};
   return null;
  }
+ function literal(value){
+  return value.replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});
+ }
  function named(options,operation,name){
   name=typeof name==='string'?name.trim():'';
   if(!name)return options;
   // The existing modal consumes rich text. A player name is always literal.
-  var escaped=name.replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});
+  var escaped=literal(name);
   var result=Object.assign({},options);
   result[operation.field]=operation.field==='title'?operation.action+' '+escaped+'?':'Overwrite '+escaped+' with the imported save?';
   return result;
@@ -62,8 +65,11 @@
  // Imported globals are assigned to window by STG. A file may restore run
  // fields, never the active edition, storage keys or command functions.
  function importable(payload,edition,version,globals){
-  function record(value){return !!value&&typeof value==='object'&&!Array.isArray(value);}
-  return compatible(payload,edition)&&payload.v===version&&record(payload.state)&&record(payload.state.player)
+  function record(value){return !!value&&typeof value==='object'&&!Array.isArray(value)&&!Object.hasOwn(value,'__proto__');}
+  return record(payload)&&compatible(payload,edition)&&payload.v===version&&record(payload.state)&&record(payload.state.player)
+   &&(!Object.hasOwn(payload.state,'masterDeck')||Array.isArray(payload.state.masterDeck))
+   &&(!Object.hasOwn(payload.state,'mapState')||payload.state.mapState==null||record(payload.state.mapState))
+   &&(!Object.hasOwn(payload,'ts')||Number.isFinite(payload.ts))
    &&(!Object.hasOwn(payload,'saveName')||typeof payload.saveName==='string')
    &&(!Object.hasOwn(payload,'resume')||['MapScreen','RestSite','Blessing','StomachMap','StomachFate','Lab'].includes(payload.resume))
    &&(!Object.hasOwn(payload,'globals')||record(payload.globals)&&Object.keys(payload.globals).every(function(key){
@@ -79,6 +85,22 @@
  function timestamp(payload){
   return Number.isFinite(payload?.ts)&&payload.ts>0&&payload.ts<=8640000000000000?payload.ts:0;
  }
+ function saveName(payload){
+  return typeof payload?.saveName==='string'?payload.saveName.trim():'';
+ }
+ // Only a declared game version can be printed in a version-specific error.
+ // An older game using the same serializer is a valid migration candidate.
+ function importError(payload,edition,version){
+  var source=gameVersion(payload?.synodicGameVersion);
+  var mismatch=source&&((Number.isInteger(payload.v)&&payload.v!==version)||
+   (['pc','demo'].includes(payload.synodicEdition)&&payload.synodicEdition!==edition));
+  return Object.freeze({error:mismatch?'version':'general',gameVersion:mismatch?source:null,
+   edition:mismatch&&['pc','demo'].includes(payload.synodicEdition)?payload.synodicEdition:null});
+ }
+ function target(id,slot,payload,occupied,available){
+  return Object.freeze({id:id,slot:slot,name:saveName(payload),occupied:occupied,available:available,
+   canWrite:slot!=='auto'&&available&&(!occupied||!Object.hasOwn(payload,'synodicSlotVersion'))});
+ }
  function details(payload,meta){
   var f=meta.fetish||{};
   function number(n){return Number.isFinite(n)?n:0;}
@@ -92,10 +114,11 @@
  }
  function legacyEntry(id,slot,payload,valid,origin,meta){
   return Object.freeze({id:id,slot:slot,valid:valid,origin:origin,meta:meta,
-   name:typeof payload?.saveName==='string'?payload.saveName.trim():'',
+   name:saveName(payload),
    ts:timestamp(payload)});
  }
- L.adapter.saves={intent:intent,named:named,location:location,cardPlays:cardPlays,
+ L.adapter.saves={intent:intent,named:named,literal:literal,location:location,cardPlays:cardPlays,
+  saveName:saveName,target:target,importError:importError,
   gameVersion:gameVersion,timestamp:timestamp,details:details,
   parse:parse,compatible:compatible,importable:importable,legacyEntry:legacyEntry};
 })();

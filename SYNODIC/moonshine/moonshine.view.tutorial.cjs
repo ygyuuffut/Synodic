@@ -16,7 +16,7 @@
       [214, 292, "Deploy", "Use the arrows on Select Your Tiny to choose an unlocked character. Tap Deploy at the bottom right to meet Professor Arc.", [233, 273, 96, 41]],
       [246, 345, "Continue Run", "Resume the newest save for this edition (PC or DEMO). If you see Run Interrupted after reloading the map, tap OK, then choose Continue Run or Load.", [35, 327, 260, 37]],
       [84, 386, "New Run", "The next Auto Save replaces only this edition’s previous Auto Save. You keep your manual slots and the other edition’s saves. Tap Cancel to go back.", [35, 368, 260, 37]],
-      [232, 428, "Load", "Open a current slot to resume. To recover an older save, use EXPORT to keep a backup, then IMPORT to copy it to an empty manual slot. Check the edition before importing a shared save.", [35, 410, 260, 37]]
+      [232, 428, "Load", "Open a current slot and tap LOAD to resume. For an older save, tap IMPORT and choose one of this edition’s three manual slots. Choosing a filled slot permanently replaces its save. Back it up with EXPORT first.", [35, 410, 260, 37]]
     ]],
     ["Upgrade", "manufacturing", "Your first upgrade", "At Professor Arc, open Actions and choose Upgrade. Finish any card removal before you choose Explore Lab or Embark.", [
       [245, 56, "Upgrade", "Tap the gold row to highlight it, then tap it again to see the offers. If it’s already highlighted, tap once.", [15, 37, 290, 36]],
@@ -79,19 +79,23 @@
       [300, 207, "Accept", "Collect the listed rewards. If a card notice has a page count, swipe to review the cards before tapping outside to continue.", [241, 191, 80, 31]],
       [207, 421, "After a defeat", "Tap Continue to follow the outcome. If a run report appears, scroll through the results, then use its Continue button.", [243, 408, 79, 34]]
     ]],
-    ["Save", "save", "Save or resume", "Open Save and Load from the gear on the map. Only the demo adds DEMO to the title. These examples show the controls for a current slot and an older save.", [
-      [298, 51, "In-Game Settings", "Tap the gear on the map, then tap the disk at the top right of Ingame Options.", [290, 12, 34, 37]],
-      [260, 113, "Auto Save", "Continue Run uses the newest manual or automatic save for this edition. Auto Save updates as you play. You cannot write to it by hand, rename it or delete it here.", [27, 96, 277, 38]],
-      [163, 211, "Save in a slot", "Open a current manual slot and tap the disk to save your run. If the slot is filled, check which save will be replaced before confirming Overwrite.", [122, 195, 84, 38]],
-      [47, 213, "Load a specific save", "Choose Load on the home screen, open a current slot and tap LOAD. To play an older save, import a copy first.", [30, 195, 91, 38]],
-      [286, 213, "Keep a backup", "Tap EXPORT to download a copy. To restore a file from this edition, choose Load and tap Import in an empty manual slot.", [210, 195, 94, 38]],
-      [142, 385, "Cannot save here", "During a story or battle, tap the grey disk in a current manual slot for a reminder. Return to the map to save.", [37, 357, 256, 97]],
-      [285, 333, "Export an older save", "Open the row with the history icon and tap EXPORT to download the original. This works even when all your current slots are full.", [211, 316, 92, 38]],
-      [48, 333, "Import an older save", "Tap IMPORT and confirm the first empty manual slot. The original and Auto Save stay intact. Tap LOAD on the copy to resume. Only import shared saves you played in this edition.", [30, 316, 91, 38]],
-      [104, 249, "Version history", "When the game version changes, each edition keeps the latest older Auto Save and three latest older manual saves. Older entries drop out as newer ones replace them. Shared saves are listed separately.", [34, 235, 260, 24]],
-      [223, 182, "Game version", "The line above the buttons shows the STG version recorded in that save. Unknown means the file has no version label. Only the demo shows DEMO after the title.", [64, 175, 201, 19]],
-      [158, 337, "Save the current run", "The disk on an older manual save writes your current run to an empty slot in this edition. It leaves the older save untouched. Use IMPORT for a copy of the older run.", [122, 316, 84, 38]],
-      [281, 271, "Manage an older slot", "Use the pencil to rename a manual save or the red bin to delete it after confirmation. Export a backup first. Changes to shared saves affect both editions.", [29, 261, 274, 36]]
+    ["Save", "save", "Save or resume", "The top example shows a current slot. The clock marks an older save. Tap IMPORT to see the three numbered choices shown below. Read the warning before you choose a slot.", [
+      [164, 25, "Open Save and Load", "On the map, tap the gear, then the disk at the top right of Ingame Options. On the home screen, tap Load. Only the demo adds DEMO to the title.", [19, 0, 291, 31]],
+      [260, 46, "Auto Save", "Continue Run uses the newest manual or automatic save for this edition. Auto Save updates as you play. You cannot write to it by hand, rename it or delete it here.", [39, 32, 251, 31]],
+      [145, 139, "Save in a slot", "On the map, tap the disk in an empty slot or one you saved in this version. Check the name before confirming Overwrite. During a story or battle, a grey disk reminds you to return to the map.", [119, 125, 90, 33]],
+      [47, 139, "Load a specific save", "Open a current slot and tap LOAD. Loading replaces your current run, so save any progress you want to keep first.", [43, 125, 76, 33]],
+      [271, 139, "Keep a backup", "Tap EXPORT to download a copy. To restore a file, choose Load on the home screen, then Import in an empty manual slot. Pick the file and check the destination in Save Importing.", [209, 125, 76, 33]],
+      [271, 256, "Export an older save", "Open the row with the clock and tap EXPORT to download the original. You can back it up even when all three current slots are full.", [209, 242, 76, 32]],
+      [47, 256, "Import an older save", "Tap IMPORT and check the save name in Save Importing. Choose one of this edition’s three manual slots to copy the save. The original and your Auto Save stay intact.", [43, 242, 76, 32]],
+      [96, 173, "Version history", "When the game version changes, each edition keeps the latest older Auto Save and three latest older manual saves. Older entries drop out as newer ones replace them. Shared saves are listed separately.", [43, 160, 242, 23]],
+      [205, 102, "Game version", "The line above the buttons shows the STG version recorded in that save. Unknown means the file has no version label.", [72, 97, 181, 27]],
+      [145, 256, "Disabled disk", "The disk is disabled on older and shared saves, even on the map. The imported copy is protected from manual saves too. To save your progress after loading it, use another slot with a lit disk.", [119, 242, 90, 32]],
+      [251, 198, "Manage an older slot", "Use the pencil to rename a manual save or the red bin to delete it after confirmation. Export a backup first. Changes to shared saves affect both editions.", [40, 185, 249, 40]],
+      [202, 291, "Read the warning", "Scroll through the warning above the numbered buttons. Choosing a filled slot permanently replaces its save. Older saves can be unstable, so keep regular backups.", [37, 279, 256, 27]],
+      [145, 325, "Replace a save", "In this example, tapping 1 replaces Lab notes with a copy of Trip 3. To keep a backup of Lab notes, tap Cancel and use EXPORT on that slot before importing.", [45, 309, 240, 32]],
+      [281, 361, "Check a long name", "Slot 2 already has a save. If a name is cut short, tap Cancel and open the matching slot to check it. You can import even when all three slots are full.", [45, 345, 240, 32]],
+      [206, 397, "Play the imported copy", "Slot 3 is empty here. Tapping 3 copies Trip 3 into that slot and gives it the same name. When “Save Imported!” appears, tap LOAD on the copy to resume.", [45, 381, 240, 32]],
+      [103, 430, "Cancel", "Leave Save Importing without changing any saves. If a shared save has no edition label, only import it if you know you played it in this edition.", [45, 417, 240, 32]]
     ]],
     ["Report", "download", "Finish a run", "Scroll down past Final Upgrades. If this ending brings resources back to the Lab, Statistics Recovery lists them there. Tap Continue to follow your ending.", [
       [272, 31, "Download the report", "Tap the download icon to keep a picture of your results, including any recovered resources. Use EXPORT in Save and Load for a playable backup.", [286, 15, 38, 30]],

@@ -287,6 +287,85 @@
 :is(.MOONSHINE-source-stg-msave-delete,.MOONSHINE-source-stg-msave-rename,.MOONSHINE-source-stg-msave-overwrite) svg { width: 16px; height: 16px; }
 .MOONSHINE-source-stg-msave-empty-detail { padding-block: 2px 8px; }
 
+/* 014 Save-Import uses the four-option entry layout from 015. Keep the
+   warning and literal name in the reader, separate from the destinations. */
+#MOONSHINE-save-notice {
+  --ms-prompt-line: #cc3333;
+  --ms-prompt-strip: #4d191a;
+  --ms-prompt-surface: #141414;
+  --ms-prompt-title: #f5a3a3;
+  --ms-prompt-text: #f07575;
+  position: fixed;
+  inset: 0 auto auto 0;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  background: rgb(0 0 0 / 75%);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  text-shadow: none;
+}
+#MOONSHINE-save-notice::backdrop { background: transparent; }
+#MOONSHINE-save-notice * { box-sizing: border-box; }
+#MOONSHINE-save-notice[data-ms-save-notice="import"] {
+  --ms-prompt-line: #7e57db;
+  --ms-prompt-strip: #422e6b;
+  --ms-prompt-surface: #171320;
+  --ms-prompt-title: #9f81e4;
+  --ms-prompt-text: #9f81e4;
+}
+#MOONSHINE-save-notice .MOONSHINE-prompt-panel { height: min(160px,100%); }
+#MOONSHINE-save-notice .MOONSHINE-prompt-title,
+#MOONSHINE-text-prompt[data-ms-save-rename] .MOONSHINE-text-prompt-title {
+  box-sizing: border-box;
+  padding-inline: 6px;
+  font: 400 calc(10.667px * var(--stg-prose-scale,1))/1.2 var(--SYNODIC-font-ui) !important;
+}
+#MOONSHINE-save-notice .MOONSHINE-prompt-body {
+  padding: 8px 6px !important;
+  font: 400 calc(10.667px * var(--stg-prose-scale,1))/1 var(--SYNODIC-font-ui) !important;
+}
+#MOONSHINE-save-notice .MOONSHINE-save-line {
+  white-space: pre-line;
+  text-wrap: balance;
+  color: inherit;
+  font: inherit;
+}
+#MOONSHINE-save-notice .MOONSHINE-save-line + .MOONSHINE-save-line { margin-block-start: 1em; }
+#MOONSHINE-save-notice .MOONSHINE-save-line[translate="no"] { color: var(--ms-prompt-title); }
+#MOONSHINE-save-notice[data-ms-save-notice="import"] .MOONSHINE-prompt-body { align-content: start; }
+#MOONSHINE-save-notice[data-ms-save-notice="import"] .MOONSHINE-save-line[translate="no"] { color: #c0adeb; }
+#MOONSHINE-save-notice .MOONSHINE-save-warning { color: #f5a3a3; }
+#MOONSHINE-save-notice .MOONSHINE-save-warning-title { display: block; color: #e05252; }
+#MOONSHINE-save-notice [data-ms-save-target] { --ms-button-padding-inline: 12px; gap: 6px !important; }
+#MOONSHINE-save-notice [data-ms-save-target] svg { width: 16px; height: 16px; flex: none; }
+#MOONSHINE-save-notice .MOONSHINE-save-target-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: start;
+}
+#MOONSHINE-text-prompt[data-ms-save-rename] {
+  --ms-prompt-strip: #422e6b;
+  --ms-prompt-title: #9f81e4;
+  --ms-prompt-ink: #9f81e4;
+}
+#MOONSHINE-text-prompt[data-ms-save-rename] .MOONSHINE-text-prompt-field { justify-content: center; }
+#MOONSHINE-text-prompt[data-ms-save-rename] .MOONSHINE-text-prompt-input {
+  width: min(192px,100%);
+  min-height: 44px;
+  padding: 0 0 .9em;
+  border: 0;
+  background: linear-gradient(#6839c6,#6839c6) left calc(50% + .28em) / 100% 2px no-repeat transparent !important;
+  font: italic 400 calc(10.667px * var(--stg-prose-scale,1))/1.2 var(--SYNODIC-font-ui);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #MOONSHINE-save-notice { animation: stg-settings-fade-in .14s ease both; }
+}
+
 /* 016 Div-Old-Save. The list scrolls with the divider, not the footer. */
 .MOONSHINE-source-stg-msave-legacy {
   box-sizing: border-box;

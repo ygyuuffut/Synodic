@@ -95,10 +95,16 @@
       edition:L.bridge.saves.edition,hasSave:L.bridge.saves.hasSave,hasLegacy:L.bridge.saves.hasLegacy,
       legacy:L.bridge.saves.legacy,
       exportLegacy:command('saves.exportLegacy',L.bridge.saves.exportLegacy),
-      importLegacy:command('saves.importLegacy',L.bridge.saves.importLegacy),
+      beginImport:command('saves.beginImport',L.bridge.saves.beginImport),
+      subscribeImport:L.bridge.saves.subscribeImport,
+      // Cancellation always releases the file and its destination receipts.
+      // The bridge checks the recovery and asset barriers on acceptance.
+      resolveImport:L.bridge.saves.resolveImport,
       renameLegacy:command('saves.renameLegacy',L.bridge.saves.renameLegacy),
       deleteLegacy:command('saves.deleteLegacy',L.bridge.saves.deleteLegacy),
-      saveCurrentCopy:command('saves.saveCurrentCopy',L.bridge.saves.saveCurrentCopy),
+      exportCurrent:command('saves.exportCurrent',L.bridge.saves.exportCurrent),
+      renameCurrent:command('saves.renameCurrent',L.bridge.saves.renameCurrent),
+      deleteCurrent:command('saves.deleteCurrent',L.bridge.saves.deleteCurrent),
       refreshMenu:command('saves.refreshMenu',L.bridge.main_menu.refreshSaves),
       subscribeAutosave:L.bridge.saves.subscribeAutosave,
       loadAutosave:command('saves.loadAutosave',L.bridge.saves.loadAutosave)

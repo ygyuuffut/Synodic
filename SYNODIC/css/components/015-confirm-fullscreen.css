@@ -1,5 +1,6 @@
 /* 014 Prompt: a shared Lavender or critical shell around native callbacks. */
 #MOONSHINE-root :is(.MOONSHINE-source-stg-mobile-fs-dialog,.MOONSHINE-source-stg-mobile-confirm-dialog),
+#MOONSHINE-text-prompt[data-ms-save-rename],
 .MOONSHINE-prompt-host {
   --ms-prompt-line: #7e57db;
   --ms-prompt-strip: #42306a;
@@ -153,6 +154,7 @@
 #MOONSHINE-root #MOONSHINE-source-stg-cw .MOONSHINE-source-stg-mobile-confirm-card,
 #MOONSHINE-root .MOONSHINE-combat-aftermath.MOONSHINE-prompt-panel,
 #MOONSHINE-run-report[data-variant="demo-teaser"] .MOONSHINE-prompt-panel,
+#MOONSHINE-save-notice[data-ms-save-notice="import"] .MOONSHINE-prompt-panel,
 #MOONSHINE-lab-notice.MOONSHINE-entry .MOONSHINE-prompt-panel {
   height: min(320px,100%);
   /* 014 shares the 8px corners and regular heading of the base prompt. */
@@ -161,6 +163,7 @@
 #MOONSHINE-root #MOONSHINE-source-stg-cw .MOONSHINE-source-stg-cw-actions,
 #MOONSHINE-root .MOONSHINE-combat-aftermath .MOONSHINE-prompt-actions,
 #MOONSHINE-run-report[data-variant="demo-teaser"] .MOONSHINE-prompt-actions,
+#MOONSHINE-save-notice[data-ms-save-notice="import"] .MOONSHINE-prompt-actions,
 #MOONSHINE-lab-notice.MOONSHINE-entry .MOONSHINE-prompt-actions {
   flex-flow: column nowrap;
   align-items: center;
@@ -174,6 +177,7 @@
 #MOONSHINE-root #MOONSHINE-source-stg-cw .MOONSHINE-source-stg-cw-actions [data-ms-button],
 #MOONSHINE-root .MOONSHINE-combat-aftermath .MOONSHINE-prompt-actions [data-ms-button],
 #MOONSHINE-run-report[data-variant="demo-teaser"] .MOONSHINE-prompt-actions [data-ms-button],
+#MOONSHINE-save-notice[data-ms-save-notice="import"] .MOONSHINE-prompt-actions [data-ms-button],
 #MOONSHINE-lab-notice.MOONSHINE-entry .MOONSHINE-prompt-actions [data-ms-button] {
   --ms-button-layout-width: 100%;
 }

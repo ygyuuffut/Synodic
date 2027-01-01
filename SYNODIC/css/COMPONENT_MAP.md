@@ -1,5 +1,9 @@
 # MOONSHINE 元件與樣式地圖
 
+## 1.2.0-0007 · 014 與 016
+
+components/015-confirm-fullscreen.css 提供 014 共用確認與四選項窗口。screens/036-saves.css 限定 Save Importing、刪除、改名與失敗狀態。1–3 號圖示靠左，名稱超長時省略，Cancel 置中。警告捲動時標題和按鈕保持可用。匯入成功沿用 256×48 通知。歷史列的磁碟不得寫入。
+
 ## 1.2.0-0006 · 016 與 Developer
 
 screens/036-saves.css 共用本版及過往存檔列。歷史圖示、STG 版本、操作列和唯讀限制由同一套元件呈現。桌面開發者選單轉入既有 005，取消 components/016-reading-panel.css 的獨立開發者分支。026 沿用手機掃描面板和既有狀態。

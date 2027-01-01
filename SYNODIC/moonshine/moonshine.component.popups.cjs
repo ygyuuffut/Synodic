@@ -297,7 +297,15 @@
     else if (root) resize();
   });
 
-  window.MOONSHINE_POPUPS = Object.freeze({ show: show, clear: clear, aboveCurtain: aboveCurtain, showStatistic: showStatistic });
+  // Both file and history imports share the master sheet's success notice.
+  // The display name stays in the rendered text, outside diagnostic events.
+  function saveImported(name) {
+    log.info('SAVE_IMPORT_NOTICE');
+    show({ scope: "save-import", title: "Save Imported!", icon: "scan_complete",
+      detail: "Save Imported to " + name });
+  }
+
+  window.MOONSHINE_POPUPS = Object.freeze({ show: show, saveImported: saveImported, clear: clear, aboveCurtain: aboveCurtain, showStatistic: showStatistic });
 })();
 
 /* Keep the native reset operation and adapt its synchronous completion notice. */

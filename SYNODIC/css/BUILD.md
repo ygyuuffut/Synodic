@@ -1,5 +1,7 @@
 # CSS 組裝與交付
 
+1.2.0-0007 的 18 個輸出共 445269 bytes。014 存檔對話框及 016 磁碟按鈕採用當前規範，前值保存在 build120_0007OriginTargets。
+
 1.2.0-0006 的 18 個輸出共 441806 bytes。016 存檔版本與 005 開發者轉入改用現行設定頁，先前值見 build120_0006OriginTargets。
 
 1.2.0-0005 的 18 個輸出共 442028 bytes。source_styles 與 runtime-layout 變更，保留 build120_0005OriginTargets 對照。
