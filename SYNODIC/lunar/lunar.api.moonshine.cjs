@@ -92,6 +92,8 @@
       source:L.bridge.resources.videoSource,background:L.bridge.resources.storyVideo,subscribe:L.bridge.resources.mediaSubscribe,
       replay:L.bridge.resources.replay,control:command('media.control',L.bridge.resources.controlReplay),viewport:L.bridge.resources.replayViewport}),
     saves:Object.freeze({
+      awaitingReload:L.bridge.saves.awaitingReload,
+      acknowledgeReload:command('saves.acknowledgeReload',L.bridge.saves.acknowledgeReload),
       edition:L.bridge.saves.edition,hasSave:L.bridge.saves.hasSave,hasLegacy:L.bridge.saves.hasLegacy,
       legacy:L.bridge.saves.legacy,
       exportLegacy:command('saves.exportLegacy',L.bridge.saves.exportLegacy),

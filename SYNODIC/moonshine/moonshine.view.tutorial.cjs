@@ -14,7 +14,7 @@
     ["Start", "profile_home", "Your first run", "Tap a gold circle or its control for help. Swipe the picture left or right past halfway to turn the page. Slide the top bar to find more tabs. In a run, tap the person icon, then the bookmark to reopen this guide.", [
       [258, 184, "Play", "Tap Play on the home screen. The first time, choose Yes for this guide or Later to go straight to character selection. Close the guide to continue.", [14, 164, 300, 40]],
       [214, 292, "Deploy", "Use the arrows on Select Your Tiny to choose an unlocked character. Tap Deploy at the bottom right to meet Professor Arc.", [233, 273, 96, 41]],
-      [246, 345, "Continue Run", "Resume the newest save for this edition (PC or DEMO). If you see Run Interrupted after reloading the map, tap OK, then choose Continue Run or Load.", [35, 327, 260, 37]],
+      [246, 345, "Continue Run", "If you refresh the page during a run, tap OK in Synodic Recovery to return to the main menu. Continue Run opens this edition’s newest save. Tap Load to choose a save yourself. Progress since your last save is lost.", [35, 327, 260, 37]],
       [84, 386, "New Run", "The next Auto Save replaces only this edition’s previous Auto Save. You keep your manual slots and the other edition’s saves. Tap Cancel to go back.", [35, 368, 260, 37]],
       [232, 428, "Load", "Open a current slot and tap LOAD to resume. For an older save, tap IMPORT and choose one of this edition’s three manual slots. Choosing a filled slot permanently replaces its save. Back it up with EXPORT first.", [35, 410, 260, 37]]
     ]],
@@ -29,8 +29,8 @@
       [270, 231, "Preview a choice", "Tap a choice to expand it and read the full text. Tap it again to act. You can tap a different row to compare choices, or Close to return to the story.", [12, 207, 299, 66]],
       [246, 97, "Grey choices", "Continue is grey here because the scan is unfinished. Tap a dim choice to check its condition. For a requirement, the first value is yours and the second is the target. A cost is spent when you act.", [14, 76, 298, 39]],
       [213, 182, "Check the warning", "A red warning triangle marks a choice that ends your run. Read it before you confirm. Choose another option if you want to keep going.", [14, 165, 298, 36]],
-      [108, 427, "View CG", "View the artwork without the dialogue. Tap the exit icon to return to the same page.", [4, 411, 92, 43]],
-      [223, 427, "Actions", "Tap Actions at the bottom right to see replies and other choices. Some let you explore the current scene before moving on.", [243, 412, 84, 41]]
+      [108, 427, "View CG", "View the artwork without the dialogue. Tap the exit icon to return to the same page. In combat, if the artwork closes on its own, you can use your combat controls again.", [4, 411, 92, 43]],
+      [223, 427, "Actions", "Tap Actions at the bottom right to see your choices. In Communicate with Avery, Continue at the end of a reply takes you back to her opening line, just like Go Back. Tap Actions again to choose another topic.", [243, 412, 84, 41]]
     ]],
     ["Map", "dev_map", "Find your route", "You may meet someone before the map appears. On the map, find the red dot and follow a bright line. Tap the destination itself to travel.", [
       [204, 34, "Your position", "The red dot marks your current node. Bright paths lead to available destinations. Dim or locked nodes can’t be entered from here.", [145, 11, 42, 44]],

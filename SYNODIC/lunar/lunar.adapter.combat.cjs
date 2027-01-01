@@ -35,6 +35,34 @@
   if(!rows.length)add('defeat','Enemy HP',0,e.hp,'damage');return rows;
  }
  function counter(e){return {hp:Math.max(0,e.hp),maxHp:e.maxHp,block:e.block||0,love:e.love||0};}
+ // STG puts formatted prose in both data-tip and rendered attack banners.
+ // Parse only detached, inert fragments. Never mount markup or return nodes.
+ function attackText(value){
+  var source=String(value||'').replace(/\r\n?/g,'\n'),markup=/<(?:\/?[a-z]|!)/i;
+  if(!markup.test(source)&&!/&(?:#\d+|#x[\da-f]+|[a-z]\w*);/i.test(source))return source;
+  var template=new DOMParser().parseFromString('<template></template>','text/html').querySelector('template');
+  function plain(html){
+   template.innerHTML=html;
+   var out='',boundary=false;
+   function visit(node){
+    if(node.nodeType===3){
+     if(boundary&&!out.endsWith('\n')&&!node.nodeValue.startsWith('\n'))out+='\n';
+     boundary=false;out+=node.nodeValue;return;
+    }
+    if(node.nodeType!==1||/^(script|style|template|iframe|object|noscript)$/.test(node.localName))return;
+    if(node.localName==='br'){out+='\n';boundary=false;return;}
+    var block=/^(p|div|section|li|blockquote|h[1-6])$/.test(node.localName);
+    if(block&&out)boundary=true;
+    node.childNodes.forEach(visit);
+    if(block&&out)boundary=true;
+   }
+   template.content.childNodes.forEach(visit);
+   return out;
+  }
+  var text=plain(source);
+  // Encoded tags sometimes arrive as literal text inside the native banner.
+  return markup.test(text)?plain(text):text;
+ }
  function result(data,bars){return Object.assign({schema:1},data,{rewards:bars.map(function(bar){var amount=String(bar.label||'').match(/\d+/);return {kind:bar.kind,amount:amount?Number(amount[0]):0};})});}
- L.adapter.combat=Object.freeze({result:result,statuses:statuses,objectives:objectives,counter:counter,withoutEmoji:function(value){return String(value||'').replace(/[\p{Extended_Pictographic}\uFE0E\uFE0F\u200D]/gu,'').trim();}});
+ L.adapter.combat=Object.freeze({result:result,statuses:statuses,objectives:objectives,counter:counter,attackText:attackText,withoutEmoji:function(value){return String(value||'').replace(/[\p{Extended_Pictographic}\uFE0E\uFE0F\u200D]/gu,'').trim();}});
 })();

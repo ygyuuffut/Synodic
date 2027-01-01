@@ -222,9 +222,8 @@
   // In Fate, the permanent upgrade and embark controls are not dialogue
   // branches. Only a lone answer's return is eligible for 020 Continue.
   if(source&&source.sceneId==='StomachFate'){
-   if(items.length>2)return null;
-   items=items.filter(function(item){return item.category!=='embark'&&item.label!=='Continue';});
-   if(items.length!==1||items[0].label!=='Go back')return null;
+   items=items.filter(function(item){return item.fateReturn;});
+   if(items.length!==1)return null;
   }else if(model.upgrade||items.length!==1)return null;
   var item=items[0];
   return item.category==='dialogue'&&(!item.activation||item.activation==='direct')&&!item.requirement?item:null;

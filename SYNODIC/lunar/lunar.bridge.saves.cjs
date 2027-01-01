@@ -13,6 +13,39 @@
  // SugarCube store instances, never Storage.prototype or another document.
  // Their native serializers and quotas continue to apply unchanged.
  var scopedStores=new WeakSet();
+ // The exported story starts on Menu. Restoring just a SugarCube passage
+ // after a browser refresh would run its effects without STG's live player.
+ // Inspect the current edition's transient moment before Engine.start().
+ var reloadPending=false;
+ function checkReload(){
+  var engine=window.SugarCube,perf=window.performance;
+  if(!engine?.session||!scopedStores.has(engine.session)||engine.State?.passage)return;
+  var navigation=perf?.getEntriesByType?.('navigation')?.[0];
+  if(navigation?navigation.type!=='reload':perf?.navigation?.type!==1)return;
+  try{
+   var state=engine.session.get('state');
+   if(!state||!Number.isInteger(state.index))return;
+   var history=Array.isArray(state.delta)?engine.State.deltaDecode(state.delta):state.history;
+   var passage=history?.[state.index]?.title;
+   if(!passage||passage==='Menu')return;
+   reloadPending=true;
+   log.info('PLAY_RELOAD_DETECTED',{passage:passage,edition:active});
+  }catch(_){
+   // Corrupt moments still belong to the separate fatal recovery path.
+   log.warn('PLAY_RELOAD_STATE_UNREADABLE');
+  }
+ }
+ function awaitingReload(){
+  return reloadPending&&!L.recovery?.blocked()&&window.SugarCube?.State?.passage==='Menu'&&
+   !!document.querySelector('.passage:not(.passage-out) #stg-menu-root .menu-content')&&
+   !document.getElementById('stg-consent-overlay');
+ }
+ function acknowledgeReload(){
+  if(!awaitingReload())return false;
+  reloadPending=false;
+  log.info('PLAY_RELOAD_ACKNOWLEDGED',{edition:active});
+  return true;
+ }
  function scopeStoryStores(){
   if(!active||!window.SugarCube)return;
   var namespace='synodic.'+active+'.';
@@ -29,6 +62,9 @@
    }}};
    ['get','has','set','delete'].forEach(function(name){
     descriptors[name]={value:function(key,value){
+     // Suppress only the engine's initial restore. Its normal first Menu
+     // write replaces this transient state. Save slots and history stay intact.
+     if(reloadPending&&store===SugarCube.session&&name==='get'&&key==='state'&&!SugarCube.State.passage)return null;
      return native[name](typeof key==='string'&&key?namespace+key:key,value);
     }};
    });
@@ -475,6 +511,7 @@
   gameVersion=A.gameVersion(window.STG_VERSION);
   prefix='stg_save_'+active+'_slot_';autoKey='stg_save_'+active+'_auto';
   scopeStoryStores();
+  checkReload();
   window.STG_SAVE_KEY_PREFIX=prefix;
   // Manual saves, deletion, rename and exports all use this prefix. Continue,
   // gallery, desktop and the mobile picker share the native slot readers.
@@ -642,6 +679,7 @@
   return A.details(snapshot,meta);
  }
  L.bridge.saves={summary:summary,confirmOptions:confirmOptions,install:install,loadAutosave:loadAutosave,
+  awaitingReload:awaitingReload,acknowledgeReload:acknowledgeReload,
   resetStorage:resetStorage,scopedStore:function(store){return scopedStores.has(store);},
   edition:edition,hasSave:hasSave,hasLegacy:hasLegacy,legacy:legacy,
   beginImport:beginImport,resolveImport:resolveImport,subscribeImport:subscribeImport,

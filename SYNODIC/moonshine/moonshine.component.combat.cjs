@@ -251,6 +251,10 @@
   v.name.title = d.enemy.name;
   text(v.flavor,d.flavor);
   text(v.intent,d.intent+(d.intentDescription?'\n'+d.intentDescription:''));
+  if (d.intentDescription && !v.intentShown) {
+   v.intentShown = true;
+   api.logger.scope('MOONSHINE.combat').debug('COMBAT_INTENT_REVEALED',{id:d.id,turn:d.turn});
+  }
   text(v.turn.a,d.turn+'/'+(d.limit == null?'Inf.':d.limit));
   text(v.energy.a,d.energy);
   text(v.plove.a,d.player.love);
@@ -396,6 +400,7 @@
   v.badges = element('ul','attack-badges');
   v.copy.append(v.badges);
   v.prose = element('div','attack-prose');
+  v.prose.setAttribute('translate','yes');
   v.copy.prepend(v.prose);
   content.append(element('h3','section-label','Description'),v.copy);
   v.dialog.append(v.head,v.visual,content,v.footer);
@@ -404,10 +409,8 @@
 
  function updateAttack(v, data) {
   text(v.title,data.title);
-  if (v.prose._sourceHtml !== data.html) {
-   MOONSHINE_ACTION_COMPONENTS.rich(v.prose,data.html);
-   v.prose._sourceHtml = data.html;
-  }
+  var opening = v.prose._combatSource === undefined;
+  text(v.prose,data.text);
   var signature = JSON.stringify(data.badges);
   if (v.badges._source !== signature) {
    v.badges.replaceChildren(...data.badges.map(function (badge) {
@@ -430,6 +433,7 @@
    }
   }
   v.exit.disabled = !data.ready;
+  if (opening) api.logger.scope('MOONSHINE.combat').debug('COMBAT_ATTACK_OPEN',{badges:data.badges.length,video:data.video});
  }
 
  window.MOONSHINE_COMBAT_COMPONENT = Object.freeze({create:create,update:update,media:media,stop:function(slot){if(slot)clip(slot,null);},modal:modal,updateModal:updateModal,attack:attack,updateAttack:updateAttack,counter:counter,text:text});

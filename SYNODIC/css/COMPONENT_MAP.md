@@ -1,5 +1,9 @@
 # MOONSHINE 元件與樣式地圖
 
+## 1.2.1-0001 · 重整、戰鬥看圖與敘述
+
+components/015-confirm-fullscreen.css 的 014 重整警告採 256×160 基準，標題和按鈕固定，大字時優先增高再捲動。screens/130-combat.css 以 data-ms-combat-cg 定位戰鬥內的 021。由檢視器獨立管理淡入，避免系統縮短轉場時仍讀取到起始透明度。攻擊文字採 pre-wrap。
+
 ## 1.2.0-0007 · 014 與 016
 
 components/015-confirm-fullscreen.css 提供 014 共用確認與四選項窗口。screens/036-saves.css 限定 Save Importing、刪除、改名與失敗狀態。1–3 號圖示靠左，名稱超長時省略，Cancel 置中。警告捲動時標題和按鈕保持可用。匯入成功沿用 256×48 通知。歷史列的磁碟不得寫入。

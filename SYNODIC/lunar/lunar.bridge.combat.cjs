@@ -40,11 +40,18 @@
  function playerImage(g){
   if(g._allyIn)return allyPortrait(g._allyIn.key);
   var p=g.player,images=window.STG_PLAYER_PORTRAITS||{},slot=p.hp/p.maxHp>.6?'healthy':p.hp/p.maxHp>.3?'hurt':'critical';return (p.statuses||{}).analyzed&&images.analyzing?images.analyzing:images[slot]||'';}
+ function intentText(node){
+  if(!node)return '';
+  // Inline glyph spans need no second HTML parse. Preserve explicit breaks.
+  var structured=node.childElementCount&&node.querySelector('br,p,div,section,li,blockquote,h1,h2,h3,h4,h5,h6,script,style,template,iframe,object,noscript');
+  return A.attackText(structured?node.innerHTML:node.textContent);
+ }
  function attack(){
   var overlay=document.getElementById('stg-atk-overlay');if(!overlay)return null;
   var title=overlay.querySelector('.stg-ov-name'),copy=overlay.querySelector('.stg-ov-resolve,.stg-ov-desc');
   var media=overlay.querySelector('.stg-ov-endimage')||overlay.querySelector('.stg-ov-art-wrap :is(img,video)');
-  return {title:title?title.textContent:'',html:copy?copy.innerHTML:'',media:media?media.getAttribute('src')||'':'',video:!!(media&&media.tagName==='VIDEO'),
+  var html=copy?copy.innerHTML:'';
+  return {title:title?title.textContent:'',html:html,text:A.attackText(html),media:media?media.getAttribute('src')||'':'',video:!!(media&&media.tagName==='VIDEO'),
    badges:Array.from(overlay.querySelectorAll('.stg-ov-badge'),function(node){return {label:node.textContent,color:node.style.color};}),
    impact:typeof window.stgScreenFxEnabled!=='function'||window.stgScreenFxEnabled(),
    ready:!overlay.classList.contains('stg-ov-exit')};
@@ -81,8 +88,8 @@
    player:Object.assign(A.counter(g.player),{name:playerName(g),image:playerImage(g),reserveImage:reservePortrait(g),proxy:!!proxy}),
    energy:g.energy,turn:g.turn,limit:e.roundLimit&&e.roundLimit.rounds||null,locked:!!(g.player.statuses||{}).stuck,consume:!!g._exhaustSelect,selection:pick,holdSource:pending?key(pending):null,
    busy:blocked,actionOverlay:!!cue,attack:cue,over:!!g.over,aftermath:aftermath(c),canEnd:!blocked&&!pick,
-   flavor:flavor?flavor.textContent:'',intent:A.withoutEmoji(action?action.textContent:''),
-   intentDescription:g.intentsRevealed&&action?A.withoutEmoji(action.getAttribute('data-tip')||''):'',prelude:c.ack?[]:c.prelude};
+   flavor:intentText(flavor),intent:A.withoutEmoji(intentText(action)),
+   intentDescription:g.intentsRevealed&&action?A.withoutEmoji(A.attackText(action.getAttribute('data-tip'))):'',prelude:c.ack?[]:c.prelude};
  }
  // A provisional Counter Measures play removes only its projection. The
  // actual turn, spend, discard and DEV draw start on the target's second tap.

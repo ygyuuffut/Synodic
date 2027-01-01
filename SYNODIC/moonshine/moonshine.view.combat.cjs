@@ -63,11 +63,19 @@
     if (inspection !== current || dialog !== owner) return;
     owner.root.setAttribute('aria-hidden','true');
     MOONSHINE_PRESENTATION.enterCinematic('combat-inspection',{reason:'combat-inspection',hud:false,story:false});
+   },
+   onLost:function (reason) {
+    if (inspection !== current || dialog !== owner) return;
+    // A vanished viewer has no Return button. Retire both layers and release
+    // only the pause held by this information dialog.
+    log.warn('COMBAT_CG_LOST',{id:id,reason:reason});
+    closeModal(true);
    }
-  },function () { closeInspection(true); },function (reason) {
+  },function () { if (inspection === current && dialog === owner) closeInspection(true); },function (reason) {
    log.warn('COMBAT_CG_UNAVAILABLE',{id:id,reason:reason});
   });
   inspection = current;
+  current.root.dataset.msCombatCg = '';
   current.root.style.zoom = view.root.style.zoom;
   owner.root.inert = true;
   current.mount(view.root.parentElement);
@@ -82,7 +90,7 @@
   dialog = null;
   api.timing.release('combat-dialog');
   buttons();
-  if (restore && previousFocus && previousFocus.isConnected) previousFocus.focus({preventScroll:true});
+  if (restore && !api.timing.active() && previousFocus && previousFocus.isConnected) previousFocus.focus({preventScroll:true});
   previousFocus = null;
   log.info('DIALOG_CLOSED',{id:id});
  }

@@ -229,13 +229,17 @@ body:has(#MOONSHINE-combat) #MOONSHINE-location-root .MOONSHINE-location-launche
 #MOONSHINE-root .MOONSHINE-combat-attack .MOONSHINE-combat-dialog-head { justify-content: center; }
 #MOONSHINE-root .MOONSHINE-combat-attack .MOONSHINE-combat-dialog-title { text-align: center; font-weight: 800; color: #c0adeb; }
 #MOONSHINE-root .MOONSHINE-combat-attack-visual { min-height: 0; background: #292929; }
+#MOONSHINE-root .MOONSHINE-combat-attack-prose { white-space: pre-wrap; }
 #MOONSHINE-root .MOONSHINE-combat-attack-image { width: 100%; height: 100%; display: block; object-fit: cover; }
 #MOONSHINE-root .MOONSHINE-combat-attack-badges { list-style: none; margin: .7em 0 0; padding: 0; }
 #MOONSHINE-root .MOONSHINE-combat-prelude { grid-template-rows: auto minmax(0,1fr) auto; }
 #MOONSHINE-root .MOONSHINE-combat-prelude-text { white-space: pre-wrap; text-align: center; padding-block: 10px; }
-#MOONSHINE-root > .MOONSHINE-inspection[aria-label="Current enemy CG"] {
+#MOONSHINE-root > .MOONSHINE-inspection[data-ms-combat-cg] {
   position: fixed; inset: var(--ms-visual-top,0px) 0 auto; height: var(--stg-mobile-vh,100dvh);
   z-index: 9600;
+  /* 021 drives its own reveal. A native reduced-motion opacity transition
+     can still report the pending frame after decode has finished. */
+  transition-property: none !important;
 }
 
 /* 031 / STG 0.3000. The classic illustration precedes its counter row. */

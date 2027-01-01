@@ -188,3 +188,40 @@
 #MOONSHINE-root .MOONSHINE-combat-aftermath .MOONSHINE-prompt-body {
   white-space: pre-line;
 }
+
+/* 014 Post Reload Recovery · Abnormal Reload / Other Problems.
+   Start at 256 × 160, then grow before scrolling the translated copy. */
+#MOONSHINE-reload-recovery {
+  --ms-prompt-line: #cc3333;
+  --ms-prompt-strip: #4d191a;
+  --ms-prompt-surface: #141414;
+  --ms-prompt-title: #f5a3a3;
+  --ms-prompt-text: #f07575;
+  position: fixed;
+  inset: 0 auto auto 0;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding-top: max(clamp(12px,5.25dvh,42px),var(--ms-safe-top,env(safe-area-inset-top))) !important;
+  border: 0;
+  background: rgb(5 4 6 / 75%);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  text-shadow: none;
+  pointer-events: auto;
+}
+#MOONSHINE-reload-recovery::backdrop { background: transparent; }
+#MOONSHINE-reload-recovery * { box-sizing: border-box; }
+#MOONSHINE-reload-recovery .MOONSHINE-prompt-title {
+  padding: 5px 6px 3px;
+  font: 400 calc(10.666667px * var(--stg-prose-scale,1))/1.2 var(--SYNODIC-font-ui) !important;
+}
+#MOONSHINE-reload-recovery .MOONSHINE-prompt-body {
+  padding: 8px 6px !important;
+  white-space: pre-line;
+  font: 400 calc(10.666667px * var(--stg-prose-scale,1))/1 var(--SYNODIC-font-ui) !important;
+  font-kerning: none !important;
+}
+#MOONSHINE-reload-recovery .MOONSHINE-prompt-actions { padding: 2.5px; }
+#MOONSHINE-reload-recovery:not([data-keyboard]) [autofocus] { outline: none; }
+#MOONSHINE-reload-recovery[data-keyboard] :focus-visible { outline: 1px solid #fccfcf; outline-offset: -2px; }

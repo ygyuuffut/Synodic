@@ -61,7 +61,15 @@
   }
   L.bridge.story={read:read,presentation:presentation,complete:function(id){var record=Array.from(active.values()).find(function(r){return r.id===id;});return record?finish(record):false;}};
   L.bridge.story.captureTyping=function(){
-    [['stgArcTypewriter','#arc-dlg-text'],['stgArcTypewriterPaced','#arc-dlg-text'],['stgEncounterTypewriter','#enc-text'],['stgTypewriter','#ev-text']].forEach(function(pair){var key=B.story.latest(pair[0]),text=document.querySelector('.passage:not(.passage-out) '+pair[1]),entry=key&&B.story.get(key);if(key&&entry&&text&&!active.has(text)&&!(entry.phase==='displayed'&&entry.visibleHtml===text.innerHTML))B.story.update(key,{phase:'displaying',visibleHtml:text.innerHTML,complete:!text._twSkipFn&&!(pair[1]==='#ev-text'&&window.stgTwTimer)});});
+    [['stgArcTypewriter','#arc-dlg-text'],['stgArcTypewriterPaced','#arc-dlg-text'],['stgEncounterTypewriter','#enc-text'],['stgTypewriter','#ev-text']].forEach(function(pair){
+      var key=B.story.latest(pair[0]),text=document.querySelector('.passage:not(.passage-out) '+pair[1]),entry=key&&B.story.get(key);
+      if(!entry||!text||active.has(text))return;
+      // Fate replaces the entire text node before publishing the next reply.
+      // Never reopen its completed, empty selector as that new paragraph.
+      if(entry.phase==='displayed'&&(entry.visibleHtml===text.innerHTML||
+         entry.scene==='StomachFate'&&entry.complete&&entry.html===''))return;
+      B.story.update(key,{phase:'displaying',visibleHtml:text.innerHTML,complete:!text._twSkipFn&&!(pair[1]==='#ev-text'&&window.stgTwTimer)});
+    });
   };
   function restPublish(){var el=document.querySelector('.passage:not(.passage-out) #stg-rest-root .rest-desc,.passage:not(.passage-out) #stg-rest-root .meditate-sub');if(!el||active.has(el))return;var html=el.innerHTML,language=defaultLanguage,id=B.story.enqueue('rest',html,{scene:'RestSite',language:language,translatable:true,presentation:'paragraph-fade',complete:false}),record={id:id,element:el,channel:'rest',html:html,language:language,scope:B.getScope(),done:false,options:null,hasNarrative:!!el.textContent.trim()};active.set(el,record);el.setAttribute('data-lunar-story-id',id);el._twSkipFn=function(){return finish(record);};B.story.update(id,{phase:'displaying',visibleHtml:html});L.logger.scope('LUNAR.story').info('STORY_PUBLISH',{paragraph:id,channel:'rest',length:html.length});L.bridge.port.emit(['story','actions']);}
   // Marion writes one complete beat to a persistent text node, bypassing

@@ -1,6 +1,7 @@
 /* 014 emergency presentation. Independent of the ordinary scene and media lifecycle. */
 (function(){'use strict';
  var api=LUNAR.api.moonshine,recovery=api.recovery,root=null,blocked=false;
+ var reload=null,reloadStyle=null,reloadMotion=null,log=api.logger.scope('MOONSHINE.dialogs');
  function node(tag,text,cls){
   var el=document.createElement(tag);
   if(text)el.textContent=text;
@@ -8,11 +9,12 @@
   return el;
  }
  function geometry(){
-  if(!root)return;
+  var active=root||reload;
+  if(!active)return;
   try{
    var v=api.display.viewport();
-   root.style.zoom=String(1/(v.scale||1));root.style.width=v.width+'px';
-   root.style.height=v.height+'px';root.style.top=(v.offsetTop||0)+'px';
+   active.style.zoom=String(1/(v.scale||1));active.style.width=v.width+'px';
+   active.style.height=v.height+'px';active.style.top=(v.offsetTop||0)+'px';
   }catch(_){}
  }
  // Keep the shared 018 skin even if the component registry did not finish booting.
@@ -25,6 +27,54 @@
    if(/[gjpqy]/.test(label))b.dataset.msDescent='';
   }
   return b;
+ }
+ // 014 Post Reload Recovery uses the same warning and a single explicit
+ // acknowledgement for both editions. LUNAR has already selected Menu.
+ function closeReload(){
+  if(!reload)return;
+  var box=reload;reload=null;
+  if(reloadMotion){reloadMotion.cancel();reloadMotion=null;}
+  box.close();box.remove();
+  if(reloadStyle){reloadStyle.remove();reloadStyle=null;}
+  api.timing.release('reload-recovery');
+ }
+ function showReload(){
+  if(reload||blocked||!api.saves.awaitingReload()||api.assets.locked())return;
+  var box=reload=node('dialog'),panel=node('div'),title=node('div','Synodic Recovery');
+  var copy=node('div'),actions=node('div'),ok=button('OK','ok','solid');
+  box.id='MOONSHINE-reload-recovery';box.className='MOONSHINE-prompt-host';
+  box.setAttribute('data-MOONSHINE-owned','');box.setAttribute('translate','yes');
+  box.setAttribute('role','alertdialog');box.setAttribute('aria-modal','true');
+  panel.className='MOONSHINE-prompt-panel';
+  title.className='MOONSHINE-prompt-title';title.id=box.id+'-title';
+  copy.className='MOONSHINE-prompt-body';copy.id=box.id+'-copy';copy.tabIndex=0;
+  box.setAttribute('aria-labelledby',title.id);box.setAttribute('aria-describedby',copy.id);
+  copy.textContent='It appears that you have refreshed the STG while playing.\n\n'+
+   'Due to lack of recovery method in the original game, and preventing save corruptions. Synodic will transfer you back to main menu';
+  actions.className='MOONSHINE-prompt-actions';ok.autofocus=true;
+  ok.addEventListener('click',function(){
+   if(reload!==box||ok.disabled)return;
+   log.info('RELOAD_RECOVERY_OK_PRESS');
+   if(api.saves.acknowledgeReload()!==true)return;
+   ok.disabled=true;
+   reloadMotion.cancel();
+   reloadMotion=MOONSHINE_ANIMATION.fade([box],1,0,120);
+   reloadMotion.finished.then(function(){if(reload===box)closeReload();});
+  });
+  box.addEventListener('cancel',function(e){e.preventDefault();});
+  box.addEventListener('click',function(e){e.stopPropagation();});
+  actions.append(ok);panel.append(title,copy,actions);box.append(panel);
+  // Desktop has no mobile runtime stylesheet. Keep the existing 018 button
+  // rules available for exactly this dialog's lifetime.
+  if(!document.getElementById('MOONSHINE-runtime-style')){
+   reloadStyle=node('style',window.MOONSHINE_LAYOUT_CSS);
+   reloadStyle.id='MOONSHINE-reload-style';reloadStyle.setAttribute('data-MOONSHINE-owned','');
+   document.head.append(reloadStyle);
+  }
+  document.body.append(box);geometry();box.showModal();
+  api.timing.acquire('reload-recovery');
+  reloadMotion=MOONSHINE_ANIMATION.fade([box],0,1,160);
+  log.info('RELOAD_RECOVERY_OPEN',{mode:api.mode()});
  }
  function mount(value){
   var panel;
@@ -78,6 +128,7 @@
  }
  function suspend(value){
   blocked=value.phase!=='NORMAL';
+  if(blocked)closeReload();
   if(value.phase!=='RECOVERY_ACTIVE'||root||!document.body)return;
   var owned=document.getElementById('MOONSHINE-root');if(owned)owned.inert=true;
   try{mount(value);}catch(_){
@@ -98,12 +149,28 @@
  }
  ['click','pointerdown','pointerup','keydown','input','change','submit'].forEach(function(type){
   window.addEventListener(type,function(event){
+   if(reload){
+    // A projected fullscreen question may still be below this dialog.
+    // Keep its global keyboard shortcuts and the first-run relay dormant.
+    if(!reload.contains(event.target)){event.preventDefault();event.stopImmediatePropagation();}
+    else if(type==='keydown'){
+     event.stopImmediatePropagation();
+     if(event.key==='Tab')reload.dataset.keyboard='';
+     if(event.key==='Escape'||event.repeat&&(event.key==='Enter'||event.key===' '))event.preventDefault();
+    }
+    return;
+   }
    if(!blocked||root&&root.contains(event.target))return;
    event.preventDefault();event.stopImmediatePropagation();
   },true);
  });
  window.addEventListener('resize',geometry);
- if(window.visualViewport)visualViewport.addEventListener('resize',geometry);
+ if(window.visualViewport){
+  visualViewport.addEventListener('resize',geometry);
+  visualViewport.addEventListener('scroll',geometry);
+ }
+ api.subscribe(showReload);
+ api.assets.subscribe(showReload);
  recovery.subscribe(suspend);suspend(recovery.status());
  if(!document.body)document.addEventListener('DOMContentLoaded',function(){suspend(recovery.status());});
 })();

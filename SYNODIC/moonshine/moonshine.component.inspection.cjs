@@ -81,7 +81,47 @@
     root.append(viewport, toolbar);
 
     var ratio = 1, frame = null, observer, motion = null, closing = false;
+    var host, watch, presented = false;
     var pointers = new Map();
+
+    // Opt-in for owners that block gameplay. Observe only this viewer and
+    // its mount point, never the scene tree or each frame of a zoom gesture.
+    function concealed(node) {
+      var css = getComputedStyle(node);
+      return css.display === 'none' || css.visibility === 'hidden' || Number(css.opacity) === 0;
+    }
+
+    function checkSurface() {
+      if (!watch || closing) return;
+      if (!root.isConnected || root.parentNode !== host) return options.onLost('detached');
+      if (host.inert || host.hidden) return; // a nested window owns the foreground
+      if (!root.contains(stage) || !root.contains(back)) return options.onLost('controls-removed');
+      // A parked parent or a collapsed browser viewport can have no layout.
+      // The existing viewport observer checks again when the box returns.
+      if (!innerWidth || !innerHeight || !host.getClientRects().length) return;
+      var style = getComputedStyle(root);
+      if (root.hidden || style.display === 'none' ||
+          style.visibility === 'hidden' && getComputedStyle(host).visibility !== 'hidden') return options.onLost('hidden');
+      // Pending decode and both fades may intentionally expose the underlay.
+      if (!presented) return;
+      if (Number(style.opacity) === 0) return options.onLost('transparent');
+      if (style.visibility === 'hidden') return; // the entire host is parked
+      if (concealed(toolbar) || concealed(back) || concealed(viewport)) return options.onLost('controls-hidden');
+      if (!fit.disabled && (!stage.contains(image) || image.hidden || concealed(image))) return options.onLost('media-removed');
+      var box = root.getBoundingClientRect();
+      if (!box.width || !box.height || box.bottom <= 0 || box.right <= 0 ||
+          box.top >= innerHeight || box.left >= innerWidth) options.onLost('outside-viewport');
+    }
+
+    function stopWatching() {
+      if (watch) {
+        watch.disconnect();
+        root.removeEventListener('transitionend', checkSurface, true);
+        root.removeEventListener('transitioncancel', checkSurface, true);
+        root.removeEventListener('animationend', checkSurface, true);
+      }
+      watch = null;
+    }
 
     function layout(preserveCenter) {
       if (root.parentNode === document.body) root.style.zoom = String(1 / api.display.viewport().scale);
@@ -113,7 +153,7 @@
     }
 
     function scheduleLayout() {
-      if (frame !== null) return;
+      if (closing || frame !== null) return;
       // CG geometry still runs while the scanner has paused gameplay timing.
       frame = LUNAR.api.moonshine.timing.ui(function () {
         return requestAnimationFrame(function () {
@@ -322,7 +362,11 @@
         root.removeAttribute('data-ms-art-pending');
         if (!showing) {
           if (document.activeElement === root) back.focus({ preventScroll: true });
-          fade(0, 1, options.onPresented);
+          fade(0, 1, !watch ? options.onPresented : function () {
+            presented = true;
+            checkSurface();
+            if (!closing && options.onPresented) options.onPresented();
+          });
         }
       }
       function error() {
@@ -357,7 +401,24 @@
       if (parent === document.body) root.style.zoom = String(1 / api.display.viewport().scale);
       parent.append(root);
       log.debug('INSPECTION_MOUNT',{id:id,mode:mode});
-      observer = new ResizeObserver(scheduleLayout);
+      if (options.onLost) {
+        host = parent;
+        // CSS can still report the previous visibility in the mutation
+        // microtask, even for the short transition in reduced motion mode.
+        root.addEventListener('transitionend', checkSurface, true);
+        root.addEventListener('transitioncancel', checkSurface, true);
+        root.addEventListener('animationend', checkSurface, true);
+        watch = new MutationObserver(checkSurface);
+        watch.observe(host, {childList:true,attributeFilter:['hidden','inert']});
+        watch.observe(root, {childList:true,attributeFilter:['hidden','class','style']});
+        watch.observe(viewport, {childList:true,attributeFilter:['hidden','style','class']});
+        watch.observe(toolbar, {childList:true,attributeFilter:['hidden','style','class']});
+        // Track the current frame through its stage. Do not retain
+        // retired video/image nodes after a still/motion swap.
+        watch.observe(stage, {childList:true,subtree:true,attributeFilter:['hidden','class','style']});
+        watch.observe(back, {attributeFilter:['hidden','style','class']});
+      }
+      observer = new ResizeObserver(watch ? function () { checkSurface(); scheduleLayout(); } : scheduleLayout);
       observer.observe(viewport);
       if (scene || gallery) {
         try {
@@ -378,11 +439,14 @@
     function dismiss(complete) {
       if (closing) return;
       closing = true;
+      stopWatching();
       if (root.hasAttribute('data-ms-art-pending')) complete();
       else fade(Number(getComputedStyle(root).opacity), 0, complete);
     }
 
     function destroy() {
+      closing = true;
+      stopWatching();
       if (observer) observer.disconnect();
       if (frame !== null) cancelAnimationFrame(frame);
       if (motion) motion.cancel();

@@ -93,6 +93,20 @@
   if(root.id!=='stg-blessing-root'&&root.id!=='stg-stomach-fate-root')return false;
   return !!(group&&!group.completed&&(/explore|embark/i.test(button.textContent)||button.closest('.blessing-actions')||blessingShortcut(button)));
  }
+ // STG keeps the original option index when a route omits a sibling.
+ // The permanent Fate departure is independent of the dialogue.
+ function fateOption(node,button){
+  var route=button&&button.matches('#arc-dlg-opts .arc-dlg-opt')&&/^stgFateChoose\((\d+)\)$/.exec(button.getAttribute('onclick')||'');
+  return route&&node&&node.options&&node.options[Number(route[1])];
+ }
+ function fateReturn(list){
+  if(typeof window.stgFateDialogue!=='function')return;
+  var node=window.stgFateDialogue()[window._stgFateCurrent];
+  if(!node||!node.options||node.options.length!==1)return;
+  var choices=list.filter(function(b){return !b.matches('.blessing-actions .blessing-continue[onclick="stgFateEmbark()"]');});
+  var option=choices.length===1&&fateOption(node,choices[0]);
+  if(option&&option.target==='__back'&&!option.effect)return choices[0];
+ }
  function shopExit(button){return button.matches('.blessing-lab-btn')||/^(?:leave|continue|skip|pass|move on|go back|return|exit|depart|proceed|next)\b/i.test(content(button).label);}
  // Read only this control's authored text. Block/BR boundaries are semantic;
  // innerText/computed layout and the translated presentation tree are not inputs.
@@ -256,6 +270,7 @@
   // Its identical "Remain silent." captions do not share a consequence.
   var meadows=text&&text.classList.contains('mead-dlg-text')&&window._stgMeadPhase==='ask'&&
     typeof window.stgMeadQuestions==='function'&&window.stgMeadQuestions()[window._stgMeadQ||0];
+  var back=root.id==='stg-stomach-fate-root'&&fateReturn(list);
   var items=list.map(function(button){
    if(!buttons.has(button))buttons.set(button,'action-'+(++sequence));var id=buttons.get(button),value;
    // STG recreates all option nodes on tab change. Its own selection survives
@@ -269,6 +284,7 @@
     }
    }
    value=content(button);var label=value.label,category=value.category;
+   if(button===back)value=Object.assign({},value,{fateReturn:true});
    // Both native sense rows append a response to the current paragraph.
    // Ordinary Explore destinations, scans and VOID choices still advance.
    if(button.matches('.enc-sense-row .enc-sense-btn,.body-senses-row .body-sense-btn')){
@@ -532,6 +548,27 @@
    if(model&&model.items.length===1&&model.items[0].id===id)execute(id);
   });
  }
+ // An Avery answer returns to an empty topic selector. Follow its own
+ // effect-free return in this dispatch, before a blank paragraph can paint.
+ // The initial choice to enter that selector and Logic's prose stay intact.
+ function followFateReturn(root,scope,game,id){
+  if(root!==active()||B.getScope()!==scope||window._STG!==game||window._stgFateCurrent!=='talk')return;
+  var tree=window.stgFateDialogue(),text=root.querySelector('#arc-dlg-text');
+  if(tree!==window.STG_AVERY_STOMACH_DIALOGUE||!tree.talk||window.stgFateNodeText(tree.talk)!==''||
+     !text||text.innerHTML!==''||STG_DISPLAY_CONFIG.detectMode()!=='mobile'||L.bridge.pause.active()||
+     L.recovery&&L.recovery.blocked()||L.assets&&L.assets.locked())return;
+  // Finish the empty typewriter entry while its original source is connected.
+  if(text._twSkipFn&&!L.bridge.story.complete(text.getAttribute('data-lunar-story-id')))return;
+  var next=read(),returns=next&&next.ready&&!next.scan&&next.items.filter(function(item){
+   var callback=callbacks.get(item.id),option=callback&&callback.root===root&&fateOption(tree.talk,callback.node);
+   return option&&option.target==='root'&&!option.effect&&!item.disabled;
+  });
+  if(!returns||returns.length!==1){
+   L.logger.scope('LUNAR.actions').debug('FATE_RETURN_UNAVAILABLE',{id:id});return;
+  }
+  callbacks.get(returns[0].id).node.click();
+  L.logger.scope('LUNAR.actions').info('FATE_RETURN',{id:id,returned:window._stgFateCurrent==='root'});
+ }
  function execute(id){
   if(cleanserPending())return false;
   if(/^story-choice-/.test(id))return !ending()&&!document.querySelector('#stg-run-stats,#stg-tease,#stg-demo-end')&&L.bridge.storyChoices.execute(id);
@@ -559,7 +596,12 @@
     // The mobile panel has already delivered the complete text. Avoid
     // spending a Continue on the hidden desktop paragraph fade.
     if(callback.root.id==='stg-mm-root'&&callback.node.matches('.mm-continue')&&typeof window.stgMMRevealAll==='function')window.stgMMRevealAll();
-    callback.node.click();followCinematicContinue(callback.root,callback.node);L.logger.scope('LUNAR.actions').info('COMMAND_RESULT',{action:'execute',id:id,phase:'dispatched'});return notify();}catch(error){L.logger.scope('LUNAR.actions').error('COMMAND_RESULT',error,{action:'execute',id:id});throw error;}
+    var game=window._STG;
+    callback.node.click();
+    if(item.fateReturn)followFateReturn(callback.root,model.scope,game,id);
+    followCinematicContinue(callback.root,callback.node);
+    L.logger.scope('LUNAR.actions').info('COMMAND_RESULT',{action:'execute',id:id,phase:'dispatched'});return notify();
+   }catch(error){L.logger.scope('LUNAR.actions').error('COMMAND_RESULT',error,{action:'execute',id:id});throw error;}
   });
  }
  L.bridge.actions={cleanserPending:cleanserPending,flags:function(keys){var wanted=new Set(keys||[]),flags=[];callbacks.forEach(function(c,id){if(c.node&&c.node.isConnected&&wanted.has(L.bridge.native.key(c.node)))flags.push({id:id,disabled:!!(c.locked||c.node.disabled)});});return flags;},inspect:inspect,state:function(groupId){return availableGroup(B.actions.group(groupId));},read:read,select:select,confirm:confirm,execute:execute,install:install};

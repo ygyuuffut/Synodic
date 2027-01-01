@@ -1,5 +1,5 @@
 # SYNODIC Runtime build identity. Module/API versions remain in their own manifests.
 [build]
-version = "1.2.0"
+version = "1.2.1"
 # Change this label when distinguishing builds of the same release.
-revision = "1.2.0-0007"
+revision = "1.2.1-0001"

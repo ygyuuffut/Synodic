@@ -1,5 +1,5 @@
 [watermark]
-watermark.text = "SYNODIC 1.2.0"
+watermark.text = "SYNODIC 1.2.1"
 watermark.position = "bottom left"
 # supports: bottom left, bottom right, top left, and top right
 watermark.opacity = 0.15
